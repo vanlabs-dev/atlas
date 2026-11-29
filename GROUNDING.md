@@ -4,7 +4,7 @@ subtensor_tag: "v497"
 subtensor_commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
 newest_tag: "v497"
 newest_tag_live: true
-last_updated: "2026-11-26T23:46:20Z"
+last_updated: "2026-11-29T22:47:13Z"
 content_changed: "2026-11-26T23:46:20Z"
 pending_on_main: []
 ---
