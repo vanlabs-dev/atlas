@@ -6,11 +6,11 @@ meta:
   spec_version: 497
   subtensor_tag: "v497"
   subtensor_commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-  newest_tag: "v497"
-  newest_tag_live: true
-  last_updated: "2026-12-02T18:46:57Z"
-  content_changed: "2026-12-02T18:46:57Z"
-  content_hash: "d1c3432c9e2c68a93be41b2f0b3b73b168c0466d2821f26204d6d938d8d1dc01"
+  newest_tag: "v498"
+  newest_tag_live: false
+  last_updated: "2026-12-02T19:45:36Z"
+  content_changed: "2026-12-02T19:45:36Z"
+  content_hash: "8eae0e965320ad4fde8e13f4c0aa1a9fb6503e6c4d4b05e5496aa87d617f2fe4"
   pending_on_main:
     - "main states spec 498 (live is 497)"
     - "#3369 RaoFoundation/release-498"
