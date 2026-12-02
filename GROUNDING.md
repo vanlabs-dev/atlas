@@ -4,9 +4,19 @@ subtensor_tag: "v497"
 subtensor_commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
 newest_tag: "v497"
 newest_tag_live: true
-last_updated: "2026-11-29T22:47:13Z"
-content_changed: "2026-11-26T23:46:20Z"
-pending_on_main: []
+last_updated: "2026-12-02T18:46:57Z"
+content_changed: "2026-12-02T18:46:57Z"
+pending_on_main:
+  - "main states spec 498 (live is 497)"
+  - "#3369 RaoFoundation/release-498"
+  - "#3380 RaoFoundation/feat/stake-remove-all"
+  - "#3364 mcjkula/feat/emission-weights-v2"
+  - "#3370 mcjkula/feat/subnet-services"
+  - "#3366 mcjkula/feat/gamma-precompile"
+  - "#3363 mcjkula/feat/gamma-transfers"
+  - "#3378 RaoFoundation/fix/rtl-token-symbols"
+  - "#3376 Xayaan/feat/btcli-overview"
+  - "+1 more PRs"
 ---
 
 # Bittensor chain grounding
