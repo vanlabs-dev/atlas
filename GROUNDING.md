@@ -4,8 +4,8 @@ subtensor_tag: "v498"
 subtensor_commit: "24df82f16984c684f0380344c27c3715995cb1dd"
 newest_tag: "v498"
 newest_tag_live: true
-last_updated: "2026-12-03T03:55:36Z"
-content_changed: "2026-12-03T03:55:36Z"
+last_updated: "2026-12-03T04:53:07Z"
+content_changed: "2026-12-03T04:53:07Z"
 pending_on_main: []
 ---
 
@@ -69,18 +69,18 @@ with it, and code checked that every number in it appears in those lines.
 ## 4. Staking
 
 - `do_set_perpetual_lock` stores `DecayingLock` = false, which `is_perpetual_lock` reads, so that lock's mass stops decaying while conviction still matures; a lock on the `SubnetOwnerHotkey` has conviction equal to its locked mass. [v497 st/staking/lock.rs:526-637,84-196,320-435]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `lock_stake` locks alpha per coldkey per subnet to one hotkey; the lock is subnet-wide, so `validate_remove_stake` rejects unstaking more than total minus locked minus miner collateral with `StakeUnavailable`. [v497 st/macros/dispatches.rs:2891-2912; st/staking/lock.rs:693-754; st/staking/stake_utils.rs:1910-1964]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: Non-perpetual locked mass decays by `exp_decay` = exp(-dt/`UnlockRate`) and conviction matures from it with timescale `MaturityRate`; both default to 934_866 blocks (code comment: 50% in ~90 days). [v497 st/lib.rs:2399-2417; st/staking/lock.rs:300-419,913-947]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: Stake weight per hotkey is inherited alpha plus inherited root TAO times `get_tao_weight` (`TaoWeight` / u64::MAX); default `SubtensorInitialTaoWeight` is 971_718_665_099_567_868 (~5.27%). [v497 st/staking/stake_utils.rs:226-287; st/subnets/emission_weights.rs:96-98; runtime/src/lib.rs:1068-1068]
+- `lock_stake` locks alpha per coldkey per subnet to one hotkey; the lock is subnet-wide, so `validate_remove_stake` rejects unstaking more than total minus locked minus miner collateral with `StakeUnavailable`. [v498 st/macros/dispatches.rs:2891-2912; st/staking/lock.rs:693-754; st/staking/stake_utils.rs:1910-1964]
+- Non-perpetual locked mass decays by `exp_decay` of dt and `UnlockRate`; when `owner_lock` is false, conviction matures from it with timescale `MaturityRate`; both default to 934_866 blocks (code comment: 50% in ~90 days). [v498 st/lib.rs:2405-2423; st/staking/lock.rs:315-434,913-947]
+- Stake weight per hotkey is inherited alpha plus inherited TAO times `get_tao_weight` (`TaoWeight` / u64::MAX); the runtime constant `SubtensorInitialTaoWeight` is 971_718_665_099_567_868 (~5.27%). [v498 st/staking/stake_utils.rs:226-287; st/subnets/emission_weights.rs:95-98; runtime/src/lib.rs:1068-1145]
 - In `get_parent_child_dividends_distribution`, the childkey take and the `get_ck_burn` share come only out of parents whose owning coldkey differs from the child's; same-coldkey parents pay neither. [v497 st/coinbase/run_coinbase.rs:1142-1243]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: Leaving root requires `RootStakeUnlockInterval` blocks since the pair's last root add/remove/claim (`LastColdkeyHotkeyStakeBlock`), else `RootStakeLocked`; the default 0 disables the hold. [v497 st/lib.rs:3471-3493; st/staking/stake_utils.rs:1097-1111]
+- Validation of a stake removal from root needs `RootStakeUnlockInterval` blocks since the pair's `LastColdkeyHotkeyStakeBlock`, which root stake adds and removes set to the current block, else `RootStakeLocked`; an interval of 0 disables the hold. [v498 st/staking/stake_utils.rs:1095-1116,1910-1978,1293-1404]
 - A top-up to an existing lock must target the same hotkey (`LockHotkeyMismatch`) and stay within total stake (`InsufficientStakeForLock`); `do_move_lock` zeroes conviction unless both hotkeys share an owning coldkey. [v497 st/staking/lock.rs:745-785,1675-1734]
 - After `ONE_YEAR` from registration, `change_subnet_owner_if_needed` makes the top-conviction hotkey the subnet owner if its own conviction exceeds 18% of `SubnetAlphaOut` minus `SubnetProtocolAlpha` minus burned alpha. [v497 st/staking/lock.rs:14-14,1094-1183]
 
 ## 5. Registration, immunity and pruning
 
 - Subnet lock cost from `get_network_lock_cost` is `last_lock * mult - (last_lock / lock_reduction_interval) * (current_block - last_lock_block)`, where `mult` is 2 (1 if `last_lock_block == 0`), floored at `min_lock`. [v497 st/coinbase/root.rs:288-328]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: A dissolved subnet refunds its owner only if `NetworkRegisteredAt` < `NetworkRegistrationStartBlock`: the `refund` starts as lock minus owner alpha at `current_alpha_price`, the alpha being `SubnetOwnerCutAccrued`, or `legacy_owner_cut_accrued` if no entry exists, before it is adjusted and transferred to the owner. [v497 st/staking/remove_stake.rs:610-704; st/subnets/emission_weights.rs:421-446]
+- Dissolution refunds the owner only if `NetworkRegisteredAt` < `NetworkRegistrationStartBlock`; `refund` starts as lock minus `SubnetOwnerCutAccrued` (`legacy_owner_cut_accrued` if no entry) at `current_alpha_price`. [v498 st/staking/remove_stake.rs:610-704; st/subnets/emission_weights.rs:421-446]
 - **UNVERIFIED (pending review)** (after one citation retry: critic: When `half_life` is 0 or block ≤ 1 only the multiplication is skipped: `decayed_registration_price` with `factor = None` st...). never verified, proposed: Each block (skipped if `half_life` is 0 or block ≤ 1) the burn is multiplied by a Q32 factor `f`, found by binary search as the value whose power `BurnHalfLife` is at most 0.5, and clamped to the subnet's min and max burn; `execute_registration` then multiplies it by `BurnIncreaseMult` (at least 1) and clamps it to the same bounds again. [v497 st/subnets/registration.rs:815-850,909-918]
 - Of the burn price, the `(1 - p)` share is burned and `p` (`get_collateral_requirement_tao`) is locked to the hotkey as miner collateral; a returning hotkey pays only the shortfall, valued at `get_moving_alpha_price`. [v497 st/subnets/registration.rs:352-389; st/subnets/collateral.rs:208-247]
 - `get_neuron_to_prune` replaces the uid with the lowest `Emission`, then the oldest registration, then the lowest uid; it picks an immune uid only when non-immune uids number at most `get_min_non_immune_uids`. [v497 st/subnets/registration.rs:592-671]
@@ -91,18 +91,18 @@ with it, and code checked that every number in it appears in those lines.
 
 ## 6. Key hyperparameter defaults
 
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `Tempo` defaults to `DefaultTempo` = `InitialTempo` = `SubtensorInitialTempo` = `INITIAL_SUBNET_TEMPO`, which is `prod_or_fast!(360, 10)`, so 360 blocks on mainnet. [v497 runtime/src/lib.rs:996-1101; st/lib.rs:1292-1296,2658-2661]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `CommitRevealWeightsEnabled` defaults to true on every subnet. [v497 st/lib.rs:1524-1528,2990-2994]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `WeightsSetRateLimit` defaults to 100 blocks per subnet; the value is hardcoded in the pallet, not set in runtime config. [v497 st/lib.rs:1300-1302,2961-2964]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `ImmunityPeriod` defaults to 4096 blocks per subnet. [v497 runtime/src/lib.rs:1020-1106; st/lib.rs:1352-1356,2905-2908]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `MaxAllowedUids` defaults to 256 per subnet. [v497 runtime/src/lib.rs:1008-1092; st/lib.rs:1340-1344,2900-2903]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `MaxAllowedValidators` defaults to 128 per subnet. [v497 runtime/src/lib.rs:1014-1110; st/lib.rs:1375-1379,2936-2939]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `MaxDelegateTake` defaults to 11_796 (18%) and `MinDelegateTake` defaults to 0. [v497 runtime/src/lib.rs:1027-1113; st/lib.rs:1005-1021,1806-1812]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `MinBurn` defaults to 500_000 RAO, `Burn` starts at 100_000_000 and `MaxBurn` defaults to 100_000_000_000. [v497 runtime/src/lib.rs:1036-1121; st/lib.rs:1118-1134,2996-3012]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `Kappa` defaults to 32_767 (0.5 of 65535) per subnet. [v497 runtime/src/lib.rs:1007-1090; st/lib.rs:1328-1332,2876-2878]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `LiquidAlphaOn` defaults to false; when it is enabled, `AlphaValues` default to (45875, 58982). [v497 st/lib.rs:1536-1552,3068-3081]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `NetworkRateLimit` (blocks between subnet registrations) defaults to 7200, or 0 in `pow-faucet` builds. [v497 runtime/src/lib.rs:1059-1139; st/lib.rs:1232-1239,2623-2625]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `MinAllowedWeights` defaults to 1024 per subnet. [v497 runtime/src/lib.rs:1010-1097; st/lib.rs:1370-1374,2931-2934]
+- `Tempo` defaults to `INITIAL_SUBNET_TEMPO` = `prod_or_fast!(360, 10)`, so 360 blocks on mainnet. (live at snapshot: 360 on 128 of 132 subnets) [v498 runtime/src/lib.rs:996-1101; st/lib.rs:1298-1302,2664-2667]
+- `CommitRevealWeightsEnabled` defaults to true on every subnet. (live at snapshot: true on 96 of 132 subnets) [v498 st/lib.rs:1530-1534,2997-3000]
+- `WeightsSetRateLimit` defaults to 100 blocks per subnet; the value is hardcoded in the pallet, not set in runtime config. (live at snapshot: 100 on 126 of 132 subnets) [v498 st/lib.rs:1304-1308,2967-2970]
+- The default immunity period is 4096 blocks, but `init_new_network` sets 5000 on each new subnet. (live at snapshot: 5000 on 71 of 132 subnets) [v498 runtime/src/lib.rs:1020-1106; st/lib.rs:1358-1362; st/subnets/subnet.rs:541-574]
+- `MaxAllowedUids` defaults to 256 per subnet. (live at snapshot: 256 on 118 of 132 subnets) [v498 runtime/src/lib.rs:1008-1092; st/lib.rs:1346-1350,2906-2909]
+- The default maximum allowed validators is 128, but `init_new_network` sets 64 on each new subnet. (live at snapshot: 64 on 124 of 132 subnets) [v498 runtime/src/lib.rs:1014-1110; st/lib.rs:1381-1385; st/subnets/subnet.rs:541-574]
+- `MaxDelegateTake` defaults to 11_796 (18%) and `MinDelegateTake` defaults to 0. (live at snapshot: 11796 (unset, default)) [v498 runtime/src/lib.rs:1027-1113; st/lib.rs:1011-1027,1812-1818]
+- `MinBurn` defaults to 500_000 RAO and `MaxBurn` defaults to 100_000_000_000. (live at snapshot: 500000 on 67 of 132 subnets) [v498 runtime/src/lib.rs:1036-1121; st/lib.rs:1130-1140,3010-3018]
+- `Kappa` defaults to 32_767 (0.5 of 65535) per subnet. (live at snapshot: 32767 on all 132 subnets) [v498 runtime/src/lib.rs:1007-1090; st/lib.rs:1334-1338,2882-2884]
+- `LiquidAlphaOn` defaults to false; `AlphaValues` default to (45875, 58982). (live at snapshot: false on 125 of 132 subnets) [v498 st/lib.rs:1542-1558,3074-3087]
+- **UNVERIFIED (pending review)** (after one citation retry: critic: The lines show DefaultNetworkRateLimit resolving to 7200 (0 under pow-faucet) and the migration putting 28_800, but the Net...). last verified 2026-11-26: `NetworkRateLimit` (blocks between subnet registrations) defaults to 7200, or 0 in `pow-faucet` builds. [v497 runtime/src/lib.rs:1059-1139; st/lib.rs:1232-1239,2623-2625]
+- The default minimum allowed weights is 1024, but `init_new_network` sets 1 on each new subnet. (live at snapshot: 1 on all 132 subnets) [v498 runtime/src/lib.rs:1010-1097; st/lib.rs:1376-1380; st/subnets/subnet.rs:541-574]
 
 ## 7. Coldkey swap and other safety delays
 
@@ -123,6 +123,7 @@ with it, and code checked that every number in it appears in those lines.
 
 ## 9. Changelog of live spec bumps
 
+- spec 498 live 2026-12-03 (from 497): 9 PRs: #3369 #3380 #3364 #3370 #3366 #3363 (+3 more)
 - spec 497 live 2026-11-26 (from 495): 3 PRs: #3367 #3362 #3361
 - spec 495 live 2026-11-24 (from 494): 2 PRs: #3358 #3359
 - spec 494 live 2026-11-23 (from 493): 2 PRs: #3352 #3351
@@ -132,4 +133,3 @@ with it, and code checked that every number in it appears in those lines.
 - spec 490 live 2026-11-10 (from 488): 1 PR: #3324
 - spec 488 live 2026-11-05 (from 486): 1 PR: #3291
 - spec 486 live 2026-10-26 (from 484): 2 PRs: #3289 #3282
-- spec 484 live 2026-10-23 (from 483): 8 PRs: #3279 #3281 #3101 #3277 #3253 #3276 (+2 more)
