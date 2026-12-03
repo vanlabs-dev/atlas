@@ -8,7 +8,7 @@ meta:
   subtensor_commit: "24df82f16984c684f0380344c27c3715995cb1dd"
   newest_tag: "v498"
   newest_tag_live: true
-  last_updated: "2026-12-03T09:45:20Z"
+  last_updated: "2026-12-03T10:47:35Z"
   content_changed: "2026-12-03T05:51:17Z"
   content_hash: "6746e9855e30cfdb885519f02d0145595d5e7697cdb197bdb23ae460aac50ec6"
   pending_on_main: []
