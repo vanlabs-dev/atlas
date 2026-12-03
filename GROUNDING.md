@@ -4,7 +4,7 @@ subtensor_tag: "v497"
 subtensor_commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
 newest_tag: "v498"
 newest_tag_live: false
-last_updated: "2026-12-03T00:47:35Z"
+last_updated: "2026-12-03T01:45:33Z"
 content_changed: "2026-12-02T19:45:36Z"
 pending_on_main:
   - "main states spec 498 (live is 497)"
