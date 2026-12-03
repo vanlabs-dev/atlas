@@ -72,9 +72,12 @@ AUTHOR_EMAIL = "vanlabs@pm.me"
 AUTHOR_IDENT = "%s <%s>" % (AUTHOR_NAME, AUTHOR_EMAIL)
 # The write-enabled deploy key. Only the job's push uses it; the live
 # tree has no `core.sshCommand`, so other pushes from the Pi fail.
+# The agent and ~/.ssh/config are ignored: either can offer the subnt
+# deploy key first, and GitHub then refuses the push.
 DEPLOY_KEY = os.environ.get(
     "ATLAS_DEPLOY_KEY", os.path.expanduser("~/.ssh/atlas_maintenance_ed25519"))
-DEPLOY_SSH = ("ssh -i %s -o IdentitiesOnly=yes -o BatchMode=yes "
+DEPLOY_SSH = ("ssh -F none -o IdentityAgent=none -i %s "
+              "-o IdentitiesOnly=yes -o BatchMode=yes "
               "-o StrictHostKeyChecking=yes" % DEPLOY_KEY)
 MAX_ATTEMPTS = 3
 BACKOFF_SECONDS = (3600, 4 * 3600)  # after attempt 1, after attempt 2

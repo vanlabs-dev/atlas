@@ -594,6 +594,8 @@ class DeployKeyTest(Base):
         ssh = [s for cmd, s in seen if s][0]
         self.assertIn("-i " + au.DEPLOY_KEY, ssh)
         self.assertIn("IdentitiesOnly=yes", ssh)
+        self.assertIn("-F none", ssh)
+        self.assertIn("IdentityAgent=none", ssh)
         self.assertNotIn("GIT_SSH_COMMAND", job.git_env)
 
 
