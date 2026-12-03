@@ -8,9 +8,9 @@ meta:
   subtensor_commit: "24df82f16984c684f0380344c27c3715995cb1dd"
   newest_tag: "v498"
   newest_tag_live: true
-  last_updated: "2026-12-03T04:53:07Z"
-  content_changed: "2026-12-03T04:53:07Z"
-  content_hash: "4950b45e5538d6caae57bd4bfd7f0841553c314de7f1f370885b918a05bf821b"
+  last_updated: "2026-12-03T05:51:17Z"
+  content_changed: "2026-12-03T05:51:17Z"
+  content_hash: "6746e9855e30cfdb885519f02d0145595d5e7697cdb197bdb23ae460aac50ec6"
   pending_on_main: []
   verified_through: null
   queued_items: {}
@@ -1713,23 +1713,23 @@ claims:
     statement: "`announce_coldkey_swap` and `announce_coldkey_swap_v2` set the swap's `when` to now plus `ColdkeySwapAnnouncementDelay`; `swap_coldkey_announced` before `when` fails `ColdkeySwapTooEarly`."
     evidence:
       - path: "pallets/subtensor/src/macros/dispatches.rs"
-        lines: "2453-2539"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "2453-2547"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
         changed_in: "541a50d38764acdce23578bd8ba54f80156ffb2a"
         pr: 3333
       - path: "pallets/subtensor/src/macros/dispatches.rs"
         lines: "2559-2600"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
         changed_in: "541a50d38764acdce23578bd8ba54f80156ffb2a"
         pr: 3333
     live_since_spec: 492
     status: "live"
-    last_verified: "2026-11-26T23:35:56Z"
+    last_verified: "2026-12-03T05:49:04Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "safety-002"
@@ -1757,87 +1757,92 @@ claims:
       at: "2026-11-26T23:35:56Z"
   - id: "safety-006"
     section: "safety"
-    statement: "`clear_coldkey_swap_announcement` works only after when + `ColdkeySwapReannouncementDelay` (else `ColdkeySwapClearTooEarly`), so a victim cannot cancel a fresh malicious announcement; they must dispute."
+    statement: "`clear_coldkey_swap_announcement` fails `ColdkeySwapClearTooEarly` before `when` plus `ColdkeySwapReannouncementDelay`, so a victim cannot cancel a fresh malicious announcement but can call `dispute_coldkey_swap`."
     evidence:
       - path: "pallets/subtensor/src/macros/dispatches.rs"
         lines: "2803-2830"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
         changed_in: "541a50d38764acdce23578bd8ba54f80156ffb2a"
         pr: 3333
+      - path: "pallets/subtensor/src/macros/dispatches.rs"
+        lines: "2632-2659"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        changed_in: "7ebf2a2023c96b71b8c05cf36a318366be03963a"
+        pr: 3239
     live_since_spec: 492
     live_since_floor: false
     status: "live"
-    last_verified: "2026-11-26T21:57:11Z"
+    last_verified: "2026-12-03T05:49:05Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
-    stale: true
+    stale: false
     review: null
   - id: "safety-007"
     section: "safety"
-    statement: "A coldkey can swap a hotkey on one subnet only once per `HotkeySwapOnSubnetInterval` (mainnet `24 * 60 * 60 / 12` blocks), tracked in `LastHotkeySwapOnNetuid`; otherwise the call fails `HotKeySwapOnSubnetIntervalNotPassed`."
+    statement: "A single-subnet hotkey swap, when `LastHotkeySwapOnNetuid` holds a nonzero block for that subnet and coldkey, fails `HotKeySwapOnSubnetIntervalNotPassed` until over `HotkeySwapOnSubnetInterval` (`24 * 60 * 60 / 12` blocks) after that stored block."
     evidence:
       - path: "pallets/subtensor/src/swap/swap_hotkey.rs"
-        lines: "769-784"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "452-463"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        changed_in: "c0f954e3ff82b0950d9e88f0a4a0f1d4f8dc249c"
+        pr: 2960
+      - path: "pallets/subtensor/src/swap/swap_hotkey.rs"
+        lines: "759-784"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "runtime/src/lib.rs"
-        lines: "1073-1073"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-        changed_in: "7c1b0e2697120cd8d3f4b5559d37dbb4ea35e569"
-        pr: 2527
+        lines: "1073-1154"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
+        pr: 3294
     live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-11-26T21:57:12Z"
+    last_verified: "2026-12-03T05:49:06Z"
     watched_paths:
+      - "pallets/subtensor/src/swap/hotkey_lineage.rs"
       - "pallets/subtensor/src/swap/swap_hotkey.rs"
       - "runtime/src/lib.rs"
-    stale: true
-    review:
-      reason: "critic: The all-subnet path checks every subnet where the hotkey is a member or has child keys (`IsNetworkMember || !ChildKeys.is_empty()`), which is not the same as 'each subnet the hotkey is on'."
-      proposed: "Hotkey swaps fail `HotKeySwapOnSubnetIntervalNotPassed` if the coldkey's `LastHotkeySwapOnNetuid` on a subnet is nonzero and within `HotkeySwapOnSubnetInterval` (mainnet `24 * 60 * 60 / 12` blocks); all-subnet swaps check each subnet the hotkey is on."
-      proposed_evidence:
-        - path: "pallets/subtensor/src/swap/swap_hotkey.rs"
-          lines: "479-515"
-          ref: "v497"
-          commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-        - path: "pallets/subtensor/src/swap/swap_hotkey.rs"
-          lines: "769-784"
-          ref: "v497"
-          commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-        - path: "runtime/src/lib.rs"
-          lines: "1073-1154"
-          ref: "v497"
-          commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-      at: "2026-11-26T23:35:56Z"
+    stale: false
+    review: null
   - id: "traps-002"
     section: "traps"
-    statement: "`set_root_weights` no longer applies (`RootWeightSettingDisabled` is kept only for index stability); now `Weights[ROOT]` is cleared, `RootWeightSettingEnabled` is killed, and basket composition changes only through `swap_basket`."
+    statement: "`set_root_weights` no longer applies and `Weights[ROOT]` is cleared; now validators rebalance baskets with `swap_basket` or `swap_basket_many`."
     evidence:
-      - path: "pallets/subtensor/src/macros/errors.rs"
-        lines: "360-374"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-        changed_in: "df3a41518e07c89e4757cbfcc8a2756606f80a10"
-        pr: 3359
       - path: "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
-        lines: "26-64"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "8-119"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
         changed_in: "82e6d1d42a45f89ed953637aa4c5ddc8b1b882e8"
         pr: 3179
-    live_since_spec: 495
+      - path: "runtime/src/lib.rs"
+        lines: "1793-1897"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
+        pr: 3294
+      - path: "pallets/subtensor/src/macros/dispatches.rs"
+        lines: "2314-2400"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        changed_in: "f670d9db67811a6a10e6ac5700fd35da4ef38f03"
+        pr: 3352
+    live_since_spec: 494
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-11-26T21:59:39Z"
+    last_verified: "2026-12-03T05:51:16Z"
     watched_paths:
+      - "pallets/subtensor/src/macros/dispatches.rs"
       - "pallets/subtensor/src/macros/errors.rs"
       - "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
-    stale: true
+      - "runtime/src/lib.rs"
+    stale: false
     review: null
     deprecated_since_spec: 461
     deprecated_since_floor: false
@@ -1847,36 +1852,36 @@ claims:
     statement: "`SubnetOwnerCut` and `OwnerCutEnabled` no longer set the owner's emission, and their setters return `Error::Deprecated`; now the owner share is slot 2 of the per-subnet `SubnetEmissionWeights` vector, and zero disables it."
     evidence:
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2577-2610"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-        changed_in: "73d831ced14b716965f915d955c84c940c601ad5"
-        pr: 3264
+        lines: "2583-2621"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        changed_in: "e1f25e4ae38c71d8f0181ca09ecc6d3c332b081a"
+        pr: 3364
       - path: "pallets/admin-utils/src/lib.rs"
-        lines: "1233-1243"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "1235-1245"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
         changed_in: "9ed2122cb802510c87a64ef8243be2d64ac81db2"
         pr: 3264
       - path: "pallets/admin-utils/src/lib.rs"
-        lines: "2587-2599"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "2589-2601"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
         changed_in: "9ed2122cb802510c87a64ef8243be2d64ac81db2"
         pr: 3264
-    live_since_spec: 481
+    live_since_spec: 498
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-11-26T21:59:45Z"
+    last_verified: "2026-12-03T05:51:01Z"
     watched_paths:
       - "pallets/admin-utils/src/lib.rs"
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 480
     deprecated_since_floor: false
-    marker: "superseded by the owner slot of"
+    marker: "Deprecated: superseded by the owner slot of [`SubnetEmissionWeights`]"
   - id: "traps-005"
     section: "traps"
     statement: "User liquidity positions no longer apply: `add_liquidity`, `remove_liquidity`, `modify_position`, `toggle_user_liquidity` and `disable_lp` always return `Deprecated`, and user liquidity is permanently disabled."
@@ -1904,17 +1909,17 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/macros/dispatches.rs"
         lines: "2953-2965"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
         changed_in: "c1463f2cc62e7de70aa3379ee53cfc5f060bde42"
         pr: 2970
     live_since_spec: 438
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-11-26T22:00:03Z"
+    last_verified: "2026-12-03T05:51:02Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 431
     deprecated_since_floor: false
@@ -1925,45 +1930,45 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/macros/dispatches.rs"
         lines: "885-929"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
         changed_in: "8b9d55c723e00d0d713eed799de627e94603dfd4"
         pr: 2968
     live_since_spec: 441
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-11-26T22:00:09Z"
+    last_verified: "2026-12-03T05:51:05Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 391
     deprecated_since_floor: false
-    marker: "Please use swap_hotkey_v2 instead"
+    marker: "Please use swap_hotkey_v2 instead."
   - id: "traps-011"
     section: "traps"
     statement: "The `BlockEmission` storage item is deprecated; now `calculate_block_emission()` derives each block's emission from total issuance."
     evidence:
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2046-2050"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "2053-2056"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
       - path: "pallets/subtensor/src/coinbase/block_emission.rs"
-        lines: "31-45"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-        changed_in: "cc2fc3bd6efe363bec2929da52fc62de607c7300"
+        lines: "21-45"
+        ref: "v498"
+        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        changed_in: "8dcb469101861d16f068f1cf74dcb08e55a6aa7d"
         pr: 2524
-    live_since_spec: 430
-    live_since_floor: true
+    live_since_spec: 429
+    live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-11-26T22:00:15Z"
+    last_verified: "2026-12-03T05:51:14Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/block_emission.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 428
     deprecated_since_floor: false

@@ -4,8 +4,8 @@ subtensor_tag: "v498"
 subtensor_commit: "24df82f16984c684f0380344c27c3715995cb1dd"
 newest_tag: "v498"
 newest_tag_live: true
-last_updated: "2026-12-03T04:53:07Z"
-content_changed: "2026-12-03T04:53:07Z"
+last_updated: "2026-12-03T05:51:17Z"
+content_changed: "2026-12-03T05:51:17Z"
 pending_on_main: []
 ---
 
@@ -106,19 +106,19 @@ with it, and code checked that every number in it appears in those lines.
 
 ## 7. Coldkey swap and other safety delays
 
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `announce_coldkey_swap` and `announce_coldkey_swap_v2` set the swap's `when` to now plus `ColdkeySwapAnnouncementDelay`; `swap_coldkey_announced` before `when` fails `ColdkeySwapTooEarly`. [v497 st/macros/dispatches.rs:2453-2539,2559-2600]
+- `announce_coldkey_swap` and `announce_coldkey_swap_v2` set the swap's `when` to now plus `ColdkeySwapAnnouncementDelay`; `swap_coldkey_announced` before `when` fails `ColdkeySwapTooEarly`. [v498 st/macros/dispatches.rs:2453-2547,2559-2600]
 - **UNVERIFIED (pending review)** (critic: The exception list leaves out the proxy pallet's `remove_announcement`, which `check` always allows, including while disputed, so the stated set of a...). never verified, proposed: While an announcement is pending, `CheckColdkeySwap` fails the coldkey's calls with `ColdkeySwapAnnounced`, except the announce, swap, dispute, clear and reservation-release calls and `submit_encrypted`; once disputed, nearly all fail `ColdkeySwapDisputed`. [v497 st/guards/check_coldkey_swap.rs:41-82]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `clear_coldkey_swap_announcement` works only after when + `ColdkeySwapReannouncementDelay` (else `ColdkeySwapClearTooEarly`), so a victim cannot cancel a fresh malicious announcement; they must dispute. [v497 st/macros/dispatches.rs:2803-2830]
-- **UNVERIFIED (pending review)** (critic: The all-subnet path checks every subnet where the hotkey is a member or has child keys (`IsNetworkMember || !ChildKeys.is_empty()`), which is not the...). last verified 2026-11-26: A coldkey can swap a hotkey on one subnet only once per `HotkeySwapOnSubnetInterval` (mainnet `24 * 60 * 60 / 12` blocks), tracked in `LastHotkeySwapOnNetuid`; otherwise the call fails `HotKeySwapOnSubnetIntervalNotPassed`. [v497 st/swap/swap_hotkey.rs:769-784; runtime/src/lib.rs:1073-1073]
+- `clear_coldkey_swap_announcement` fails `ColdkeySwapClearTooEarly` before `when` plus `ColdkeySwapReannouncementDelay`, so a victim cannot cancel a fresh malicious announcement but can call `dispute_coldkey_swap`. [v498 st/macros/dispatches.rs:2803-2830,2632-2659]
+- A single-subnet hotkey swap, when `LastHotkeySwapOnNetuid` holds a nonzero block for that subnet and coldkey, fails `HotKeySwapOnSubnetIntervalNotPassed` until over `HotkeySwapOnSubnetInterval` (`24 * 60 * 60 / 12` blocks) after that stored block. [v498 st/swap/swap_hotkey.rs:452-463,759-784; runtime/src/lib.rs:1073-1154]
 
 ## 8. Deprecated / common traps
 
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `set_root_weights` no longer applies (`RootWeightSettingDisabled` is kept only for index stability); now `Weights[ROOT]` is cleared, `RootWeightSettingEnabled` is killed, and basket composition changes only through `swap_basket`. [v497 st/macros/errors.rs:360-374; st/migrations/migrate_remove_root_weights.rs:26-64]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `SubnetOwnerCut` and `OwnerCutEnabled` no longer set the owner's emission, and their setters return `Error::Deprecated`; now the owner share is slot 2 of the per-subnet `SubnetEmissionWeights` vector, and zero disables it. [v497 st/lib.rs:2577-2610; au/lib.rs:1233-1243,2587-2599]
+- `set_root_weights` no longer applies and `Weights[ROOT]` is cleared; now validators rebalance baskets with `swap_basket` or `swap_basket_many`. (stopped applying at spec 461, live from spec 464 (2026-09-17)) [v498 st/migrations/migrate_remove_root_weights.rs:8-119; runtime/src/lib.rs:1793-1897; st/macros/dispatches.rs:2314-2400]
+- `SubnetOwnerCut` and `OwnerCutEnabled` no longer set the owner's emission, and their setters return `Error::Deprecated`; now the owner share is slot 2 of the per-subnet `SubnetEmissionWeights` vector, and zero disables it. (stopped applying at spec 480, live from spec 481 (2026-10-19)) [v498 st/lib.rs:2583-2621; au/lib.rs:1235-1245,2589-2601]
 - User liquidity positions no longer apply: `add_liquidity`, `remove_liquidity`, `modify_position`, `toggle_user_liquidity` and `disable_lp` always return `Deprecated`, and user liquidity is permanently disabled. (stopped applying at spec 423) [v497 sw/pallet/mod.rs:213-270]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: SubtensorModule `set_tempo` (call 139) no longer changes tempo: it charges a fee and returns success without changing state; now use `AdminUtils::sudo_set_tempo`. [v497 st/macros/dispatches.rs:2953-2965]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `swap_hotkey` (call 70) is deprecated; now use `swap_hotkey_v2` (call 72), whose `keep_stake` flag can leave the stake on the old hotkey. [v497 st/macros/dispatches.rs:885-929]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: The `BlockEmission` storage item is deprecated; now `calculate_block_emission()` derives each block's emission from total issuance. [v497 st/lib.rs:2046-2050; st/coinbase/block_emission.rs:31-45]
+- SubtensorModule `set_tempo` (call 139) no longer changes tempo: it charges a fee and returns success without changing state; now use `AdminUtils::sudo_set_tempo`. (stopped applying at spec 431, live from spec 432 (2026-07-16)) [v498 st/macros/dispatches.rs:2953-2965]
+- `swap_hotkey` (call 70) is deprecated; now use `swap_hotkey_v2` (call 72), whose `keep_stake` flag can leave the stake on the old hotkey. (stopped applying at spec 391) [v498 st/macros/dispatches.rs:885-929]
+- The `BlockEmission` storage item is deprecated; now `calculate_block_emission()` derives each block's emission from total issuance. (stopped applying at spec 428, live from spec 432 (2026-07-16)) [v498 st/lib.rs:2053-2056; st/coinbase/block_emission.rs:21-45]
 - TAO-flow emission shares (`get_shares_flow`) no longer apply; now `get_subnet_block_emissions` takes shares from `get_shares`, which uses `get_shares_price_ema`, scales by `(1 - MinerBurned)` and applies the emission gate. (stopped applying at spec 421) [spec-419 st/coinbase/subnet_emissions.rs:332-336; v497 st/coinbase/subnet_emissions.rs:34-40,350-394]
 
 ## 9. Changelog of live spec bumps
