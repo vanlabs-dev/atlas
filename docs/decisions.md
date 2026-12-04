@@ -48,23 +48,32 @@ during apply:
   ingestion are **removed**, not disabled. Their tables and rows stay. The
   `root-rotation` promotion item due 2026-11-04 is void.
 
-## Live chain (2026-11-26)
+## Live chain (2026-12-04)
 
-Finney `spec_version` **497**, transaction version 2 (knob and
+Finney `spec_version` **498**, transaction version 2 (knob and
 emission-switch read and chain-read probe both clean at finalized block
-9587117). No knob value changed since the 2026-11-25 read:
+9647494). No knob value changed since the 2026-11-26 read:
 `EmissionBarRank` is explicit at **48** (code default 32),
 `NetworkRateLimit` is **10,800** blocks (1.5 days), `SubnetLimit` is
-explicit at **160** (code default 128), and `SubnetEmissionEnabled` is off
-for netuids **82 and 110**. Spec 497 (with the 496 release it includes)
-changes no chain mechanic: the only runtime source change is the version
-bump, and both release notes state no new calls, storage migrations or
-parameter changes. The rest of the release is off chain: root parameters
-as code under `sudo/` (TOML files of 51 root settings per network,
-read-only export and diff tooling, a countersign verifier; merging a file
-applies nothing) and Python SDK 11.3.7 with pinned multisig approvals. No
-item Atlas reads changed in name, shape, default or meaning. The
-release's `sudo/mainnet.toml`, exported under spec 495, records values
+explicit at **160** (code default 128), and `SubnetEmissionEnabled` holds
+132 keys for 132 subnets, off for netuids **82 and 110**. Spec 498 lets a
+coldkey hold gamma outside a deposit (`GammaBalances`, not spendable) and
+send it to other coldkeys: `deposit_gamma` (175), `withdraw_gamma` (176)
+and `transfer_gamma` (177, also allowed to a `Transfer` proxy). A deposit
+a transfer opens has no cap, only at a hotkey no other coldkey owns and
+only while the receiver holds fewer than 32 deposits and has no coldkey
+swap underway. `move_gamma` cannot put gamma under a looser cap, and a
+hotkey swap tightens such a destination. Coldkey swaps move gamma
+balances and refuse more than 64 deposits on one subnet across both keys
+(at V2 announcement and execution). A gamma precompile sits at `0x0814`;
+`GammaRuntimeApi` is version 3 and `SubnetInfoRuntimeApi` version 4
+(`get_subnet_emission_weights_v2` with gamma shares). A hotkey swap now
+discards the old hotkey's pending hash weight commits instead of moving
+them. No storage migration; minting is unchanged. No item Atlas reads
+changed in name, shape, default or meaning (it reads `Weights`, not
+`WeightCommits`), and none of the new items is read. Spec 497 changed no
+chain mechanic. The 497 release's `sudo/mainnet.toml`, exported under
+spec 495, records values
 for settings Atlas does not read that differ from the code defaults the
 corpus quotes: `MaxMechanismCount` 8 (default 2),
 `BasketTradeMaxSlippageBps` 500 (default 200), `BasketMinTradeTao` 0.005
@@ -201,10 +210,10 @@ leaves a delegator's stake on the old hotkey when it cannot follow without
 growing that list (`HotkeySwapStakeRetained`, root credits in
 `HotkeySwapBasketCredits`). EIP-7702 authorization lists are capped at 255
 entries before signature recovery, and EVM nonces survive balance-account
-reaping (`EVM.AccountNonces`). Registration rules at block 9587117:
+reaping (`EVM.AccountNonces`). Registration rules at block 9647494:
 immunity 432,000, lock reduction 28,800, rate limit 10,800, all explicit.
 Still open: `livedata/config.json` describes `SubnetLimit` as "still 128
-at spec 494"; the default is unchanged at 497, but the text needs a
+at spec 494"; the default is unchanged at 498, but the text needs a
 `livedata/` edit. Also still open: the mining screen's miner share
 (`fleet/atlas_fleet_mining.py`) still comes from `SubnetOwnerCut` and
 `OwnerCutEnabled`. That is correct only for subnets still on their seeded

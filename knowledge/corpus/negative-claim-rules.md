@@ -272,3 +272,25 @@ customers' gamma. A deposit whose daily spend cap is 0 is paused by its
 own coldkey, not frozen by the team. A subnet owner's emission-funded
 deposit opens with no cap, so its owner hotkey can spend that gamma at
 once; that is the protocol's design, not a team bypassing a control.
+
+Gamma also moves between coldkeys. Its owning coldkey can send it to
+another coldkey with `transfer_gamma`, into that coldkey's gamma balance
+or into a deposit at a hotkey no other coldkey owns, and a coldkey swap
+moves balances with deposits. A deposit another coldkey opened for you
+has no daily spend cap. Do not write that a team "moved customers'
+gamma", "airdropped" it or "planted" deposits on a coldkey from a
+transfer alone: only the owning coldkey can send its gamma, and another
+coldkey can open a deposit for a receiver only while the receiver holds
+fewer than 32 deposits across all subnets, its own included. A gamma balance cannot be spent until its own coldkey
+deposits it.
+
+---
+
+## A validator recommitting after a hotkey swap is not inactivity
+
+A hotkey swap discards the old hotkey's pending hash weight commits on
+the subnets it covers, because a hash commit binds the key that signed
+it. The validator must commit again with the new hotkey and reveal in the
+new commit's reveal window, so its weights can lag by a reveal period
+after a swap. Do not write that a validator "stopped setting weights" or
+"went inactive" from that gap alone.
