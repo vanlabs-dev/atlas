@@ -4,9 +4,19 @@ subtensor_tag: "v498"
 subtensor_commit: "24df82f16984c684f0380344c27c3715995cb1dd"
 newest_tag: "v498"
 newest_tag_live: true
-last_updated: "2026-12-04T05:24:48Z"
-content_changed: "2026-12-03T05:51:17Z"
-pending_on_main: []
+last_updated: "2026-12-04T22:47:40Z"
+content_changed: "2026-12-04T22:47:40Z"
+pending_on_main:
+  - "main states spec 499 (live is 498)"
+  - "#3381 RaoFoundation/release-499"
+  - "#3395 mcjkula/fix/pq-message-verify"
+  - "#3383 mcjkula/feat/gamma-service-keys"
+  - "#3393 mcjkula/feat/disassociate-hotkey"
+  - "#3392 mcjkula/fix/docs-multiline-weight"
+  - "#3388 RaoFoundation/fix/pq-wallet-audit-runtime"
+  - "#3390 mcjkula/fix/gamma-whitelist-weight"
+  - "#3385 mcjkula/fix/secret-input-errors"
+  - "+3 more PRs"
 ---
 
 # Bittensor chain grounding
