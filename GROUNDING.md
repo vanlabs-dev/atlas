@@ -2,10 +2,10 @@
 spec_version: 498
 subtensor_tag: "v498"
 subtensor_commit: "24df82f16984c684f0380344c27c3715995cb1dd"
-newest_tag: "v498"
-newest_tag_live: true
-last_updated: "2026-12-04T22:47:40Z"
-content_changed: "2026-12-04T22:47:40Z"
+newest_tag: "v499"
+newest_tag_live: false
+last_updated: "2026-12-05T01:46:26Z"
+content_changed: "2026-12-05T01:46:26Z"
 pending_on_main:
   - "main states spec 499 (live is 498)"
   - "#3381 RaoFoundation/release-499"
