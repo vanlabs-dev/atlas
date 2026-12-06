@@ -6,12 +6,12 @@ Serve a validated, dated Bittensor corpus to Hermes through the read-only `atlas
 ## Requirements
 
 ### Requirement: Corpus snapshot with recorded provenance
-The repo SHALL carry a verbatim snapshot of the confirmed July 2026 corpus
-(the three grounding files) together with recorded origin (source repo and
-path), sync date, and per-file SHA-256 hashes. Ingest SHALL operate only on
-the snapshot and MUST verify the recorded hashes before ingesting. The
-original files in the source repo MUST NOT be modified or deleted by
-anything in this repo — the ATLAS-KB-007 deletion gate is closed as
+The repo SHALL carry the corpus (the three grounding files) as its only
+source of truth, together with recorded origin, sync date, grounded spec,
+and per-file SHA-256 hashes. Ingest SHALL operate only on that corpus and
+MUST verify the recorded hashes before ingesting. Nothing in this repo SHALL
+read from or write to the closed IntoOps copy the corpus was first taken
+from in July 2026; the ATLAS-KB-007 deletion gate stays closed as
 not-applicable by this requirement.
 
 #### Scenario: Hash-verified ingest

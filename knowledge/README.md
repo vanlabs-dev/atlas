@@ -10,7 +10,7 @@ ATLAS-RET-001…007, and ATLAS-TOOL-001…004 via OpenSpec change
 
 | file | role |
 |---|---|
-| [`corpus/`](corpus/SOURCES.md) | verbatim snapshot + provenance + re-sync procedure |
+| [`corpus/`](corpus/SOURCES.md) | the corpus (source of truth) + provenance + update procedure |
 | [`unit-kinds.json`](unit-kinds.json) | heading path to unit kind (`correction`, `procedure`; unmapped = `fact`); `procedure` units are stored but never searched; every entry must match a real heading (tested) |
 | [`supersession-markers.json`](supersession-markers.json) | known-stale claims marked `conflicting` at ingest (currently: none — the 2026-07-28 re-sync absorbed all markers) |
 | [`atlas_kb.py`](atlas_kb.py) | `ingest` (hash-verified, stages units + validation report) · `activate` (operator gate) · `status` |
@@ -22,7 +22,7 @@ ATLAS-RET-001…007, and ATLAS-TOOL-001…004 via OpenSpec change
 ## How knowledge flows
 
 1. `python3 knowledge/atlas_kb.py ingest` verifies corpus hashes and
-   splits block units (about 315): one top-level bullet, numbered item,
+   splits block units: one top-level bullet, numbered item,
    bold-led entry or paragraph per unit, inside its `#`/`##`/`###`
    section, with nested lines kept and blocks over 1,500 characters split
    at their nested items. Each unit carries provenance (source and hash,

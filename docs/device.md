@@ -26,8 +26,10 @@ only Python and `git`.
 
 ## Hermes
 
-Hermes runs as user `pi`, started by hand (there is no service unit yet).
-Memory and skill writes are approval-gated. Atlas registers four read-only
+Hermes runs as user `pi` under the user unit `hermes-gateway.service`
+(`Restart=always`). The unit is not in this repo. The
+operator restarts it with `/restart` in Telegram. The Telegram agent is
+read-and-answer only. Atlas registers four read-only
 stdio MCP servers with it:
 
 | Server | Entry point | Serves |
