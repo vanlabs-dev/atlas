@@ -364,7 +364,7 @@ render inline automatically. Install the LAN server (sudo):
 sudo cp ~/atlas/fleet/systemd/atlas-dashboard.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now atlas-dashboard.service
-# browse http://<pi-lan-ip>:8480/   (edit --bind in the unit if the IP differs)
+# browse http://<pi-lan-ip>:8480/   (LAN-only; see the unit header)
 ```
 
 The board is intentionally thin at the top until price history accrues:

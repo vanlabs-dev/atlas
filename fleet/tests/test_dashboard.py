@@ -214,5 +214,32 @@ class TestRender(DashboardBase):
             os.path.join(self.www, "index.html.tmp")))   # no temp left behind
 
 
+class DashboardUnitTest(unittest.TestCase):
+    """Audit WP14 F7: a DHCP change must not break the unit, and the
+    board must stay LAN-only without relying on the bind address."""
+
+    def setUp(self):
+        unit = os.path.join(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__))), "systemd", "atlas-dashboard.service")
+        with open(unit, encoding="utf-8") as handle:
+            self.lines = [line.strip() for line in handle
+                          if line.strip() and not line.startswith("#")]
+
+    def value(self, key):
+        return [line.split("=", 1)[1] for line in self.lines
+                if line.startswith(key + "=")]
+
+    def test_bind_does_not_name_a_host_address(self):
+        (exec_start,) = self.value("ExecStart")
+        args = exec_start.split()
+        self.assertEqual(args[args.index("--bind") + 1], "0.0.0.0")
+
+    def test_systemd_drops_non_lan_sources(self):
+        self.assertEqual(self.value("IPAddressDeny"), ["any"])
+        (allow,) = self.value("IPAddressAllow")
+        self.assertEqual(set(allow.split()),
+                         {"localhost", "link-local", "192.168.0.0/24"})
+
+
 if __name__ == "__main__":
     unittest.main()

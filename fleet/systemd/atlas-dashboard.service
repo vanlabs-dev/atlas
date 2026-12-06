@@ -1,36 +1,38 @@
 # Atlas rotation-cockpit dashboard server (fleet-rotation-metrics §7.3).
 #
-# Serves ONLY the rendered board — var/fleet/www/, a directory that holds
-# the single self-contained index.html and nothing else. The fleet store,
-# clones, and journals are NOT under this root and cannot be reached through
-# it: the dedicated directory + LAN bind address are the security boundary.
-# The page itself is regenerated each metrics pass; this unit only serves it.
+# Serves ONLY the rendered boards in var/fleet/www/ (index.html and
+# mining.html, each self-contained). The fleet store, clones, and journals
+# are NOT under this root and cannot be reached through it.
 #
-# Bind address: set it to the Pi's LAN IP (default here 192.168.0.150) so the
-# board is reachable from your other devices but never from outside the home
-# network. Change --bind to 127.0.0.1 for host-only, or to the current LAN IP
-# if it differs. Port 8480 (see config `dashboard`, informational — the port
-# is set here, not read from config).
+# LAN-only by two boundaries that do not depend on the Pi's address, so a
+# DHCP change cannot break the unit (audit WP14, F7):
+#   - IPAddressAllow/IPAddressDeny below: systemd drops traffic from any
+#     source outside localhost, link-local and 192.168.0.0/24.
+#   - nftables accepts tcp/8480 only from 192.168.0.0/24.
+# The server binds every IPv4 address. If the LAN subnet changes, change it
+# here and in /etc/nftables.conf. Port 8480 (see config `dashboard`,
+# informational; the port is set here, not read from config).
 #
 # Install (operator, needs sudo):
 #   sudo cp ~/atlas/fleet/systemd/atlas-dashboard.service /etc/systemd/system/
 #   sudo systemctl daemon-reload
 #   sudo systemctl enable --now atlas-dashboard.service
-#   # then browse http://192.168.0.150:8480/ from any device on the LAN
+#   # then browse http://<pi-lan-ip>:8480/ from any device on the LAN
 [Unit]
 Description=Atlas rotation-cockpit dashboard (LAN-only static server)
 After=network-online.target
 Wants=network-online.target
-
 OnFailure=atlas-notify-failure-sys@%n.service
 [Service]
 Type=simple
 User=pi
 WorkingDirectory=/home/pi/atlas/var/fleet/www
-ExecStart=/usr/bin/python3 -m http.server 8480 --bind 192.168.0.150 --directory /home/pi/atlas/var/fleet/www
+ExecStart=/usr/bin/python3 -m http.server 8480 --bind 0.0.0.0 --directory /home/pi/atlas/var/fleet/www
 Restart=on-failure
 RestartSec=10
 Nice=15
+IPAddressAllow=localhost link-local 192.168.0.0/24
+IPAddressDeny=any
 
 [Install]
 WantedBy=multi-user.target
