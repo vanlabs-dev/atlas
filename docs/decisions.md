@@ -1522,3 +1522,6 @@ private LAN IPv4 address (10/8, 172.16/12, 192.168/16) and a `/home/<user>`
 or `/root` path. The rules live in `assert_sendable` only, not in the shared
 `redact()`, because MCP output and the ledger carry full hashes on purpose.
 The 96 stored messages since 2026-11-03 hold none of them.
+Fleet digest lines and repo-update detail lines stay masked by `redact()`
+rather than refused: the mask exposes nothing, and refusing would withhold
+a whole digest for one line (operator decision, same day).
