@@ -19,11 +19,9 @@ import { parseArgs } from "./export-args.ts";
 const BOARDS = ["mining", "fleet", "network", "upgrades"] as const;
 
 const args = parseArgs(process.argv.slice(2));
-const KEY = join(process.env.HOME ?? "", ".ssh/id_ed25519_pi5");
-
 const raw = execFileSync(
   "ssh",
-  ["-i", KEY, "-o", "BatchMode=yes", args.target, "cd atlas && python3 sitedata/atlas_sitedata.py compose"],
+  ["-o", "BatchMode=yes", args.target, "cd atlas && python3 sitedata/atlas_sitedata.py compose"],
   { maxBuffer: 64 * 1024 * 1024, encoding: "utf8" },
 );
 const boards = JSON.parse(raw) as Record<string, unknown>;

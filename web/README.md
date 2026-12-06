@@ -49,8 +49,8 @@ only when the fallback should be newer. Refresh them from the Pi (read-only; the
 have `sitedata/`):
 
 ```
-node scripts/export-fixtures.ts --out /some/scratch/dir   # rehearsal
-node scripts/export-fixtures.ts                           # committed fixtures
+node scripts/export-fixtures.ts --out /some/scratch/dir pi@<host>   # rehearsal (or set ATLAS_PI_TARGET)
+node scripts/export-fixtures.ts pi@<host>                           # committed fixtures
 npm test
 npm run test:build
 ```

@@ -12,12 +12,18 @@ test("composer signal classes match the site's", () => {
   assert.deepEqual([...contract.signal_classes].sort(), [...PUBLIC_SIGNAL_CLASSES].sort());
 });
 
+test("the ssh target has no built-in default", () => {
+  assert.throws(() => parseArgs([], {}), /ATLAS_PI_TARGET/);
+  assert.equal(parseArgs([], { ATLAS_PI_TARGET: "pi@env" }).target, "pi@env");
+  assert.equal(parseArgs(["pi@arg"], { ATLAS_PI_TARGET: "pi@env" }).target, "pi@arg");
+});
+
 test("--out never targets the committed fixtures", () => {
-  assert.deepEqual(parseArgs([]), { target: "pi@192.168.0.150", out: FIXTURES, rehearsal: false });
+  assert.deepEqual(parseArgs(["pi@h"], {}), { target: "pi@h", out: FIXTURES, rehearsal: false });
   assert.equal(parseArgs(["--out", "/tmp/x", "pi@h"]).out, "/tmp/x");
   assert.equal(parseArgs(["--out", "/tmp/x", "pi@h"]).target, "pi@h");
-  assert.throws(() => parseArgs(["--out", FIXTURES]));
-  assert.throws(() => parseArgs(["--out", join(FIXTURES, "sub")]));
-  assert.throws(() => parseArgs(["--out", join(FIXTURES, "../fixtures/")]));
-  assert.throws(() => parseArgs(["--out"]));
+  assert.throws(() => parseArgs(["--out", FIXTURES, "pi@h"]));
+  assert.throws(() => parseArgs(["--out", join(FIXTURES, "sub"), "pi@h"]));
+  assert.throws(() => parseArgs(["--out", join(FIXTURES, "../fixtures/"), "pi@h"]));
+  assert.throws(() => parseArgs(["--out"], {}));
 });
