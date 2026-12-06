@@ -245,6 +245,45 @@ class ScrubberTests(unittest.TestCase):
         with self.assertRaises(tg.ScrubRefusal):
             tg.assert_sendable("oops the token 123456789:AAExampleBotTokenValue")
 
+    def test_raw_64_hex_refused(self):
+        key = "ab" * 32
+        for text in (f"seed {key}", f"key 0x{key}", f"{key.upper()} end",
+                     f"sig {key}{key}"):
+            with self.subTest(text=text):
+                with self.assertRaises(tg.ScrubRefusal):
+                    tg.assert_sendable(text)
+
+    def test_short_hex_passes(self):
+        tg.assert_sendable("new head: abc123def456 commit 6812fb7")
+        tg.assert_sendable("hash 0x" + "c" * 40)
+        tg.assert_sendable("63 chars " + "d" * 63)
+
+    def test_private_ipv4_refused(self):
+        for text in ("pi at 192.168.0.150", "host 10.0.0.1:22",
+                     "via 172.16.4.2", "edge 172.31.255.254."):
+            with self.subTest(text=text):
+                with self.assertRaises(tg.ScrubRefusal):
+                    tg.assert_sendable(text)
+
+    def test_public_ipv4_and_versions_pass(self):
+        for text in ("node 8.8.8.8", "via 172.32.0.1", "version 10.2.3",
+                     "spec 110.0.0.1x", "runtime 1.10.0.1"):
+            with self.subTest(text=text):
+                tg.assert_sendable(text)
+
+    def test_home_paths_refused(self):
+        for text in ("see /home/van/atlas/log", "file /root/.ssh",
+                     "cwd /root", "dir /home/pi"):
+            with self.subTest(text=text):
+                with self.assertRaises(tg.ScrubRefusal):
+                    tg.assert_sendable(text)
+
+    def test_relative_and_other_paths_pass(self):
+        for text in ("var/knowledge/tool-audit.jsonl", "/srv/atlas/x",
+                     "/rooted is not a path", "~/atlas", "a/home/x"):
+            with self.subTest(text=text):
+                tg.assert_sendable(text)
+
 
 class LedgerDedupTests(unittest.TestCase):
     def setUp(self):

@@ -370,7 +370,10 @@ transmission. A message SHALL be refused (not truncated-and-sent) if it
 would contain an API key, a secret path together with its value, an
 environment dump, wallet secrets, or private diagnostics exceeding the
 approved exposure policy (ATLAS-TG-004). A CLI-flag rule SHALL match only
-a flag that starts a word, never a hyphen inside a word. A refusal SHALL
+a flag that starts a word, never a hyphen inside a word. A message SHALL
+also be refused if it contains a raw hex value of 64 or more digits (with
+or without `0x`), a private LAN IPv4 address, or a `/home/<user>` or
+`/root` path. A refusal SHALL
 be final, and a fixed notice naming only the class and event id SHALL be
 sent instead.
 
@@ -390,6 +393,13 @@ sent instead.
 
 - **WHEN** a message contains "the subnet-token mechanism"
 - **THEN** the scrubber passes it
+
+#### Scenario: Key-sized hex, LAN address or home path is refused
+
+- **WHEN** a message contains `0x` followed by 64 hex digits, `192.168.0.150`
+  or `/home/pi/atlas`
+- **THEN** the send is refused; a 40-digit hash, a public address and a
+  repo-relative path pass
 
 #### Scenario: Refused alert sends a withheld notice
 

@@ -1515,3 +1515,10 @@ wrapper from the retired maintenance pipeline is out of the start path
 (backup `~/.hermes/config.yaml.bak-pi-deploy-20261207`) and is removed after
 a day without trouble. First `apply` installed `atlas-backup.*` disabled
 (WP11 stays paused); `plan` then exited 0.
+
+**2026-12-07, audit B10 (decided by the operator):** the Telegram scrubber
+also refuses a raw hex value of 64 or more digits (with or without `0x`), a
+private LAN IPv4 address (10/8, 172.16/12, 192.168/16) and a `/home/<user>`
+or `/root` path. The rules live in `assert_sendable` only, not in the shared
+`redact()`, because MCP output and the ledger carry full hashes on purpose.
+The 96 stored messages since 2026-11-03 hold none of them.

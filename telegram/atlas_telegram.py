@@ -524,17 +524,36 @@ def ledger_collapsed_members(connection: sqlite3.Connection,
 # Scrubber (ATLAS-TG-004) — refuse, never truncate
 # ---------------------------------------------------------------------------
 
+# Telegram-only exposure rules (audit B10). They are not in the shared
+# redact(): MCP output and the ledger carry full hashes legitimately, but a
+# phone message never needs a raw key-sized hex value, a LAN address or a
+# home path.
+_EXPOSURE_RULES: List[Tuple[re.Pattern, str]] = [
+    (re.compile(r"(?<![0-9A-Fa-f])(?:0x)?[0-9A-Fa-f]{64,}(?![0-9A-Fa-f])"),
+     "raw 64-hex value"),
+    (re.compile(r"(?<![\d.])(?:10(?:\.\d{1,3}){3}"
+                r"|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}"
+                r"|192\.168(?:\.\d{1,3}){2})(?![\d.]*\d)"),
+     "private LAN IPv4 address"),
+    (re.compile(r"(?<![\w/])/(?:home/[^\s/]+|root)(?![\w.-])"),
+     "home directory path"),
+]
+
+
 def assert_sendable(text: str) -> None:
     """Raise ScrubRefusal if *text* would expose a secret or exceed the
-    approved exposure policy. A registered secret (e.g. the bot token) or
-    any pinned redaction pattern triggers a refusal — the message is not
-    sent at all, not sent-with-a-mask."""
+    approved exposure policy. A registered secret (e.g. the bot token),
+    any pinned redaction pattern, or a Telegram exposure rule triggers a
+    refusal: the message is not sent at all, not sent-with-a-mask."""
     for value in _SECRET_VALUES:
         if value and value in text:
             raise ScrubRefusal("registered secret value present in message")
     if redact(text) != text:
         raise ScrubRefusal(
             "message matches a secret / over-exposure pattern")
+    for pattern, label in _EXPOSURE_RULES:
+        if pattern.search(text):
+            raise ScrubRefusal(f"message contains a {label}")
 
 
 # ---------------------------------------------------------------------------
