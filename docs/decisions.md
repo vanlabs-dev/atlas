@@ -1502,3 +1502,16 @@ needs the Pi repo identity changed in the same step
 (`git -C ~/atlas config user.name vanlabs-dev`); until then the upgrade and
 grounding preflight refuses to run and says so. Earlier history keeps its
 names.
+
+**2026-12-07, change `pi-deploy-step` (audit F2, F3):** `main` reaches the
+Pi by `python3 tools/atlas_deploy.py apply`, a deliberate operator step,
+besides the upgrade job's own pull. `apply` holds the jobs' shared lock,
+syncs user units by byte comparison and never enables, disables or runs
+`sudo`; system units stay an explicit two-name set (`SYSTEM_UNITS`), with a
+test that flags any repo unit that looks system-wide but is not in it.
+Units masked on purpose are reported, never treated as drift. The four
+Hermes MCP entries now run the repo servers directly; the `readers.py`
+wrapper from the retired maintenance pipeline is out of the start path
+(backup `~/.hermes/config.yaml.bak-pi-deploy-20261207`) and is removed after
+a day without trouble. First `apply` installed `atlas-backup.*` disabled
+(WP11 stays paused); `plan` then exited 0.
