@@ -36,8 +36,11 @@ nothing that is not in the approved plan.
    non-persistently. Then, from another machine, **open a NEW SSH connection**.
    Only if it succeeds run `05-nftables.sh confirm`, which disarms the timer,
    reloads the ruleset, and enables boot persistence. If the new connection
-   fails, either flush from the open session (`sudo nft flush ruleset`) or
-   just wait ≤3 minutes for the dead-man timer.
+   fails, either remove the Atlas table from the open session
+   (`sudo nft delete table inet filter`) or just wait ≤3 minutes for the
+   dead-man timer. The item owns only `table inet filter` and never flushes
+   the whole ruleset, which would also wipe Docker's tables. Print the
+   ruleset without privilege with `05-nftables.sh render`.
 3. **Password-auth disable (step 6)** runs only after steps 1–5 have verified
    `ok` records in the audit log (it checks; `--force` overrides). Before
    applying, confirm a fresh key-auth login works. Rollback is deleting one

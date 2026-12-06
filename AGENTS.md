@@ -76,8 +76,9 @@ use plain `git` over the SSH remote, which does not touch the gh token.
 ## Device access
 
 The Pi 5 is at `192.168.0.150`, user `pi`, on the LAN only. Key auth only,
-password auth disabled, nftables default-deny inbound. Reaching it from
-outside the LAN is not supported and not planned.
+password auth disabled, nftables default-deny inbound with SSH accepted from
+the LAN only. Reaching it from outside the LAN is not supported and not
+planned.
 
 Code reaches the device by `git pull` in `~/atlas` on the Pi. No file
 transfers.
