@@ -68,6 +68,7 @@ import atlas_live as al  # noqa: E402
 import atlas_probe  # noqa: E402
 import atlas_telegram as tg  # noqa: E402  (atlas_probe put it on the path)
 import run_tests  # noqa: E402
+import atlas_deploy  # noqa: E402  (read-only unit comparison)
 
 AUTHOR_NAME = "vanlabs-dev"
 AUTHOR_EMAIL = "vanlabs@pm.me"
@@ -412,6 +413,8 @@ class Job:
         self.pre_push = False  # True while pre-push steps run
         self.preflight_probe = ""  # the live tree's probe JSON
         self.canary = os.path.join(_UPGRADE_DIR, "sandbox_canary.py")
+        self.user_unit_dir = atlas_deploy.USER_DIR
+        self.system_unit_dir = atlas_deploy.SYSTEM_DIR
         # Paths the gate sandbox must hide; the canary checks each.
         self.secret_paths = [
             os.path.expanduser("~/.ssh"), os.path.expanduser("~/.hermes"),
@@ -996,7 +999,8 @@ class Job:
                 facts=[("Commit", tg.mono(ctx["commit"][:8])),
                        ("Corpus run", tg.mono(ctx["run_id"]))],
                 details=((["What changed:"] + summary) if summary else [])
-                + self.code_lines(ctx.get("code_commits") or []),
+                + self.code_lines(ctx.get("code_commits") or [])
+                + self.drift_lines(),
                 buttons=tg.button(None, "View commit", "atlas_commit",
                                   sha=ctx["commit"])))
         if not self.dry_run:
@@ -1033,6 +1037,21 @@ class Job:
         if left < PUSH_RESERVE:
             raise StepFailed("deadline", "%ds left, the push needs %ds"
                              % (max(int(left), 0), PUSH_RESERVE))
+
+    def drift_lines(self) -> List[str]:
+        """Repo units the pulled tree carries that are not installed as
+        they are. Reported only; the deploy installs them. A failed
+        comparison never changes the outcome (change: pi-deploy-step)."""
+        try:
+            names = atlas_deploy.drifted_units(
+                self.root, self.user_unit_dir, self.system_unit_dir)
+        except OSError as exc:
+            print("unit comparison failed: %s" % exc, file=sys.stderr)
+            return []
+        if not names:
+            return []
+        return ["Units not installed as in the repo: %s." % ", ".join(names),
+                "Run python3 tools/atlas_deploy.py plan on the Pi."]
 
     @staticmethod
     def code_lines(commits: List[str]) -> List[str]:

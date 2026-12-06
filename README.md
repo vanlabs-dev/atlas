@@ -111,7 +111,7 @@ livedata stores, and deploys to Vercel from `main`.
 | [`inventory/`](inventory/README.md) | Read-only device inventory collector |
 | [`hardening/`](hardening/README.md) | Read-only security-posture assessor and the operator-approved apply scripts |
 | [`backup/`](backup/README.md) | Nightly encrypted restic backup of the stores and Hermes state to Google Drive |
-| [`tools/`](tools/) | Repository tooling, including this README generator |
+| [`tools/`](tools/) | Repository tooling: the test runner, the Pi deploy and this README generator |
 | [`web/`](web/README.md) | The subnt.dev site: Next.js pages over a typed data layer |
 | [`sitedata/`](sitedata/README.md) | Builds the public subnt.dev boards from the stores and publishes them to Supabase hourly |
 <!-- END:components -->

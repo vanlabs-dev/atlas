@@ -116,7 +116,11 @@ code) and never edits that tree.
     only after the read-back matches.
 15. **Report.** One Telegram outcome per run. `updated` lists the commits
     the pull brought in that touch code, not only the corpus, the
-    supersession markers or `docs/` (up to 10).
+    supersession markers or `docs/` (up to 10). When a repo unit file in
+    the pulled tree is missing from, or differs from, its installed copy,
+    `updated` adds "Units not installed as in the repo: <names>." and
+    "Run python3 tools/atlas_deploy.py plan on the Pi." The job never
+    installs units; a failed comparison is printed and ignored.
 16. **Restart.** When the pull brought in code, restart `hermes-gateway`
     so its MCP servers load it (see Gateway restart below).
 
@@ -169,8 +173,9 @@ it waits for `is-active`. When the restart is unsafe or fails, it sends
 one "restart needed" report and retries on each later run. A restart
 never changes the upgrade outcome.
 
-A manual `git pull` in `~/atlas` is not covered: restart the gateway by
-hand after one.
+A manual `git pull` in `~/atlas` is not covered. Deploy with
+`python3 tools/atlas_deploy.py apply` instead: it applies the same restart
+rules (see `docs/device.md`, Deploy).
 
 ## Outcomes and retry
 

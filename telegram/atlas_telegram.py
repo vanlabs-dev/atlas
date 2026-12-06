@@ -1023,6 +1023,8 @@ def severity_for(event_class: str, **fields: Any) -> str:
     if event_class in ("churn-digest", "signal-digest", "subnet-registry",
                        "upgrade-waiting"):
         return "info"
+    if event_class == "deploy-applied":
+        return "watch" if fields.get("owed") else "done"
     if event_class in ("upgrade-updated", "upgrade-dry-run", "probe-cleared",
                        "test"):
         return "done"

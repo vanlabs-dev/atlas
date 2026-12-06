@@ -76,6 +76,8 @@ class FakeJob(au.Job):
         self.changed = []
         self.branches = set()
         self.undeletable = set()
+        self.user_unit_dir = os.path.join(tmp, "units-user")
+        self.system_unit_dir = os.path.join(tmp, "units-system")
         self.edit = self.default_edit
         self.deliver = True
         self.pushed = False
@@ -1029,6 +1031,47 @@ class RestartTest(Base):
         self.assertEqual(job.state()["status"], "updated")
         self.assertIn("did not bring the gateway back", job.sent[1])
         self.assertIn("restart", job.state())
+
+
+class DriftLineTest(Base):
+    """change: pi-deploy-step. The updated report names units the pulled
+    tree carries that are not installed as they are."""
+
+    def updated(self, prepare=None):
+        job = self.job()
+        if prepare:
+            prepare(job)
+        self.assertEqual(job.run_once(), 0)
+        self.assertEqual(job.state()["status"], "updated")
+        return job
+
+    def add_unit(self, job, installed):
+        write(os.path.join(job.root, "livedata", "systemd",
+                           "atlas-probe.timer"), "[Timer]\nnew\n")
+        if installed is not None:
+            write(os.path.join(job.user_unit_dir, "atlas-probe.timer"),
+                  installed)
+
+    def test_changed_timer_is_named(self):
+        job = self.updated(lambda j: self.add_unit(j, "[Timer]\nold\n"))
+        self.assertIn("Units not installed as in the repo: "
+                      "atlas-probe.timer.", job.sent[-1])
+        self.assertIn("atlas_deploy.py plan", job.sent[-1])
+        with open(os.path.join(job.user_unit_dir, "atlas-probe.timer")) as h:
+            self.assertEqual(h.read(), "[Timer]\nold\n")
+
+    def test_no_drift_no_line(self):
+        job = self.updated(lambda j: self.add_unit(j, "[Timer]\nnew\n"))
+        self.assertNotIn("Units not installed", job.sent[-1])
+
+    def test_comparison_error_keeps_outcome(self):
+        def broken(*args):
+            raise OSError("unreadable")
+        original = au.atlas_deploy.drifted_units
+        au.atlas_deploy.drifted_units = broken
+        self.addCleanup(setattr, au.atlas_deploy, "drifted_units", original)
+        job = self.updated()
+        self.assertNotIn("Units not installed", job.sent[-1])
 
 
 class PruneTest(Base):
