@@ -1010,10 +1010,74 @@ class UnitFilesTest(unittest.TestCase):
         self.assertIn("grounding/atlas_grounding.py run", service)
         seconds = int(service.split("TimeoutStartSec=")[1].split("min")[0])
         self.assertGreater(seconds * 60, CONFIG["run_budget_seconds"])
+        # After the budget ends the unit still has time for the push, the
+        # readback and the fetch (one git call each).
+        self.assertGreaterEqual(
+            seconds * 60 - CONFIG["run_budget_seconds"],
+            3 * ag.TIMEOUT["git"])
 
 
-if __name__ == "__main__":
-    unittest.main()
+class GateDeadlineTest(unittest.TestCase):
+    """The push checks stop at the run budget instead of running into the
+    unit's TimeoutStartSec."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.worktree = os.path.join(self.tmp, "wt")
+        with_tests = os.path.join(self.worktree, "one", "tests")
+        os.makedirs(with_tests)
+        with open(os.path.join(with_tests, "test_x.py"), "w") as handle:
+            handle.write("")
+        self.job = ag.Job(root=self.tmp, target=self.worktree)
+        self.clock = 1000.0
+        self.job.now = lambda: self.clock
+        self.timeouts = []
+
+        def run(cmd, cwd, timeout, env=None):
+            self.timeouts.append(timeout)
+            self.clock += self.suite_seconds
+            return ag.up.Result(0, "", "")
+
+        self.suite_seconds = 0
+        self.job.up.run = run
+        self.job.up.step_sandbox = lambda state, ctx: \
+            self.job.up.timeout("canary")
+
+    def test_no_deadline_keeps_the_table_timeouts(self):
+        self.job.run_gates()
+        self.assertEqual(self.timeouts, [ag.up.TIMEOUT["suite"]])
+
+    def test_a_suite_gets_no_more_than_the_budget_left(self):
+        self.job.deadline = self.clock + 100
+        self.job.run_gates()
+        self.assertEqual(self.timeouts, [100])
+
+    def test_a_spent_budget_stops_at_the_deadline_gate(self):
+        self.job.deadline = self.clock + ag.up.MIN_STEP_SECONDS - 1
+        with self.assertRaises(ag.Gate) as ctx:
+            self.job.run_gates()
+        self.assertEqual(ctx.exception.gate, "deadline")
+        self.assertEqual(self.timeouts, [])  # no suite was started
+        self.assertIn("deadline", ag.GATE_PHRASES)
+
+    def test_the_budget_can_end_between_two_suites(self):
+        more = os.path.join(self.worktree, "two", "tests")
+        os.makedirs(more)
+        with open(os.path.join(more, "test_y.py"), "w") as handle:
+            handle.write("")
+        self.job.deadline = self.clock + 200
+        self.suite_seconds = 190
+        with self.assertRaises(ag.Gate) as ctx:
+            self.job.run_gates()
+        self.assertEqual(ctx.exception.gate, "deadline")
+        self.assertEqual(self.timeouts, [200])  # the first suite only
+
+    def test_the_upgrade_helper_gets_its_own_timeouts_back(self):
+        self.job.deadline = self.clock + 100
+        self.job.run_gates()
+        self.assertEqual(self.job.up.timeout("suite"),
+                         ag.up.TIMEOUT["suite"])
 
 
 @unittest.skipUnless(shutil.which("git"), "git not installed")
@@ -1099,3 +1163,7 @@ class PushPathTest(unittest.TestCase):
         files = self.remote_files()
         self.assertIn("GROUNDING.md", files)
         self.assertIn("other.txt", files)
+
+
+if __name__ == "__main__":
+    unittest.main()

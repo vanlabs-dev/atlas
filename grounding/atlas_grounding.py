@@ -79,6 +79,7 @@ GATE_PHRASES = {
     "render": "GROUNDING.md does not match the claims ledger.",
     "sandbox": "The gate sandbox failed its isolation check.",
     "test": "A test suite failed on the grounding tree.",
+    "deadline": "The run budget ended before the push checks finished.",
     "push": "Pushing the grounding commit to main failed.",
     "readback": "The pushed grounding commit could not be read back.",
     "rebase": "Unpushed grounding commits no longer apply to main and "
@@ -1356,11 +1357,35 @@ class Job:
             if handle.read() != render.render(data, self.config):
                 raise Gate("render", "GROUNDING.md is not the render of "
                            "claims.yaml")
+        self.run_gates()
+
+    def gate_timeout(self, name: str) -> int:
+        """A push check's timeout, capped by what is left of the run
+        budget. The unit's TimeoutStartSec leaves the push, the readback
+        and the fetch their time after the budget ends, so a check that
+        would run past the budget stops at the `deadline` gate; systemd
+        never has to kill the job in the middle of a check."""
+        limit = up.TIMEOUT[name]
+        if self.deadline is None:
+            return limit
+        left = int(self.time_left())
+        if left < up.MIN_STEP_SECONDS:
+            raise up.StepFailed("deadline", "%ds of the run budget left at "
+                                "a %s step" % (max(left, 0), name))
+        return min(limit, left)
+
+    def run_gates(self) -> None:
+        """The upgrade job's sandbox proof and test suites, on this job's
+        clock and budget."""
+        normal = self.up.timeout
+        self.up.timeout = self.gate_timeout  # type: ignore[method-assign]
         try:
             self.up.step_sandbox({}, {})
             self.up.step_test({}, {})
         except up.StepFailed as exc:
             raise Gate(exc.gate, exc.detail)
+        finally:
+            self.up.timeout = normal  # type: ignore[method-assign]
 
     def push(self, state: Dict[str, Any]) -> Optional[str]:
         """Push local grounding commits. Returns the pushed head, or None

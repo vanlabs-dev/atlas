@@ -41,6 +41,9 @@ upgrade job's lock (`var/upgrade/lock`), so the two never run at once.
 6. **Push.** Scope, size and render checks, the sandbox canary and every
    test suite, then a vanlabs-dev commit (the gitleaks hook runs), pushed with
    the Atlas deploy key and read back. The live tree is not pulled.
+   The canary and the suites stop when the run budget (`run_budget_seconds`)
+   ends: the run reports the `deadline` step, keeps its commits, and the
+   next run pushes them.
 
 With no content change, a heartbeat commit refreshes `last_updated` at most
 every 3 days.
