@@ -15,6 +15,7 @@ Cited answers. Fail-closed data. No third-party Python packages.
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-yellow?style=flat-square"></a>
   <img alt="Bittensor" src="https://img.shields.io/badge/network-Bittensor-111111?style=flat-square">
   <img alt="Spec driven: OpenSpec" src="https://img.shields.io/badge/spec--driven-OpenSpec-0969DA?style=flat-square">
+  <a href="https://github.com/vanlabs-dev/atlas/actions/workflows/tests.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/vanlabs-dev/atlas/tests.yml?branch=main&label=tests&style=flat-square"></a>
   <a href="https://github.com/vanlabs-dev/atlas/actions/workflows/readme.yml"><img alt="README check" src="https://img.shields.io/github/actions/workflow/status/vanlabs-dev/atlas/readme.yml?branch=main&label=readme&style=flat-square"></a>
 </p>
 
@@ -43,8 +44,9 @@ subnt.dev, shows what Atlas reads.
 - **Read-only toward the world.** Atlas reads public data and clones public
   repositories. It never builds, runs or executes subnet code, and it holds no
   wallet keys.
-- **Python standard library only.** No third-party packages to install. The
-  public site in `web/` is a separate Node project.
+- **Python standard library only.** No third-party packages to install,
+  with one exception: `subnt/` validates its output with `jsonschema`, the
+  Debian system package. The public site in `web/` is a separate Node project.
 
 ## How it fits together
 
@@ -205,8 +207,12 @@ python3 -m unittest discover -s fleet/tests
 Run every suite:
 
 ```bash
-for d in */tests; do [ "$d" = web/tests ] && continue; python3 -m unittest discover -s "$d" || break; done
+python3 tools/run_tests.py
 ```
+
+It finds every `tests` directory, nested ones and shell tests included, runs
+all of them even after a failure, and exits 1 if any fails. CI and the upgrade
+gate use the same discovery.
 
 The site in `web/` has its own checks: `npm --prefix web test` (see
 [`web/README.md`](web/README.md)).

@@ -59,6 +59,7 @@ ROOT = os.path.dirname(_UPGRADE_DIR)
 sys.path.insert(0, _UPGRADE_DIR)
 sys.path.insert(0, os.path.join(ROOT, "livedata"))
 sys.path.insert(0, os.path.join(ROOT, "repotrack"))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import allowed_paths  # noqa: E402
 import atlas_repo as arp  # noqa: E402
@@ -66,6 +67,7 @@ import sandbox  # noqa: E402
 import atlas_live as al  # noqa: E402
 import atlas_probe  # noqa: E402
 import atlas_telegram as tg  # noqa: E402  (atlas_probe put it on the path)
+import run_tests  # noqa: E402
 
 AUTHOR_NAME = "vaNlabs"
 AUTHOR_EMAIL = "vanlabs@pm.me"
@@ -317,19 +319,9 @@ def added_lines(before: Dict[str, str], after: Dict[str, str]) -> List[str]:
 
 
 def test_dirs(tree: str) -> List[str]:
-    """Every `tests` directory that holds Python tests, outermost only."""
-    found: List[str] = []
-    for current, dirs, files in os.walk(tree):
-        rel = os.path.relpath(current, tree)
-        if rel.split(os.sep)[0] in (".git", "var", "openspec", "triage"):
-            dirs[:] = []
-            continue
-        if os.path.basename(current) == "tests":
-            dirs[:] = []
-            if any(name.startswith("test_") and name.endswith(".py")
-                   for name in files):
-                found.append(current)
-    return sorted(found)
+    """Every `tests` directory that holds Python tests, outermost only.
+    Discovery lives in tools/run_tests.py, shared with the README and CI."""
+    return run_tests.python_dirs(tree)
 
 
 def tested_facts(root: str) -> str:
@@ -1347,17 +1339,19 @@ class Job:
                                           _tail(result.err, 200)))
 
     def step_test(self, state: Dict[str, Any], ctx: Dict[str, Any]) -> None:
-        dirs = test_dirs(self.worktree)
-        if not dirs:
+        suites = run_tests.find_suites(self.worktree)
+        if not suites:
             raise StepFailed("test", "no test suites found")
-        for path in dirs:
-            result = self.run(self.sandboxed(path, [
-                sys.executable, "-m", "unittest", "discover", "-s", "."]),
-                path, self.timeout("suite"))
-            if result.rc != 0:
-                raise StepFailed("test", "%s failed: %s" % (
-                    os.path.relpath(path, self.worktree),
-                    _tail(result.err or result.out, 300)))
+        for suite in suites:
+            for cmd in run_tests.commands(suite):
+                result = self.run(self.sandboxed(suite.path, cmd),
+                                  suite.path, self.timeout("suite"))
+                if result.rc != 0:
+                    label = os.path.relpath(suite.path, self.worktree)
+                    if cmd[0] == "bash":
+                        label += "/" + cmd[1]
+                    raise StepFailed("test", "%s failed: %s" % (
+                        label, _tail(result.err or result.out, 300)))
 
     def step_probe(self, state: Dict[str, Any],
                    ctx: Dict[str, Any]) -> None:

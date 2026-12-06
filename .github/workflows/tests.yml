@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      # subnt validates against a JSON schema with the one third-party
+      # library Atlas uses; the Pi has it as the Debian system package at
+      # this version (subnt/README.md).
+      - name: Install subnt's schema validator
+        run: python -m pip install jsonschema==4.19.2
+      - name: Run every suite
+        run: python tools/run_tests.py

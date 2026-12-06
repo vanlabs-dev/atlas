@@ -43,6 +43,8 @@ def make_tree(root, grounded):
           json.dumps({"grounded_spec": grounded,
                       "files": {"ground-truth.md": "x"}}))
     write(os.path.join(root, "livedata", "tests", "test_x.py"), "")
+    write(os.path.join(root, "hardening", "apply", "tests", "test_lib.sh"),
+          "exit 0\n")
     # The edit prompt lists the tested corpus facts from the live tree
     # (change: kb-battery-honesty): copy the real sources of that list.
     for rel in ("knowledge/benchmark/atlas_kb_battery.py",
@@ -215,6 +217,9 @@ class FakeJob(au.Job):
             self.edit(cwd)
             return au.Result(0, "summary of edits", "")
         script = os.path.basename(cmd[1]) if len(cmd) > 1 else ""
+        if cmd[0] == "bash":
+            return au.Result(1, "", "LIB TESTS FAILED: 1") \
+                if "shell-suite" in self.broken else ok
         if cmd[1:3] == ["-m", "unittest"]:
             if "late-write" in self.broken:
                 self.added.append("livedata/json.py")
@@ -334,6 +339,8 @@ class FakeJob(au.Job):
                             os.path.join(args[4], "knowledge"))
             shutil.copytree(os.path.join(self.root, "livedata"),
                             os.path.join(args[4], "livedata"))
+            shutil.copytree(os.path.join(self.root, "hardening"),
+                            os.path.join(args[4], "hardening"))
             self.changed = []
             return ok
         if args[0] == "worktree" and args[1] == "remove":
@@ -532,6 +539,12 @@ class GateTest(Base):
     def test_suite_fails(self):
         job = self.fails_at("test", lambda j: j.broken.add("suite"))
         self.assertIn("livedata/tests", job.state()["last_error"])
+
+    def test_shell_suite_fails(self):
+        # Audit WP14 F5: the shell suite ran nowhere, the gate included.
+        job = self.fails_at("test", lambda j: j.broken.add("shell-suite"))
+        self.assertIn("hardening/apply/tests/test_lib.sh",
+                      job.state()["last_error"])
 
     def test_probe_fails(self):
         self.fails_at("probe", lambda j: j.broken.add("probe"))
@@ -1015,6 +1028,7 @@ class DryRunTest(Base):
         self.assertEqual(self.claude_calls(job), [])
         self.assertFalse(job.ran(["git", "push", "origin", "HEAD:main"]))
         self.assertTrue(any(c[1:3] == ["-m", "unittest"] for c in job.calls))
+        self.assertIn(["bash", "test_lib.sh"], job.calls)
         self.assertFalse(os.path.exists(os.path.join(job.var,
                                                      "state.json")))
 
