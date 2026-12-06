@@ -75,6 +75,7 @@ class FakeJob(au.Job):
         self.broken = set()
         self.changed = []
         self.branches = set()
+        self.undeletable = set()
         self.edit = self.default_edit
         self.deliver = True
         self.pushed = False
@@ -343,6 +344,13 @@ class FakeJob(au.Job):
                             os.path.join(args[4], "hardening"))
             self.changed = []
             return ok
+        if args[0] == "for-each-ref":
+            return au.Result(0, "\n".join(sorted(self.branches)), "")
+        if args[:2] == ["branch", "-D"]:
+            if args[2] in self.undeletable:
+                return au.Result(1, "", "checked out")
+            self.branches.discard(args[2])
+            return ok
         if args[0] == "worktree" and args[1] == "remove":
             shutil.rmtree(args[3])
             return ok
@@ -454,7 +462,11 @@ class DetectTest(Base):
         # the clone (change: upgrade-sandbox-scope).
         self.assertNotIn(job.clone, cmd)
         self.assertIn(os.path.join(job.var, "source-470"), cmd)
-        self.assertEqual(job.calls[-1][0], sys.executable)  # activate last
+        # Activate is last; only retention housekeeping follows it.
+        work = [c for c in job.calls
+                if c[:2] not in (["git", "for-each-ref"], ["git", "branch"])]
+        self.assertEqual(work[-1][0], sys.executable)
+        self.assertEqual(work[-1][2], "activate")
 
 
 class GateTest(Base):
@@ -1017,6 +1029,76 @@ class RestartTest(Base):
         self.assertEqual(job.state()["status"], "updated")
         self.assertIn("did not bring the gateway back", job.sent[1])
         self.assertIn("restart", job.state())
+
+
+class PruneTest(Base):
+    """Audit WP14 F8: var/upgrade grew by a 160 MB source export per spec
+    and attempt branches piled up. The run under test updates spec 470."""
+
+    def seed(self, job):
+        for spec in range(455, 470):
+            write(os.path.join(job.var, "source-%d" % spec, "f"), "x")
+            write(os.path.join(job.var, "spec-%d.diff" % spec), "d")
+        write(os.path.join(job.var, "lock"), "")
+        job.branches.update({"upgrade/spec-455-a1", "upgrade/spec-467-a1",
+                             "upgrade/spec-468-a2-r2", "upgrade/spec-469-a1",
+                             "upgrade/other"})
+
+    def updated(self, prepare):
+        job = self.job()
+        prepare(job)
+        self.assertEqual(job.run_once(), 0)
+        self.assertEqual(job.state()["status"], "updated")
+        return job
+
+    def left(self, job, prefix):
+        return sorted(n for n in os.listdir(job.var) if n.startswith(prefix))
+
+    def test_success_keeps_only_the_newest_specs(self):
+        job = self.updated(self.seed)
+        self.assertEqual(self.left(job, "source-"),
+                         ["source-469", "source-470"])
+        diffs = self.left(job, "spec-")
+        self.assertEqual(len(diffs), au.KEEP_DIFF_SPECS)
+        self.assertEqual(diffs[0], "spec-461.diff")
+        self.assertTrue(os.path.exists(os.path.join(job.var, "lock")))
+        self.assertEqual(sorted(b for b in job.branches
+                                if b.startswith("upgrade/spec-")),
+                         ["upgrade/spec-468-a2-r2", "upgrade/spec-469-a1",
+                          "upgrade/spec-470-a1"])
+        self.assertIn("upgrade/other", job.branches)
+
+    def test_the_current_spec_is_kept_even_when_not_newest(self):
+        def prepare(job):
+            write(os.path.join(job.var, "source-497", "f"), "x")
+            write(os.path.join(job.var, "source-498", "f"), "x")
+        job = self.updated(prepare)
+        self.assertIn("source-470", self.left(job, "source-"))
+
+    def test_a_branch_that_cannot_go_does_not_fail_the_update(self):
+        def prepare(job):
+            self.seed(job)
+            job.undeletable.add("upgrade/spec-455-a1")
+        job = self.updated(prepare)
+        self.assertIn("upgrade/spec-455-a1", job.branches)
+        self.assertNotIn("upgrade/spec-467-a1", job.branches)
+
+    def test_failed_attempt_prunes_nothing(self):
+        job = self.job()
+        self.seed(job)
+        job.broken.add("suite")
+        job.run_once()
+        self.assertEqual(job.state()["status"], "retrying")
+        self.assertIn("source-455", self.left(job, "source-"))
+        self.assertIn("upgrade/spec-455-a1", job.branches)
+
+    def test_dry_run_prunes_nothing(self):
+        job = self.job(live=469)
+        self.seed(job)
+        job.dry_run = True
+        job.state_path = os.path.join(job.var, "dry-run-state.json")
+        job.run_once()
+        self.assertIn("source-455", self.left(job, "source-"))
 
 
 class DryRunTest(Base):

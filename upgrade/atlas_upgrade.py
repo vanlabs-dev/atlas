@@ -97,6 +97,12 @@ PUSH_RESERVE = 15 * 60
 MIN_STEP_SECONDS = 30
 # How long a run waits for the clone lock (a repotrack update in flight).
 CLONE_LOCK_WAIT = 900
+# Retention after a successful update (audit WP14, F8): source exports are
+# about 160 MB each, so keep the live spec's and one before it; diffs are
+# small; attempt branches are forensic, so keep a few specs of them.
+KEEP_SOURCE_SPECS = 2
+KEEP_DIFF_SPECS = 10
+KEEP_BRANCH_SPECS = 3
 # A failure after the push has landed cannot be fixed by another attempt:
 # main already carries the grounded corpus. It blocks at once.
 POST_PUSH_GATES = ("readback", "pull", "activate")
@@ -993,6 +999,8 @@ class Job:
                 + self.code_lines(ctx.get("code_commits") or []),
                 buttons=tg.button(None, "View commit", "atlas_commit",
                                   sha=ctx["commit"])))
+        if not self.dry_run:
+            self.prune_artifacts(spec)
         state.pop("post_push", None)
         if ctx.get("code_commits"):
             state["restart"] = {"commit": ctx["commit"]}
@@ -1108,6 +1116,60 @@ class Job:
         state["branch"] = branch
         self.git("prepare", self.root, "worktree", "add", "-b", branch,
                  self.worktree, ctx["base"])
+
+    def prune_artifacts(self, current: int) -> List[str]:
+        """Drop source exports, diffs and attempt branches of all but the
+        newest specs and the current one. Best effort: a failure is
+        printed, never raised; git refuses to delete the branch checked
+        out in the worktree, and that refusal is only printed."""
+        removed: List[str] = []
+        try:
+            names = os.listdir(self.var)
+        except OSError:
+            names = []
+        for pattern, keep in ((r"^source-(\d+)$", KEEP_SOURCE_SPECS),
+                              (r"^spec-(\d+)\.diff$", KEEP_DIFF_SPECS)):
+            found = {}
+            for name in names:
+                match = re.match(pattern, name)
+                if match:
+                    found[name] = int(match.group(1))
+            kept = set(sorted(set(found.values()), reverse=True)[:keep])
+            kept.add(current)
+            for name, spec in sorted(found.items()):
+                if spec in kept:
+                    continue
+                path = os.path.join(self.var, name)
+                try:
+                    if os.path.isdir(path):
+                        shutil.rmtree(path)
+                    else:
+                        os.unlink(path)
+                    removed.append(name)
+                except OSError as exc:
+                    print("could not remove %s: %s" % (path, exc))
+        refs = self.run(["git", "for-each-ref", "--format=%(refname:short)",
+                         "refs/heads/upgrade/"], self.root, TIMEOUT["git"])
+        if refs.rc == 0:
+            branches = {}
+            for name in refs.out.split():
+                match = re.match(r"^upgrade/spec-(\d+)-", name)
+                if match:
+                    branches[name] = int(match.group(1))
+            kept = set(sorted(set(branches.values()),
+                              reverse=True)[:KEEP_BRANCH_SPECS])
+            kept.add(current)
+            for name, spec in sorted(branches.items()):
+                if spec in kept:
+                    continue
+                if self.run(["git", "branch", "-D", name], self.root,
+                            TIMEOUT["git"]).rc == 0:
+                    removed.append(name)
+                else:
+                    print("could not delete branch %s" % name)
+        if removed:
+            print("pruned: %s" % ", ".join(removed))
+        return removed
 
     def keep_branch(self) -> None:
         """Commit a failed attempt's edits to its branch (never pushed)."""

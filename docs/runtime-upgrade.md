@@ -187,7 +187,13 @@ hand after one.
 
 - A failed attempt commits its edits to its branch, which is never pushed.
   `~/atlas` and the active corpus are unchanged.
-- A newer live spec starts again at attempt 1. Old branches are kept.
+- A newer live spec starts again at attempt 1. Old branches are kept
+  until the next successful update.
+- After a successful update (not a dry run), the job keeps only the newest
+  specs' artifacts plus the current spec's: 2 source exports (about 160 MB
+  each), 10 `spec-<n>.diff` files and the `upgrade/spec-*` branches of 3
+  specs (`KEEP_*` in `upgrade/atlas_upgrade.py`). Pruning never fails the
+  run.
 - Release a blocked spec. A post-push block clears by itself once it is
   repaired; `clear` also drops it:
 
