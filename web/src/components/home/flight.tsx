@@ -4,6 +4,7 @@ import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { blockText, type BlockAnchor } from "@/data/block";
 import { useBlockReading } from "@/components/block-clock";
 import { FLIGHT_TRAITS, readFlightMode, watchFlightMode } from "@/state/flight-mode";
+import { nameParts, setParts, type LabelPart } from "@/lib/dom";
 import { FLIGHT_SCENES, REST_UNTIL, STATEMENTS, flightLabels, flightLeg, heroPose, restWeight, sceneAtProgress, sceneAtSwipe, statementPose, swipeLeg, type FlightScene } from "@/state/flight-story";
 
 export interface FlightRow {
@@ -269,15 +270,15 @@ export function Flight({
       }
 
       // HTML labels pinned to points in the field.
-      const mk = (cls: string, html: string) => {
+      const mk = (cls: string, parts: LabelPart[]) => {
         const d = document.createElement("div");
         d.className = cls;
-        d.innerHTML = html;
+        setParts(d, parts);
         labels.appendChild(d);
         return d;
       };
       const axis = [0, 30, 60, ND - 1].map((d, k) => ({
-        el: mk(`lab axis${k === 1 || k === 2 ? " mid" : ""}`, `${short(dayAt(d))} <span>${ND - 1 - d ? ND - d + " days ago" : ""}</span>`),
+        el: mk(`lab axis${k === 1 || k === 2 ? " mid" : ""}`, [`${short(dayAt(d))} `, { tag: "span", text: ND - 1 - d ? `${ND - d} days ago` : "" }]),
         p: new THREE.Vector3(dayX(d) - 0.3, 0, rowZ(NR - 1) + 2.2),
       }));
       const named: number[] = [];
@@ -285,7 +286,7 @@ export function Flight({
       const li = rows.findIndex((r) => r.n === leadN);
       if (li >= 0 && !named.includes(li)) named.push(li);
       const names = named.map((i) => ({
-        el: mk(`lab name${rows[i].head ? " head" : ""}`, `<b>${rows[i].n}</b>${rows[i].name ?? "SN" + rows[i].n}`),
+        el: mk(`lab name${rows[i].head ? " head" : ""}`, nameParts(rows[i].n, rows[i].name)),
         p: new THREE.Vector3(dayX(ND - 1) + 2.2, 0.2, rowZ(i)),
       }));
       const todayP = new THREE.Vector3(dayX(ND - 1) + 1.2, 0, rowZ(0) - 1);
@@ -398,7 +399,7 @@ export function Flight({
         if (i !== hover) { paintRow(hover, false); hover = i; paintRow(hover, true); place(); dirty = true; }
         if (i === NO_ROW) { tagEl.classList.remove("on"); return; }
         const r = rows[i];
-        tagEl.innerHTML = `<b>${r.n}</b>${r.name ?? "SN" + r.n}, ${r.daily ? (r.c30 ?? 0).toLocaleString("en-GB") + " commits in 30 days" : "no readable code"}`;
+        setParts(tagEl, [...nameParts(r.n, r.name), `, ${r.daily ? (r.c30 ?? 0).toLocaleString("en-GB") + " commits in 30 days" : "no readable code"}`]);
         tagEl.style.transform = `translate(${Math.min(x + 14, fig.clientWidth - tagEl.offsetWidth - 8)}px, ${y - 38}px)`;
         tagEl.classList.add("on");
       }
