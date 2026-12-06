@@ -51,7 +51,6 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 SCRIPT_VERSION = "0.1.0"
 SCHEMA_VERSION = 1
-REDACTION_MARKER = "[REDACTED]"
 MAX_CAPTURE_CHARS = 262144  # per probe; larger output is truncated with a warning
 MAX_READ_FILES = 32  # per read-glob probe
 MAX_READ_BYTES = 65536  # per file read by a read probe
@@ -63,76 +62,14 @@ STATUS_ERROR = "error"
 ALL_STATUSES = (STATUS_COLLECTED, STATUS_UNSUPPORTED, STATUS_DENIED, STATUS_ERROR)
 
 # ---------------------------------------------------------------------------
-# Redaction filter (single mandatory choke point for all captured output)
+# Redaction filter: the rules live in atlas_redact.py, a module with no
+# process, file or network imports, so the read-only MCP servers can use
+# the same oracle (audit WP14, B10). Re-exported here unchanged.
 # ---------------------------------------------------------------------------
 
-_SECRET_NAME = (
-    r"(?:api[_-]?key|apikey|secret|token|passwd|password|pwd|credential[s]?"
-    r"|auth(?:orization)?|bearer|private[_-]?key|access[_-]?key|seed(?:[_-]?phrase)?"
-    r"|mnemonic|session[_-]?id|cookie)"
-)
-
-_REDACTION_RULES: List[Tuple[re.Pattern, str]] = [
-    # PEM blocks (private keys, certificates — over-redaction is safe)
-    (
-        re.compile(r"-----BEGIN [A-Z0-9 ]+-----.*?-----END [A-Z0-9 ]+-----", re.S),
-        REDACTION_MARKER,
-    ),
-    # Authorization headers / Bearer / Basic tokens
-    (
-        re.compile(r"(?i)\b(authorization\s*[:=]\s*)(\S.*)$", re.M),
-        r"\1" + REDACTION_MARKER,
-    ),
-    (
-        re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9+/=._~-]{8,}"),
-        r"\1 " + REDACTION_MARKER,
-    ),
-    # name=value / name: value where the name looks secret-bearing
-    (
-        re.compile(
-            r"(?i)\b([A-Za-z0-9_.-]*" + _SECRET_NAME + r"[A-Za-z0-9_.-]*)"
-            r"(\s*[=:]\s*)([^\s'\"]+|'[^']*'|\"[^\"]*\")"
-        ),
-        r"\1\2" + REDACTION_MARKER,
-    ),
-    # CLI flags with a space-separated value: --password hunter2, -p hunter2 is
-    # too ambiguous; restrict to explicit long flags. The flag must start a
-    # word: "subnet-token mechanism" is prose, not a flag.
-    (
-        re.compile(
-            r"(?i)(?<![\w-])(--?(?:password|passwd|pwd|token|secret|api-?key|auth)) +(\S+)"
-        ),
-        r"\1 " + REDACTION_MARKER,
-    ),
-    # URL credentials: scheme://user:pass@host
-    (
-        re.compile(r"(://[^/\s:@]+):([^@\s/]+)@"),
-        r"\1:" + REDACTION_MARKER + "@",
-    ),
-    # JWTs
-    (
-        re.compile(r"\beyJ[A-Za-z0-9_-]{4,}\.eyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\b"),
-        REDACTION_MARKER,
-    ),
-    # Well-known API key formats
-    (re.compile(r"\bsk-[A-Za-z0-9_-]{16,}\b"), REDACTION_MARKER),
-    (re.compile(r"\bghp_[A-Za-z0-9]{20,}\b"), REDACTION_MARKER),
-    (re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"), REDACTION_MARKER),
-    (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), REDACTION_MARKER),
-    (re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}\b"), REDACTION_MARKER),
-    (re.compile(r"\bAIza[0-9A-Za-z_-]{30,}"), REDACTION_MARKER),
-]
-
-
-def redact(text: str) -> str:
-    """Redact secret-looking material from *text*.
-
-    Applied to every piece of captured output before it is persisted or
-    displayed. Over-redaction is acceptable; under-redaction is not.
-    """
-    for pattern, replacement in _REDACTION_RULES:
-        text = pattern.sub(replacement, text)
-    return text
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from atlas_redact import (  # noqa: E402,F401
+    REDACTION_MARKER, _REDACTION_RULES, _SECRET_NAME, redact)
 
 
 def _decode(raw: bytes) -> str:

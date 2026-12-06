@@ -165,7 +165,7 @@ class ReadOnlySurfaceTests(unittest.TestCase):
 
     def test_import_allowlist(self):
         allowed = {"datetime", "json", "os", "re", "sqlite3", "sys",
-                   "secrets", "typing", "__future__"}
+                   "secrets", "typing", "__future__", "atlas_redact"}
         imported = set()
         for node in ast.walk(ast.parse(self.source)):
             if isinstance(node, ast.Import):

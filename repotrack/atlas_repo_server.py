@@ -49,6 +49,8 @@ _REPO_ROOT = os.path.dirname(_MODULE_DIR)
 sys.path.insert(0, _MODULE_DIR)
 
 import atlas_repo as arp  # noqa: E402  (stdlib-pure at import time)
+sys.path.insert(0, os.path.join(_REPO_ROOT, "inventory"))
+import atlas_redact  # noqa: E402  (shared redaction rules; re/typing only)
 
 SERVER_NAME = "atlas-repo"
 SERVER_VERSION = "0.1.0"
@@ -391,6 +393,14 @@ class RepoStore:
         return info
 
 
+def audit_params(params: Optional[Dict[str, Any]]) -> Dict[str, str]:
+    """Tool arguments as the audit line stores them: redacted by the shared
+    oracle first, then capped, so a cap can never cut a secret in half and
+    hide it from the redactor (audit WP14, B10)."""
+    return {key: atlas_redact.redact(str(value))[:120]
+            for key, value in (params or {}).items()}
+
+
 class AuditLog:
     """Append-only, size-capped, redacted call log (ATLAS-TOOL-004)."""
 
@@ -408,8 +418,7 @@ class AuditLog:
                 handle.write(json.dumps({
                     "timestamp": _utc_now(),
                     "tool": tool,
-                    "params": {key: str(value)[:120]
-                               for key, value in (params or {}).items()},
+                    "params": audit_params(params),
                     "outcome": outcome,
                 }) + "\n")
         except OSError:

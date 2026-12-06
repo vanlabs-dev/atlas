@@ -288,7 +288,7 @@ class SurfaceTests(unittest.TestCase):
 
     def test_import_allowlist(self):
         allowed = {"datetime", "json", "os", "sys", "secrets", "typing",
-                   "__future__", "atlas_live"}
+                   "__future__", "atlas_live", "atlas_redact"}
         imported = set()
         for node in ast.walk(ast.parse(self.source)):
             if isinstance(node, ast.Import):
