@@ -24,3 +24,29 @@ jobs:
         run: python -m pip install jsonschema==4.19.2
       - name: Run every suite
         run: python tools/run_tests.py
+
+  # The site is a separate Node project, so tools/run_tests.py skips it.
+  # Without credentials the build reads the committed fixtures, so this
+  # job needs no secret.
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install the locked dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit and contract tests
+        run: npm test
+      - name: Build, then check every served file
+        run: npm run test:build

@@ -12,13 +12,16 @@ npm install
 npm run dev        # http://localhost:3000
 npm test           # fixture scrub, allowlist, export args, data-age tests
 npm run test:build # build, then check every served file for dropped fields
-npm run typecheck
+npm run lint
+npm run typecheck  # generates the route types first
 npm run build
 npm run check:browser  # state and phone checks in a real Chromium; see the script's header
 ```
 
-Node 22 or newer. The Python side of the repo does not use this directory,
-and the runtime upgrade job may not edit it.
+Node 22 or newer. CI runs the lint, the typecheck, `npm test` and
+`npm run test:build` on every push (`.github/workflows/tests.yml`). The
+Python side of the repo does not use this directory, and the runtime
+upgrade job may not edit it.
 
 ## Data
 
