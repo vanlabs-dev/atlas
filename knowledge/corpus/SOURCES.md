@@ -814,7 +814,7 @@ same order:
    this itself after checking that the "Grounded at" line is the live spec.
 7. Run every `*/tests` suite and `python3 livedata/atlas_probe.py check`.
 8. Ingest: `python3 knowledge/atlas_kb.py ingest`, and check the report.
-9. Commit as vaNlabs and push to `main`. Do not force-push. Do not use
+9. Commit as vanlabs-dev and push to `main`. Do not force-push. Do not use
    the subnt deploy key.
 10. Activate only after the push lands: `activate --run <run>`.
 

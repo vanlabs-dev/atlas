@@ -53,7 +53,7 @@ code) and never edits that tree.
    anchor is unchanged). The model reads only that export, never the
    clone, so it never sees code that has not shipped.
 3. **Preflight.** These checks run before an attempt is counted:
-   - The repo's own author identity is `vaNlabs <vanlabs@pm.me>`. It is
+   - The repo's own author identity is `vanlabs-dev <vanlabs@pm.me>`. It is
      read without the job's `GIT_AUTHOR_*` overrides.
    - `~/atlas` is clean.
    - After a fetch, `~/atlas` HEAD is an ancestor of `origin/main`, so it
@@ -102,7 +102,7 @@ code) and never edits that tree.
 12. **Ingest.** Stage the corpus into `~/atlas/var/knowledge/knowledge.db`.
     A duplicate unit id or a secret-scan finding fails the attempt.
 13. **Push.** The scope check runs again on the exact tree, and the staged
-    paths must equal the checked ones. Commit as vaNlabs. Check again that `~/atlas` is clean and
+    paths must equal the checked ones. Commit as vanlabs-dev. Check again that `~/atlas` is clean and
     has no local commits. Save the commit and run id to state, then
     `git push origin HEAD:main` (never forced). Read back the remote
     `main`, then `git -C ~/atlas pull --ff-only`.
@@ -111,7 +111,7 @@ code) and never edits that tree.
     (`GIT_SSH_COMMAND` with `~/.ssh/atlas_maintenance_ed25519`). The live
     tree has no `core.sshCommand`, so no other push from the Pi can use it. The Pi's
     `core.hooksPath` points at `tools/git-hooks`, whose `pre-commit`
-    rejects any author or committer other than `vaNlabs <vanlabs@pm.me>`.
+    rejects any author or committer other than `vanlabs-dev <vanlabs@pm.me>`.
 14. **Activate.** `knowledge/atlas_kb.py activate --actor atlas-upgrade`,
     only after the read-back matches.
 15. **Report.** One Telegram outcome per run. `updated` lists the commits

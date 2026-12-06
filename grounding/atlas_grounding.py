@@ -13,7 +13,7 @@ the Pi. Runs hourly on the Pi:
               check of every citation, a critic `claude -p` with no tools.
     render    GROUNDING.md from grounding/claims.yaml.
     push      Scope, size and render checks, the sandbox canary and every
-              test suite, then a vaNlabs commit pushed with the Atlas
+              test suite, then a vanlabs-dev commit pushed with the Atlas
               deploy key (never forced) and read back.
 
 It holds the upgrade job's lock (var/upgrade/lock), so the two jobs never

@@ -5,7 +5,7 @@
   "checkout_dir": "/home/pi/subnt",
   "data_dir": "data",
   "state_db": "var/subnt/subnt.db",
-  "commit_name": "vaNlabs",
+  "commit_name": "vanlabs-dev",
   "commit_email": "vanlabs@pm.me",
   "branch": "main",
   "window_hours": 6,

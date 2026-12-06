@@ -112,7 +112,7 @@ passes against the live chain inside the sandbox, corpus ingest into the
 live store stages with no rejected unit, and the scope check on the
 committed tree passes. The push SHALL be a fast-forward of `main`. The job
 SHALL NOT force-push. Commits SHALL be authored as
-`vaNlabs <vanlabs@pm.me>`, and the job SHALL verify the author before
+`vanlabs-dev <vanlabs@pm.me>`, and the job SHALL verify the author before
 pushing.
 
 #### Scenario: A suite fails
@@ -257,7 +257,7 @@ SHALL be dropped, not sent.
 Before it counts an attempt, the job SHALL check the environment:
 - Claude auth works.
 - The repo's author identity, read without the job's own identity
-  overrides, is `vaNlabs <vanlabs@pm.me>`.
+  overrides, is `vanlabs-dev <vanlabs@pm.me>`.
 - The live tree has no uncommitted changes.
 - After a fetch, the live tree's `HEAD` is an ancestor of `origin/main`.
 - The chain-read probe passes on the live tree's chain readers.

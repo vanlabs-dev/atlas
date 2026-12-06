@@ -5,7 +5,7 @@
 # The value must match AUTHOR_IDENT in upgrade/atlas_upgrade.py.
 # It runs the gitleaks secret scan first (change: chain-grounding).
 "$(dirname "$0")/gitleaks-staged" || exit 1
-expected="vaNlabs <vanlabs@pm.me>"
+expected="vanlabs-dev <vanlabs@pm.me>"
 for kind in AUTHOR COMMITTER; do
     ident=$(git var "GIT_${kind}_IDENT" 2>/dev/null) || ident=""
     ident=${ident% * *}

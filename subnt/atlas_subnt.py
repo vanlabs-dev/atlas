@@ -1483,7 +1483,7 @@ def publish(config: Dict[str, Any], files: Dict[str, str]) -> Dict[str, Any]:
         raise SubntError("cannot stage %s: %s" % (rel, err.strip()))
     code, out, err = _git(
         checkout,
-        "-c", "user.name=%s" % config.get("commit_name", "vaNlabs"),
+        "-c", "user.name=%s" % config.get("commit_name", "vanlabs-dev"),
         "-c", "user.email=%s" % config.get("commit_email", "vanlabs@pm.me"),
         "commit", "-m", "Publish edition", "--", *paths)
     if code != 0:

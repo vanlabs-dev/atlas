@@ -69,7 +69,7 @@ import atlas_probe  # noqa: E402
 import atlas_telegram as tg  # noqa: E402  (atlas_probe put it on the path)
 import run_tests  # noqa: E402
 
-AUTHOR_NAME = "vaNlabs"
+AUTHOR_NAME = "vanlabs-dev"
 AUTHOR_EMAIL = "vanlabs@pm.me"
 AUTHOR_IDENT = "%s <%s>" % (AUTHOR_NAME, AUTHOR_EMAIL)
 # The write-enabled deploy key. Only the job's push uses it; the live

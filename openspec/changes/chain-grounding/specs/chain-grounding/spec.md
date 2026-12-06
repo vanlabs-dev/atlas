@@ -97,7 +97,7 @@ when the committed file is not the render of the committed ledger.
 
 The job SHALL hold the upgrade job's lock for the whole run. It SHALL
 commit only `GROUNDING.md`, `grounding/claims.yaml` and
-`snapshots/<spec>/` files, as vaNlabs, after the gitleaks hook, the size
+`snapshots/<spec>/` files, as vanlabs-dev, after the gitleaks hook, the size
 and render checks, the sandbox canary and every test suite in the
 sandbox. It SHALL push with the Atlas deploy key, never forced, read the
 remote back, and never pull the live tree. A failed push SHALL keep the

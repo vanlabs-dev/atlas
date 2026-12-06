@@ -1028,9 +1028,9 @@ class PushPathTest(unittest.TestCase):
         self.env = {k: v for k, v in os.environ.items()
                     if not k.startswith(("GIT_AUTHOR_", "GIT_COMMITTER_"))}
         self.env.update(HOME=self.tmp, GIT_CONFIG_NOSYSTEM="1",
-                        GIT_AUTHOR_NAME="vaNlabs",
+                        GIT_AUTHOR_NAME="vanlabs-dev",
                         GIT_AUTHOR_EMAIL="vanlabs@pm.me",
-                        GIT_COMMITTER_NAME="vaNlabs",
+                        GIT_COMMITTER_NAME="vanlabs-dev",
                         GIT_COMMITTER_EMAIL="vanlabs@pm.me")
         self.remote = os.path.join(self.tmp, "remote.git")
         self.live = os.path.join(self.tmp, "live")
@@ -1074,7 +1074,7 @@ class PushPathTest(unittest.TestCase):
         self.assertIn("snapshots/497/DIFF.md", self.remote_files())
         self.assertEqual(self.sh("git", "--git-dir", self.remote, "log",
                                  "-1", "--format=%an <%ae>", "main"),
-                         "vaNlabs <vanlabs@pm.me>")
+                         "vanlabs-dev <vanlabs@pm.me>")
         self.assertIsNone(self.job.push(state))  # nothing left to push
 
     def test_out_of_scope_file_blocks_the_commit(self):

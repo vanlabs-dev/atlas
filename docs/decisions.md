@@ -1490,3 +1490,15 @@ its usage limit, and the upgrade job had run on the account default since
 it started. This supersedes the 2026-11-03 note above that no model id is
 set. The id stays in config, not code, so the model-validation scan
 (`scan_repo_for_model_id`) still finds no hard-coded id.
+
+## Ops and docs hygiene (2026-12-07, audit WP14)
+
+**Decided by the operator:** one commit author for the whole repo,
+`vanlabs-dev <vanlabs@pm.me>`. Until now the Pi jobs committed as
+`vaNlabs` and the workstation as `vanlabs-dev`, and AGENTS.md named the
+first. The job constant, the Pi pre-commit hook, the subnt publisher, the
+runtime-upgrade spec and AGENTS.md now name `vanlabs-dev`. Deploying this
+needs the Pi repo identity changed in the same step
+(`git -C ~/atlas config user.name vanlabs-dev`); until then the upgrade and
+grounding preflight refuses to run and says so. Earlier history keeps its
+names.

@@ -26,7 +26,7 @@ Every commit and every push uses the personal identity:
 
 | | |
 |---|---|
-| Git author | `vaNlabs <vanlabs@pm.me>` |
+| Git author | `vanlabs-dev <vanlabs@pm.me>` |
 | GitHub account | `vanlabs-dev` |
 | Remote, workstation | `git@github.com:vanlabs-dev/atlas.git` (SSH, read and write) |
 | Remote, Pi reads | `https://github.com/vanlabs-dev/atlas.git` (anonymous HTTPS) |
@@ -62,7 +62,9 @@ Never commit or push under a work identity. If the only credentials available
 on the machine belong to a work account, do not push. Ask instead.
 
 Commits before 2026-08-06 were authored as `1vaNtastiq <vantastiq@pm.me>`, a
-stale personal identity. Leave that history alone. New commits use `vaNlabs`.
+stale personal identity. Leave that history alone. Commits from
+2026-08-06 to 2026-12-07 use `vaNlabs` (the Pi jobs) or `vanlabs-dev`; from
+2026-12-07 every commit uses `vanlabs-dev`.
 
 ### Before using gh
 

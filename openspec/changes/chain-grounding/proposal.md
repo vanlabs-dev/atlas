@@ -40,7 +40,7 @@ and treat it as stale when `last_updated` is more than 7 days old or
   plus `newest_tag` and `newest_tag_live`).
 - **Push** through the same gates as the upgrade job: worktree from
   `origin/main`, scope check against `grounding/allowed_paths.py`, test
-  suites in the bubblewrap sandbox, author vaNlabs, the Atlas deploy key,
+  suites in the bubblewrap sandbox, author vanlabs-dev, the Atlas deploy key,
   read-back, `pull --ff-only`. The grounding job holds the upgrade job's
   lock, so the two never run at once.
 - **Heartbeat**: with no content change, a `last_updated` commit at most

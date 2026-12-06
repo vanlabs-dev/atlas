@@ -39,7 +39,7 @@ upgrade job's lock (`var/upgrade/lock`), so the two never run at once.
      review)`, with the last verified text kept.
 5. **Render** `GROUNDING.md` from `claims.yaml` (at most 25,600 bytes).
 6. **Push.** Scope, size and render checks, the sandbox canary and every
-   test suite, then a vaNlabs commit (the gitleaks hook runs), pushed with
+   test suite, then a vanlabs-dev commit (the gitleaks hook runs), pushed with
    the Atlas deploy key and read back. The live tree is not pulled.
 
 With no content change, a heartbeat commit refreshes `last_updated` at most
