@@ -270,6 +270,47 @@ class SecretShapeTests(unittest.TestCase):
         self.assertFound("xox" + "b-" + "1234-abcd-5678", "Slack token")
         self.assertFound("AIza" + "k" * 35, "Google API key")
 
+    def test_suffixed_secret_names_are_found(self):
+        # audit 2026-12-07 S7: "_" after "secret" is a word character
+        value = "Qz7" * 9
+        for name in ("SUPABASE_SECRET_KEY", "AWS_SECRET_ACCESS_KEY",
+                     "secret-key", "APP_TOKEN_KEY"):
+            findings = self.assertFound("%s=%s" % (name, value),
+                                        "credential assignment")
+            self.assertNotIn(value, "\n".join(findings))
+
+    def test_provider_tokens_are_found(self):
+        for text, label in (
+                ("key sb" + "_secret_" + "aB3d" * 8, "Supabase secret key"),
+                ("stripe sk" + "_live_" + "9Zx1" * 6, "Stripe live key"),
+                ("stripe rk" + "_live_" + "9Zx1" * 6, "Stripe live key"),
+                ("clone with glp" + "at-" + "k4_T" * 5, "GitLab token"),
+                ("login h" + "f_" + "mN7p" * 9, "Hugging Face token"),
+                ("oauth ya" + "29." + "a0Ab-_" * 8, "Google OAuth token")):
+            findings = self.assertFound(text, label)
+            self.assertNotIn(text.split()[-1], "\n".join(findings))
+
+    def test_named_hex_seed_is_found(self):
+        seed = "0x" + "3c9a5e17" * 8
+        for text in ("Secret seed:       " + seed,
+                     '{"secretSeed": "%s"}' % seed,
+                     "btcli wallet regen --seed " + seed,
+                     "--suri " + seed,
+                     "Secret Key URI `%s` is account" % seed,
+                     "seed=" + seed[2:]):
+            findings = self.assertFound(text, "hex seed")
+            self.assertNotIn(seed[2:], "\n".join(findings))
+
+    def test_unnamed_hex_is_not_a_seed(self):
+        value = "0x" + "3c9a5e17" * 8
+        for text in ("block " + value,
+                     "Public key (hex):   " + value,
+                     "extrinsic hash: " + value,
+                     # a storage key is longer than 32 bytes
+                     "seed lookup key " + value + "00ff",
+                     "state root %s parent %s" % (value, value)):
+            self.assertEqual(self.scan(text), [], text)
+
     def test_pem_key_with_body_is_found(self):
         header = "-----BEGIN " + "OPENSSH PRIVATE KEY-----"
         body = "b3Bl" * 16

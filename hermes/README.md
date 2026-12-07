@@ -31,7 +31,7 @@ PRD requirements **ATLAS-HERMES-001/002/005** via OpenSpec change
 | `telemetry-disabled` | config/.env explicitly disable telemetry (decision Q11) |
 | `diagnostics` | the recorded official diagnostics command exits clean |
 | `service-persistence` | unit loaded/enabled/active; restart evidenced by start timestamp — evidence only, the verifier never restarts |
-| `secret-free-logs` | no credential-shaped material in Hermes logs/journal (excerpts always redacted) |
+| `secret-free-logs` | no credential-shaped material in Hermes logs/journal (excerpts always redacted): secret names, provider token shapes, PEM keys, seed phrases, named hex seeds |
 
 **Interactive checks are attested, not automated.** Basic chat, memory write
 + cross-session search, and discovering/calling the test tool are things only

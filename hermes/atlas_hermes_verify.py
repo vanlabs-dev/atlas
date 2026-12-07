@@ -149,11 +149,14 @@ _KV_LINE = re.compile(
 # Extended with OAuth shapes for the X OAuth provider decision (Q7).
 _SECRET_DETECTORS: Tuple[Tuple[re.Pattern, str], ...] = (
     # The key may carry a prefix joined by "_" or "-" (TAOSTATS_API_KEY,
-    # x-api-key): "_" is a word character, so a plain \b misses it.
+    # x-api-key): "_" is a word character, so a plain \b misses it. For
+    # the same reason a name may end in "_KEY" or "_ACCESS_KEY"
+    # (SUPABASE_SECRET_KEY, AWS_SECRET_ACCESS_KEY).
     (re.compile(r"(?i)(?<![A-Za-z0-9])(?:[A-Za-z0-9]+[_-])*"
                 r"(api[_-]?key|apikey|private[_-]?key|secret|token|passwd"
                 r"|password"
-                r"|credential|authorization)\b\s*[\"']?\s*[:=]\s*[\"']?"
+                r"|credential|authorization)(?:[_-](?:access[_-]?)?key)?"
+                r"\b\s*[\"']?\s*[:=]\s*[\"']?"
                 r"(?P<v>[^\s\"'()\[\]{}<>,;]{8,})"
                 r"(?![^\s\"'()\[\]{}<>,;]|[(\[])"), "credential assignment"),
     # Telegram bot token, bare or inside an api.telegram.org/bot<token> URL
@@ -174,6 +177,22 @@ _SECRET_DETECTORS: Tuple[Tuple[re.Pattern, str], ...] = (
                 r"(?:\.[A-Za-z0-9_-]+)?)"), "JWT-shaped token"),
     (re.compile(r"\b(?P<v>xai-[A-Za-z0-9]{16,})"), "xAI API key shape"),
     (re.compile(r"\b(?P<v>sk-[A-Za-z0-9_-]{16,})"), "API key shape (sk-)"),
+    (re.compile(r"(?<![A-Za-z0-9])(?P<v>sb_secret_[A-Za-z0-9_-]{16,})"),
+     "Supabase secret key shape"),
+    (re.compile(r"(?<![A-Za-z0-9])(?P<v>[sr]k_live_[A-Za-z0-9]{16,})"),
+     "Stripe live key shape"),
+    (re.compile(r"\b(?P<v>glpat-[A-Za-z0-9_-]{20,})"),
+     "GitLab token shape"),
+    (re.compile(r"\b(?P<v>hf_[A-Za-z0-9]{30,})"),
+     "Hugging Face token shape"),
+    (re.compile(r"\b(?P<v>ya29\.[A-Za-z0-9_-]{20,})"),
+     "Google OAuth token shape"),
+    # 32 bytes of hex are a seed only when the line names them one: a
+    # block hash, a storage key and a public key have the same shape.
+    (re.compile(r"(?i)(?:seed|suri|mnemonic"
+                r"|(?:secret|private)[_ -]?key(?:[_ -]?uri)?)"
+                r"[^A-Za-z0-9]{0,16}(?P<v>(?:0x)?[0-9a-f]{64})(?![0-9a-f])"),
+     "hex seed shape"),
     (re.compile(r"(?i)\b(access|refresh)[_-]?token\b\s*[\"']?\s*[:=]\s*"
                 r"[\"']?(?P<v>[^\s\"']{8,})"), "OAuth token field"),
 )

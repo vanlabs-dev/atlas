@@ -1711,3 +1711,18 @@ then. Rejected for now: `ProtectSystem` with write paths (a wrong path
 list fails a job; next step) and sandboxing every unit at once (the
 fleet, the upgrade job and grounding start git, bubblewrap or a model
 session, and each needs its own check).
+
+**2026-12-07, change `widen-secret-scan` (audit S7):** the log check of
+the Hermes baseline verifier knows seven more shapes. A secret name may
+end in `_KEY` or `_ACCESS_KEY` (`SUPABASE_SECRET_KEY` was missed: `_`
+is a word character, so the word boundary after `secret` never
+matched). Five value prefixes are new: `sb_secret_`, `sk_live_` and
+`rk_live_`, `glpat-`, `hf_`, `ya29.`. A 64-digit hex value is a seed
+only when the line names it one (`Secret seed:`, `secretSeed`,
+`--suri`); a block hash and a public key have the same shape and the
+logs hold them. The old and new rules were compared over the repository
+and, read-only, over the Hermes logs on the Pi: no new finding there,
+so the verdict does not move. Rejected: a free tail after the secret
+word (flags `token_endpoint=`), and every bare 64-digit hex value (flags
+every block hash). Left open: the redaction rules in
+`inventory/atlas_redact.py` do not know the five prefixes.
