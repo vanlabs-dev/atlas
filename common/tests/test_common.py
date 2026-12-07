@@ -268,6 +268,14 @@ class SecretTests(unittest.TestCase):
             "a [REDACTED] b [REDACTED]")
         self.assertEqual(atlas_secrets.MARKER, "[REDACTED]")
 
+    def test_a_caught_error_is_described_in_one_redacted_line(self):
+        atlas_secrets.register("fixture-value-0002")
+        error = ValueError("bad reply\nfor   fixture-value-0002")
+        self.assertEqual(atlas_secrets.describe(error),
+                         "ValueError: bad reply for [REDACTED]")
+        self.assertEqual(atlas_secrets.describe(KeyError()), "KeyError")
+        self.assertEqual(len(atlas_secrets.describe(OSError("x" * 900))), 300)
+
     def test_a_short_or_empty_value_is_not_registered(self):
         before = list(atlas_secrets.REGISTERED)
         for value in ("", None, "short"):

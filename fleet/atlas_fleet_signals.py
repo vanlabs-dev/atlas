@@ -47,6 +47,7 @@ _REPO_ROOT = os.path.dirname(_MODULE_DIR)
 sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
 
 import atlas_bounds  # noqa: E402  (shared plumbing: standard library only)
+import atlas_secrets  # noqa: E402
 import atlas_store  # noqa: E402
 from atlas_time import utc_now as _utc_now  # noqa: E402
 
@@ -1386,6 +1387,13 @@ def seed_epochs(connection: sqlite3.Connection, config: Dict[str, Any],
 # ---------------------------------------------------------------------------
 
 
+def _note_absorbed(what: str, exc: BaseException) -> None:
+    """One line on stderr for an error a fail-soft path absorbs. The path
+    still goes on; the journal shows that a read stopped working."""
+    print("atlas_fleet_signals: %s: %s" % (what, atlas_secrets.describe(exc)),
+          file=sys.stderr)
+
+
 def default_price_fetcher() -> Optional[Dict[str, Any]]:
     """Fleet-wide alpha prices in TAO from the keyless TaoSwap subnets
     operation, THROUGH the live-data layer (contract validation, health
@@ -1422,7 +1430,8 @@ def default_price_fetcher() -> Optional[Dict[str, Any]]:
                       for netuid in prices}
         return {"prices": prices, "registered": registered,
                 "block_number": registration.get("block_number")}
-    except Exception:  # noqa: BLE001 - fail-soft by contract
+    except Exception as exc:  # noqa: BLE001 - fail-soft by contract
+        _note_absorbed("price snapshot not read", exc)
         return None
 
 
@@ -1513,7 +1522,8 @@ def _livedata_db_path() -> Optional[str]:
     try:
         import atlas_live as al  # noqa: E402
         return al.resolve(al.load_config()["db"])
-    except Exception:  # noqa: BLE001 - fail-soft by contract
+    except Exception as exc:  # noqa: BLE001 - fail-soft by contract
+        _note_absorbed("livedata store path not resolved", exc)
         return None
 
 
@@ -2360,7 +2370,8 @@ def delivery_tiers() -> Dict[str, str]:
     try:
         with open(path, "r", encoding="utf-8") as handle:
             classes = (json.load(handle).get("classes") or {})
-    except Exception:  # noqa: BLE001 — fail-soft by contract
+    except Exception as exc:  # noqa: BLE001 - fail-soft by contract
+        _note_absorbed("notifier tiers not read", exc)
         return {}
     return {name: spec.get("tier") for name, spec in classes.items()
             if isinstance(spec, dict) and spec.get("tier")}

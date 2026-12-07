@@ -64,6 +64,7 @@ _REPO_ROOT = os.path.dirname(_MODULE_DIR)
 sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
 
 import atlas_fs  # noqa: E402  (shared plumbing: standard library only)
+import atlas_secrets  # noqa: E402
 from atlas_time import utc_now as _utc_now  # noqa: E402
 
 MINING_VERSION = "0.3.0"
@@ -1086,8 +1087,10 @@ def collect_snapshot(config: Dict[str, Any],
                         failures=(snapshot.get("failures") or {}).get(item),
                         block_hash=snapshot.get("block_hash"),
                         block_number=snapshot.get("block_number"))
-                except Exception:  # noqa: BLE001 — watch never fails the screen
-                    pass
+                except Exception as exc:  # noqa: BLE001 - watch never fails the screen
+                    print("atlas_fleet_mining: %s watch failed: %s"
+                          % (item, atlas_secrets.describe(exc)),
+                          file=sys.stderr)
     finally:
         connection.close()
     return snapshot

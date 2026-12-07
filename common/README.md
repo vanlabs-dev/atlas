@@ -7,7 +7,7 @@ nothing here knows a component's schema, config or credentials.
 |---|---|
 | `atlas_store.py` | `open_store(db_path, schema_sql, migrations)`: write-ahead logging, a 10 second lock wait, and migrations that run once and are counted in `PRAGMA user_version`. `open_readonly(db_path)` for a store that must not be written. `add_columns` for migrations. `load_retention(path)` and `prune(connection, policy)` for the retention policy. |
 | `atlas_env.py` | `read_env_file(path)` and the one order for a credential: the env files first, then the process environment (`lookup`, `merged`). |
-| `atlas_secrets.py` | One list of registered secret values for the process (`register`), and `redact` / `redact_tree`: registered values, then the pattern rules of `inventory/atlas_redact.py`, one marker `[REDACTED]`. |
+| `atlas_secrets.py` | One list of registered secret values for the process (`register`), and `redact` / `redact_tree`: registered values, then the pattern rules of `inventory/atlas_redact.py`, one marker `[REDACTED]`. `describe(exc)` gives the type and message of a caught error as one redacted line, for a path that absorbs an error and goes on. |
 | `atlas_time.py` | `utc_now()`: the ISO 8601 UTC timestamp every store row uses. |
 | `atlas_fs.py` | `atomic_write(path, text, private=False)`: replace a file whole. |
 | `atlas_bounds.py` | Reads with a size limit: `read_body(response, max_bytes)`, `read_text(path, max_bytes)` and `run_capped(command, max_bytes=...)`. Each raises `TooLarge` when the source has more; none returns a cut result. |

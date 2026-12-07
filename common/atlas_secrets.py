@@ -55,6 +55,15 @@ def redact(text: str) -> str:
     return _rules().redact(redact_values(text))
 
 
+def describe(exc: BaseException, limit: int = 300) -> str:
+    """One redacted line for a caught error: its type, then its message.
+    For a path that absorbs an error and goes on, so the log still names
+    the failure."""
+    message = " ".join(str(exc).split())
+    line = type(exc).__name__ + (": " + message if message else "")
+    return redact(line)[:limit]
+
+
 def redact_tree(value: Any) -> Any:
     """Redact every string inside a structure. Redact before serializing:
     a pattern that spans a quote would corrupt serialized JSON."""

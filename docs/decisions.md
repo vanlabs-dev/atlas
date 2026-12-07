@@ -1668,3 +1668,15 @@ and unit path changes), a wildcard import back (it skips underscore
 names), and editing the tests to patch the new modules (the task was a
 move, and the tests are the proof that nothing changed). The fleet was
 not split: its largest file is 2,627 lines.
+
+**2026-12-07, change `log-absorbed-errors` (audit Q2):** four fail-soft
+handlers in the fleet now print one redacted line to stderr with the
+error type and message: the price snapshot read, the live-data store
+path, the notifier tier registry, and the two subnet parameter watches
+of the mining screen. Each path still returns its fallback. Before, a
+read that had stopped working for good left no trace. Rejected:
+narrowing the handlers (an unlisted error would fail the pass, a
+behaviour change), a row in the store (none of the four paths holds a connection to the
+fleet store), and an alert (a read that must page needs a
+health check of its own). The fifth handler the audit named went with
+`subnt/`.
