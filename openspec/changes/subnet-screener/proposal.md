@@ -1,5 +1,7 @@
 # Proposal
 
+Approved: 2026-12-08 (owner)
+
 ## Why
 
 The site shows Atlas data, but no page helps an investor choose or
