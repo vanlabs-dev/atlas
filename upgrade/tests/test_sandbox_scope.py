@@ -24,6 +24,16 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 UPGRADE = os.path.dirname(_HERE)
 
 
+def sandbox_python():
+    """An interpreter the sandbox can see. It binds /usr and not a virtual
+    environment or a tool cache, so the job needs a system Python (the Pi
+    runs /usr/bin/python3). None when there is none."""
+    for candidate in (sys.executable, "/usr/bin/python3"):
+        if candidate.startswith("/usr/") and os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
 def option(cmd, flag):
     """Values after `flag` up to the next `--` flag."""
     start = cmd.index(flag) + 1
@@ -351,13 +361,16 @@ class SandboxTest(Base):
         # bwrap and requires this test.
         if not os.access(sb.BWRAP, os.X_OK):
             au.run_tests.skip_unless_required(self, "bwrap not installed")
+        python = sandbox_python()
+        if python is None:
+            au.run_tests.skip_unless_required(self, "no Python under /usr")
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp)
         worktree = os.path.join(tmp, "wt")
         os.makedirs(worktree)
         secret = os.path.join(tmp, "secret.env")  # outside the worktree
         write(secret, "x")
-        cmd = sb.canary_cmd(sys.executable, os.path.join(
+        cmd = sb.canary_cmd(python, os.path.join(
             UPGRADE, "sandbox_canary.py"), worktree, False, [secret])
         result = subprocess.run(cmd, capture_output=True, text=True,
                                 timeout=60)
