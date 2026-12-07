@@ -11,5 +11,5 @@
 
 ## 2. Rollout
 
-- [ ] 2.1 Push; after the Vercel deploy run `npm run check:browser -- https://www.subnt.dev` and read the live headers. Verify: all checks pass and every header is present.
-- [ ] 2.2 Record M1-2 done in the audit tracker. Verify: tracker row updated.
+- [x] 2.1 Push; after the Vercel deploy run `npm run check:browser -- https://www.subnt.dev` and read the live headers. Verify: all checks pass and every header is present.
+- [x] 2.2 Record M1-2 done in the audit tracker. Verify: tracker row updated.
