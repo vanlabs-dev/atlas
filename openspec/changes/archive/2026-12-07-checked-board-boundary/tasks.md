@@ -25,5 +25,6 @@
 
 ## 5. Rollout
 
-- [ ] 5.1 The Vercel build of the commit is green and the four board
-      pages show live data
+- [x] 5.1 The Vercel build of the commit is green and the four board
+      pages show live data (2026-12-07, `68ed1e4`; `check:browser`
+      passes on the live site)
