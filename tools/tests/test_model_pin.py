@@ -43,8 +43,14 @@ class ModelPinTest(unittest.TestCase):
     def test_upgrade_calls_carry_the_model(self):
         with open(os.path.join(ROOT, "upgrade", "atlas_upgrade.py")) as h:
             source = h.read()
-        self.assertEqual(source.count('"--model", MODEL'), 2)
-        self.assertEqual(source.count('self.claude, "-p"'), 2)
+        # Both calls (login check, edit) build their argv from the shared
+        # profile, which puts the pinned model in and refuses an empty one.
+        self.assertEqual(
+            source.count("oneshot.lockdown_argv(self.claude, MODEL, "), 2)
+        self.assertEqual(source.count("self.claude"), 3)  # and its setter
+        self.assertNotIn('"--model"', source)
+        with self.assertRaises(ValueError):
+            atlas_oneshot.lockdown_argv("claude", "", "")
 
     def test_no_code_hard_codes_the_model_id(self):
         self.assertEqual(atlas_modelval_score.scan_repo_for_model_id(PINNED),

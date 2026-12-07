@@ -59,8 +59,10 @@ sys.path.insert(0, _UPGRADE_DIR)
 sys.path.insert(0, os.path.join(ROOT, "livedata"))
 sys.path.insert(0, os.path.join(ROOT, "repotrack"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "hermes"))
 
 import allowed_paths  # noqa: E402
+import atlas_oneshot as oneshot  # noqa: E402  (the model-call profile)
 import atlas_repo as arp  # noqa: E402
 import sandbox  # noqa: E402
 import atlas_live as al  # noqa: E402
@@ -1085,11 +1087,12 @@ class Job:
         if not self.is_ancestor("HEAD", "origin/main"):
             raise Waiting("diverged", "HEAD is not an ancestor of "
                           "origin/main")
-        smoke = self.run([self.claude, "-p", "--restricted",
-                          "--strict-mcp-config", "--model", MODEL,
-                          "--max-turns", "1",
-                          "--tools", "", "--", "reply ok"],
-                         self.root, TIMEOUT["smoke"])
+        # The login check has no tools and reads no files.
+        with oneshot.private_dir() as workdir:
+            smoke = self.run(
+                oneshot.lockdown_argv(self.claude, MODEL, "")
+                + ["--max-turns", "1", "--", "reply ok"],
+                workdir, TIMEOUT["smoke"], env=oneshot.model_env())
         if smoke.rc != 0:
             raise Waiting("auth", _tail(smoke.err or smoke.out, 200))
         # The chain readers are out of the model's scope, so a probe failure
@@ -1319,16 +1322,16 @@ class Job:
             knobs=knobs.out.strip(), probe=self.preflight_probe,
             tested_facts=tested_facts(self.root),
             allowed="\n".join("- `%s`" % p for p in allowed_paths.ALLOWED))
-        cmd = ([self.claude, "-p", "--restricted", "--strict-mcp-config",
-                "--model", MODEL,
-                "--max-turns", str(MAX_TURNS), "--tools", MODEL_TOOLS,
-                "--add-dir", ctx["source_dir"], self.var,
-                "--allowedTools"] + self.read_rules(ctx)
+        cmd = (oneshot.lockdown_argv(self.claude, MODEL, MODEL_TOOLS)
+               + ["--max-turns", str(MAX_TURNS),
+                  "--add-dir", ctx["source_dir"], self.var,
+                  "--allowedTools"] + self.read_rules(ctx)
                + allowed_paths.tool_rules()
                + ["--disallowedTools", "WebFetch", "WebSearch", "Bash"]
                + allowed_paths.tool_denials() + self.read_denials()
                + ["--", prompt])
-        result = self.run(cmd, self.worktree, self.timeout("claude"))
+        result = self.run(cmd, self.worktree, self.timeout("claude"),
+                          env=oneshot.model_env())
         if result.rc != 0:
             raise StepFailed("edit", "claude exited %d: %s" % (
                 result.rc, _tail(result.err or result.out)))

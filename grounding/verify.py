@@ -20,7 +20,13 @@ import json
 import os
 import re
 import string
+import sys
 from typing import Any, Callable, Dict, List, Optional, Tuple
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), "hermes"))
+
+import atlas_oneshot as oneshot  # noqa: E402  (the model-call profile)
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 ACTIONS = ("keep", "rewrite", "new", "deprecate", "remove")
@@ -103,21 +109,25 @@ def worker_cmd(claude: str, model: str, prompt: str, source_dir: str,
                extra_dirs: Tuple[str, ...] = ()) -> List[str]:
     reads = ["Read(/%s/**)" % os.path.abspath(d)
              for d in (source_dir, corpus_dir) + tuple(extra_dirs)]
-    return ([claude, "-p", "--restricted", "--strict-mcp-config",
-             "--model", model,
-             "--output-format", "json", "--max-turns", str(max_turns),
-             "--tools", "Read,Grep,Glob", "--add-dir", corpus_dir]
-            + list(extra_dirs) + [
-             "--allowedTools"] + reads
+    return (oneshot.lockdown_argv(claude, model, "Read,Grep,Glob")
+            + ["--output-format", "json", "--max-turns", str(max_turns),
+               "--add-dir", corpus_dir] + list(extra_dirs)
+            + ["--allowedTools"] + reads
             + ["--disallowedTools", "WebFetch", "WebSearch", "Bash", "Edit",
                "Write"] + read_denials() + ["--", prompt])
 
 
 def critic_cmd(claude: str, model: str, prompt: str) -> List[str]:
-    return [claude, "-p", "--restricted", "--strict-mcp-config",
-            "--model", model,
-            "--output-format", "json", "--max-turns", "2", "--tools", "",
-            "--", prompt]
+    """No tools. Run it in `oneshot.private_dir()`: it reads no files."""
+    return (oneshot.lockdown_argv(claude, model, "")
+            + ["--output-format", "json", "--max-turns", "2",
+               "--", prompt])
+
+
+def smoke_cmd(claude: str, model: str) -> List[str]:
+    """The login check: one turn, no tools."""
+    return (oneshot.lockdown_argv(claude, model, "")
+            + ["--max-turns", "1", "--", "reply ok"])
 
 
 def template(name: str) -> string.Template:

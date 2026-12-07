@@ -70,6 +70,7 @@ class FakeJob(au.Job):
         self.sent = []
         self.calls = []
         self.timeouts = []
+        self.model_runs = []  # (cmd, cwd, env) of each claude call
         self.late = []  # files that appear after the scope gate
         self.edit_seconds = self.ingest_seconds = 0
         self.broken = set()
@@ -190,6 +191,8 @@ class FakeJob(au.Job):
     def run(self, cmd, cwd, timeout, env=None):
         self.calls.append(cmd)
         self.timeouts.append(timeout)
+        if cmd[0] == self.claude:
+            self.model_runs.append((cmd, cwd, env))
         ok = au.Result(0, "", "")
         if cmd[0] == au.sandbox.BWRAP:
             inner = cmd[cmd.index("--") + 1:]
@@ -452,6 +455,30 @@ class DetectTest(Base):
         self.assertEqual(manifest["grounded_spec"], 470)
         self.assertEqual(manifest["files"]["ground-truth.md"],
                          hashlib.sha256(b"facts\n").hexdigest())
+
+    def test_model_calls_use_the_shared_profile(self):
+        # change: model-call-lockdown. The login check and the edit.
+        os.environ["TELEGRAM_BOT_TOKEN"] = "planted"
+        self.addCleanup(os.environ.pop, "TELEGRAM_BOT_TOKEN", None)
+        job = self.job()
+        job.run_once()
+        self.assertEqual(len(job.model_runs), 2)
+        (smoke, smoke_cwd, smoke_env), (edit, edit_cwd, edit_env) = (
+            job.model_runs)
+        for cmd, env in ((smoke, smoke_env), (edit, edit_env)):
+            self.assertEqual(
+                cmd[1:1 + len(au.oneshot.LOCKDOWN_FLAGS)],
+                list(au.oneshot.LOCKDOWN_FLAGS))
+            self.assertEqual(cmd[cmd.index("--model") + 1], au.MODEL)
+            self.assertEqual(env, au.oneshot.model_env())
+            self.assertNotIn("TELEGRAM_BOT_TOKEN", env)
+        self.assertEqual(smoke[smoke.index("--tools") + 1], "")
+        self.assertEqual(edit[edit.index("--tools") + 1], au.MODEL_TOOLS)
+        # The edit works in the worktree. The login check reads no files:
+        # it runs in a private directory that is gone afterwards.
+        self.assertEqual(edit_cwd, job.worktree)
+        self.assertFalse(smoke_cwd.startswith(job.root))
+        self.assertFalse(os.path.exists(smoke_cwd))
 
     def test_model_call_is_restricted(self):
         job = self.job()

@@ -228,6 +228,22 @@ class ModelReplyTest(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--tools") + 1], "")
         self.assertEqual(cmd[cmd.index("--model") + 1], ag.up.MODEL)
 
+    def test_every_call_starts_from_the_shared_profile(self):
+        # change: model-call-lockdown.
+        flags = list(verify.oneshot.LOCKDOWN_FLAGS)
+        for cmd in (verify.critic_cmd("claude", ag.up.MODEL, "p"),
+                    verify.worker_cmd("claude", ag.up.MODEL, "p", "/src",
+                                      "/corpus", 10, ("/old",)),
+                    verify.smoke_cmd("claude", ag.up.MODEL)):
+            self.assertEqual(cmd[1:1 + len(flags)], flags)
+            self.assertEqual(cmd[cmd.index("--model") + 1], ag.up.MODEL)
+        worker = verify.worker_cmd("claude", ag.up.MODEL, "p", "/src",
+                                   "/corpus", 10, ("/old",))
+        self.assertEqual(worker[worker.index("--add-dir") + 1:
+                                worker.index("--allowedTools")],
+                         ["/corpus", "/old"])
+        self.assertEqual(worker[-2:], ["--", "p"])
+
     def test_worker_cannot_write_or_run(self):
         cmd = verify.worker_cmd("claude", ag.up.MODEL, "p", "/src",
                                 "/corpus", 10)
@@ -782,6 +798,51 @@ class VerifySectionTest(unittest.TestCase):
         self.job.verify_section({}, self.data, "emission", 497, "v497",
                                 "a" * 40, self.src, fresh=False)
         self.assertEqual(len(self.data["claims"]), 2)
+
+    def test_critic_runs_in_a_private_dir_and_worker_in_the_source(self):
+        # change: model-call-lockdown.
+        worker = {"claims": [{
+            "id": "emission-001", "action": "rewrite",
+            "statement": "`TEMPO` is 360.",
+            "evidence": [{"path": "pallets/a.rs", "start": 1, "end": 2}],
+            "watched_paths": ["pallets/a.rs"]}]}
+        critic = {"verdicts": [{"key": "c0", "verdict": "agree",
+                                "reason": "ok"}]}
+        seen = []
+
+        def run_model(cmd, cwd, timeout):
+            seen.append((cmd, cwd, os.path.isdir(cwd),
+                         sorted(os.listdir(cwd)) if os.path.isdir(cwd)
+                         else None))
+            reply = worker if len(seen) == 1 else critic
+            return 0, json.dumps({"result": json.dumps(reply),
+                                  "is_error": False}), ""
+        self.job.run_model = run_model
+        self.job.verify_section({}, self.data, "emission", 497, "v497",
+                                "a" * 40, self.src, fresh=False)
+        self.assertEqual(len(seen), 2)
+        (_w, worker_cwd, _, _), (critic_cmd, critic_cwd, existed, listing) = (
+            seen)
+        self.assertEqual(worker_cwd, self.src)
+        self.assertEqual(critic_cmd[critic_cmd.index("--tools") + 1], "")
+        self.assertTrue(existed)
+        self.assertEqual(listing, [])
+        self.assertFalse(critic_cwd.startswith(self.job.root))
+        self.assertFalse(os.path.exists(critic_cwd))
+
+    def test_model_runs_get_the_shared_environment(self):
+        os.environ["TELEGRAM_BOT_TOKEN"] = "planted"
+        self.addCleanup(os.environ.pop, "TELEGRAM_BOT_TOKEN", None)
+        seen = []
+
+        def run(cmd, cwd, timeout, env=None):
+            seen.append(env)
+            return 0, "", ""
+        job = ag.Job(root=self.tmp, target=os.path.join(self.tmp, "wt2"))
+        job.run = run
+        job.run_model(["claude"], self.tmp, 5)
+        self.assertEqual(seen, [verify.oneshot.model_env()])
+        self.assertNotIn("TELEGRAM_BOT_TOKEN", seen[0])
 
     def test_worker_failure_keeps_claims_stale(self):
         def run_model(cmd, cwd, timeout):

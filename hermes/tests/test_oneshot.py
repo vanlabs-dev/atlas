@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Tests for the locked-down one-shot call (change: rewrite-judge-lockdown).
+"""Tests for the locked-down model calls (changes: rewrite-judge-lockdown,
+model-call-lockdown).
 
 No subprocess is started: every runner is a stub.
 """
@@ -10,6 +11,7 @@ import sys
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.dirname(HERE))
 
 import atlas_oneshot as oneshot  # noqa: E402
@@ -28,6 +30,84 @@ def stream(text="ok", tools=(), servers=(), init=True, subtype="success",
     lines.append(json.dumps({"type": "result", "subtype": subtype,
                              "is_error": is_error, "result": text}))
     return "\n".join(lines) + "\n"
+
+
+SECRETS = {"TELEGRAM_BOT_TOKEN": "t", "SUPABASE_SECRET_KEY": "s",
+           "LIUM_API_KEY": "l", "GH_TOKEN": "g", "TAOSTATS_API_KEY": "x",
+           "SSH_AUTH_SOCK": "/run/agent", "DBUS_SESSION_BUS_ADDRESS": "d",
+           "ATLAS_CLAUDE_BIN": "/bin/claude"}
+
+
+class ProfileTests(unittest.TestCase):
+    """change: model-call-lockdown. One profile for every `claude -p`."""
+
+    def test_base_argv(self):
+        argv = oneshot.lockdown_argv("~/bin/claude", "the-model",
+                                     "Read,Grep")
+        self.assertEqual(argv, [
+            os.path.expanduser("~/bin/claude"), "-p", "--restricted",
+            "--strict-mcp-config", "--setting-sources", "",
+            "--disable-slash-commands", "--no-session-persistence",
+            "--model", "the-model", "--tools", "Read,Grep"])
+        self.assertNotIn("--mcp-config", argv)
+
+    def test_a_call_needs_a_model(self):
+        for model in ("", "  ", None):
+            with self.assertRaises(ValueError):
+                oneshot.lockdown_argv("claude", model, "")
+
+    def test_env_keeps_named_keys_only(self):
+        source = dict(SECRETS, PATH="/usr/bin", HOME="/home/pi",
+                      LANG="C.UTF-8", XDG_RUNTIME_DIR="/run/user/1000",
+                      CLAUDE_CONFIG_DIR="/home/pi/.claude")
+        env = oneshot.model_env(source)
+        self.assertEqual(env, {
+            "PATH": "/usr/bin", "HOME": "/home/pi", "LANG": "C.UTF-8",
+            "XDG_RUNTIME_DIR": "/run/user/1000",
+            "CLAUDE_CONFIG_DIR": "/home/pi/.claude"})
+        self.assertEqual(oneshot.model_env({}), {})
+
+    def test_env_defaults_to_the_process_environment(self):
+        saved = dict(os.environ)
+        os.environ.update(SECRETS)
+        try:
+            env = oneshot.model_env()
+        finally:
+            os.environ.clear()
+            os.environ.update(saved)
+        self.assertEqual(env.get("PATH"), saved.get("PATH"))
+        self.assertTrue(set(env) <= set(oneshot.ENV_KEYS))
+        for key in SECRETS:
+            self.assertNotIn(key, env)
+
+    def test_private_dir_is_new_empty_and_removed(self):
+        with oneshot.private_dir() as first:
+            self.assertEqual(os.listdir(first), [])
+            self.assertEqual(os.stat(first).st_mode & 0o777, 0o700)
+            self.assertFalse(first.startswith(ROOT + os.sep))
+            with oneshot.private_dir() as second:
+                self.assertNotEqual(first, second)
+        self.assertFalse(os.path.exists(first))
+        self.assertFalse(os.path.exists(second))
+
+    def test_no_other_source_file_builds_a_claude_call(self):
+        # Every call starts from lockdown_argv, so the flags live here only.
+        offenders = []
+        for folder, dirs, files in os.walk(ROOT):
+            dirs[:] = [d for d in dirs if d not in (
+                ".git", "node_modules", "var", "web", "tests", "triage",
+                "__pycache__")]
+            for name in files:
+                path = os.path.join(folder, name)
+                if not name.endswith(".py") or path == oneshot.__file__:
+                    continue
+                with open(path, "r", encoding="utf-8") as handle:
+                    text = handle.read()
+                if any(flag in text for flag in (
+                        '"--restricted"', '"--strict-mcp-config"',
+                        '"--setting-sources"')):
+                    offenders.append(os.path.relpath(path, ROOT))
+        self.assertEqual(offenders, [])
 
 
 class CallShapeTests(unittest.TestCase):
@@ -64,6 +144,7 @@ class CallShapeTests(unittest.TestCase):
         self.assertNotIn("PROMPT", seen["argv"])
         self.assertEqual(seen["timeout"], 9.0)
         self.assertNotIn("atlas", seen["cwd"])
+        self.assertEqual(seen["env"], oneshot.model_env())
 
     def test_each_call_gets_a_private_empty_dir(self):
         seen = []

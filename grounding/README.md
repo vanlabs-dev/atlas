@@ -87,6 +87,13 @@ Every run passes `--model` from `tools/claude-model.json` (Opus 5.5).
 `--restricted` ignores the settings files, so a model set in
 `~/.claude/settings.json` never applies.
 
+The worker, the critic and the login check start from the shared call
+profile in `hermes/atlas_oneshot.py` (change `model-call-lockdown`): no
+MCP servers, no settings files, no skills or commands, no session kept on
+disk, and an environment of named variables only. The critic and the
+login check have no tools and run in a new private directory. The worker
+runs in the source export with read-only tools.
+
 A section costs one worker run (about 2 minutes) and one critic run. All
 runs draw on the Claude plan's usage limits, shared with the upgrade job
 and the alert rewrite. `max_sections_per_run` (3) keeps an hourly burst

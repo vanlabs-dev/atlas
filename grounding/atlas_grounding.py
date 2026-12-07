@@ -665,11 +665,10 @@ class Job:
         return history.spec_history(self.livedata_db)
 
     def auth_ok(self, state: Dict[str, Any], spec: int) -> bool:
-        rc, out, err = self.run([self.claude, "-p", "--restricted",
-                                 "--strict-mcp-config", "--model",
-                                 self.model, "--max-turns", "1",
-                                 "--tools", "", "--", "reply ok"],
-                                self.root, TIMEOUT["smoke"])
+        with verify.oneshot.private_dir() as workdir:
+            rc, out, err = self.run_model(
+                verify.smoke_cmd(self.claude, self.model), workdir,
+                TIMEOUT["smoke"])
         if rc == 0:
             return True
         print("claude check failed: %s" % up._tail(err or out, 200),
@@ -946,10 +945,13 @@ class Job:
         prompt = verify.template("critic.md").substitute(
             tag=tag, items=json.dumps(items, indent=1))
         try:
-            reply, usage = verify.run_claude(
-                self.run_model, verify.critic_cmd(self.claude, self.model,
-                                                  prompt),
-                self.root, self.config["critic_timeout_seconds"])
+            # The critic has no tools and reads no files: it gets a new
+            # empty directory, not the repository.
+            with verify.oneshot.private_dir() as workdir:
+                reply, usage = verify.run_claude(
+                    self.run_model, verify.critic_cmd(
+                        self.claude, self.model, prompt),
+                    workdir, self.config["critic_timeout_seconds"])
             self.log_usage(section, "critic", usage)
             verdicts = verify.parse_verdicts(reply,
                                              [i["key"] for i in items])
@@ -1109,7 +1111,8 @@ class Job:
 
     def run_model(self, cmd: List[str], cwd: str,
                   timeout: int) -> Tuple[int, str, str]:
-        return self.run(cmd, cwd, timeout)
+        """Every model call of this job: the shared environment."""
+        return self.run(cmd, cwd, timeout, env=verify.oneshot.model_env())
 
     def log_usage(self, section: str, role: str,
                   usage: Dict[str, Any]) -> None:

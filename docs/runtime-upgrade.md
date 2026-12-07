@@ -77,7 +77,11 @@ code) and never edits that tree.
    Grep, Glob) are `Read(path)` rules over the worktree, the source
    export and `var/upgrade` only; `~/.ssh`, `~/.hermes`, `~/.claude` and every `.env` are denied.
    The model follows `knowledge/corpus/SOURCES.md` and updates the
-   live-chain entry in `docs/decisions.md`.
+   live-chain entry in `docs/decisions.md`. The session and the login
+   check in step 3 start from the shared call profile in
+   `hermes/atlas_oneshot.py` (change `model-call-lockdown`): no MCP
+   servers, no settings files, no skills or commands, no session kept on
+   disk, and an environment of named variables only.
 6. **Goal.** The diff must not be empty, and `SOURCES.md` must ground the
    live spec. The job then regenerates `hashes.json` itself.
 7. **Scope.** Every changed path must be in `upgrade/allowed_paths.py`:
