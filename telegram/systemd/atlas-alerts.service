@@ -4,6 +4,10 @@
 # run here on their own timer. The leading `-` keeps the scan running when
 # the gate poll fails. The scan retries queued messages first, then writes
 # the heartbeat the health watch checks.
+# The screener pass (change: subnet-screener) runs between the two, so a
+# failed scan cannot skip it. `-` forgives a failed exit but not a hung
+# command, which would hold the scan until TimeoutStartSec: `timeout`
+# ends the pass after 300 seconds with an exit that `-` forgives.
 # Install (user-level, as pi; linger is on):
 #   cp /home/pi/atlas/telegram/systemd/atlas-alerts.{service,timer} \
 #     /home/pi/.config/systemd/user/
@@ -25,5 +29,6 @@ NoNewPrivileges=yes
 PrivateTmp=yes
 WorkingDirectory=/home/pi/atlas
 ExecStart=-/usr/bin/python3 /home/pi/atlas/livedata/atlas_live.py poll-gate
+ExecStart=-/usr/bin/timeout 300 /usr/bin/python3 /home/pi/atlas/livedata/atlas_live.py poll-screener
 ExecStart=/usr/bin/python3 /home/pi/atlas/telegram/atlas_telegram.py scan
 TimeoutStartSec=20min

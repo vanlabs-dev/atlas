@@ -103,6 +103,18 @@ from atlas_live_gate import (
     record_panel_snapshot,  # noqa: F401
 )
 
+from atlas_live_screener import (
+    SCREENER_PROVIDER, SCREENER_OPERATION, SCREENER_OK,  # noqa: F401
+    SCREENER_CONFLICTING, SCREENER_CHAIN_ONLY,  # noqa: F401
+    SCREENER_UNIVERSE_ITEM, SCREENER_MAP_ITEMS, _CHAIN_COLUMNS,  # noqa: F401
+    _number, _whole, _flag, _gamma_total, _PROVIDER_COLUMNS,  # noqa: F401
+    SCREENER_CROSS_CHECK, SCREENER_COLUMNS, _COLUMN_TYPES,  # noqa: F401
+    SCREENER_SCHEMA_SQL, ensure_screener_schema,  # noqa: F401
+    screener_tolerances, _dig, _chain_value, screener_deviation,  # noqa: F401
+    build_screener_rows, record_screener_rows,  # noqa: F401
+    prune_screener_snapshot,  # noqa: F401
+)
+
 import atlas_bounds  # noqa: E402  (shared plumbing: standard library only)
 import atlas_store  # noqa: E402
 from atlas_time import utc_now as _utc_now  # noqa: E402
@@ -635,6 +647,10 @@ SUBNET_MAP_COVERAGE: Dict[str, str] = {
     "SubnetOwnerHotkey": "non-root",
     "MinerBurned": "non-root",
     "SwapBalancer": "non-root",
+    # 135 of 135 at spec 498, block 9673055 (change: subnet-screener). An
+    # unset mechanism would read as 0, which counts as price 1 in the root
+    # regime sum.
+    "SubnetMechanism": "all",
 }
 # SubnetEmissionEnabled holds a key for every non-root subnet too, but stays
 # sparse: the switch watch records an absent entry as its assumed default,
@@ -2150,6 +2166,115 @@ def run_gate_pass(connection: sqlite3.Connection, config: Dict[str, Any],
 
 
 # ---------------------------------------------------------------------------
+# Screener snapshot pass (change: subnet-screener)
+# ---------------------------------------------------------------------------
+
+
+def run_screener_pass(connection: sqlite3.Connection, config: Dict[str, Any],
+                      ledger: QuotaLedger, rpc: Optional[Any] = None,
+                      run_op: Optional[Any] = None,
+                      env: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """One screener pass: every screener chain map at one finalized block,
+    then the TaoSwap panel, then one stored row per registered non-root
+    subnet. Inert when `screener.enabled` is off.
+
+    The chain decides whether the pass is stored. A failed chain read
+    stores nothing. A panel that failed or trails the chain block by more
+    than `screener.panel_max_lag_blocks` gives chain-only rows; a subnet
+    the panel does not list is chain-only on its own. Every case but a
+    current and complete panel records a health event."""
+    scfg = config.get("screener") or {}
+    if not scfg.get("enabled"):
+        return {"status": "disabled"}
+    tolerances = screener_tolerances(scfg)
+    run_op = run_op or run_operation
+    rpc = _recorder(config, rpc)
+    ensure_screener_schema(connection)
+
+    maps = read_subnet_maps(config, dict(SCREENER_MAP_ITEMS), rpc=rpc,
+                            connection=connection)
+    error = None
+    if not maps.get("ok"):
+        error = maps.get("error") or "chain read failed"
+    elif SCREENER_UNIVERSE_ITEM in maps.get("failed_items", {}):
+        error = "%s %s" % (SCREENER_UNIVERSE_ITEM,
+                           maps["failed_items"][SCREENER_UNIVERSE_ITEM])
+    elif maps.get("block_number") is None:
+        error = "finalized block has no number"
+    if error:
+        health_event(connection, CHAIN_PROVIDER, SCREENER_OPERATION,
+                     "chain-read-failed", error)
+        return {"status": "live-unavailable", "error": redact(error)}
+    block_number = maps["block_number"]
+
+    # A plain value, read at the same block. Unset is the declared
+    # default; a failed read leaves the column absent on every row.
+    refund = read_point_values(
+        config, "TaoInRefundDeploymentBlock", "u64",
+        {"refund": storage_key(SUBTENSOR_PALLET,
+                               "TaoInRefundDeploymentBlock")},
+        (maps["block_hash"], block_number), rpc=rpc, connection=connection)
+    refund_block: Optional[int] = None
+    if refund.get("ok") and not refund["failures"]:
+        refund_block = refund["values"].get("refund", int.from_bytes(
+            expected_default("TaoInRefundDeploymentBlock"), "little"))
+    else:
+        health_event(connection, CHAIN_PROVIDER, SCREENER_OPERATION,
+                     "chain-read-failed", "TaoInRefundDeploymentBlock: %s"
+                     % (refund.get("error") or refund.get("failures")))
+
+    summary: Dict[str, Any] = {"status": "ok", "block_number": block_number,
+                               "panel": "ok", "panel_block": None}
+    panel_rows: Optional[List[Dict[str, Any]]] = None
+    panel_fault: Optional[str] = None
+    panel = run_op(connection, config, ledger, "subnets_taoswap",
+                   interactive=False, env=env)
+    if panel.get("status") != "ok":
+        summary["panel"] = "live-unavailable"
+        panel_fault = "panel call failed: %s" % (
+            (panel.get("error") or {}).get("message") or panel.get("status"))
+    else:
+        panel_check = check_panel(scfg, panel, block_number, maps["values"])
+        summary["panel_lag_blocks"] = panel_check["lag"]
+        if panel_check.get("category") == "panel-lagging":
+            summary["panel"] = "panel-lagging"
+            panel_fault = panel_check["detail"]
+        else:
+            panel_rows = panel["values"]["subnets"]
+            summary["panel_block"] = panel_check["block"]
+
+    built = build_screener_rows(maps, refund_block, panel_rows, tolerances)
+    if built["unlisted"]:
+        summary["panel"] = "panel-short"
+        panel_fault = "panel does not list netuid(s) %s" % ", ".join(
+            str(netuid) for netuid in built["unlisted"])
+    if panel_fault:
+        health_event(connection, SCREENER_PROVIDER, SCREENER_OPERATION,
+                     summary["panel"], panel_fault)
+    if built["missing_fields"]:
+        health_event(connection, SCREENER_PROVIDER, SCREENER_OPERATION,
+                     "provider-field-missing",
+                     "absent from every panel row: %s"
+                     % ", ".join(built["missing_fields"]))
+        summary["missing_fields"] = built["missing_fields"]
+
+    rows = built["rows"]
+    record_screener_rows(connection, _utc_now(), block_number,
+                         summary["panel_block"], rows)
+    summary["pruned"] = prune_screener_snapshot(
+        connection, int(scfg["retention_days"]))
+    connection.commit()
+    summary["rows"] = len(rows)
+    for status in (SCREENER_CONFLICTING, SCREENER_CHAIN_ONLY):
+        summary[status.replace("-", "_")] = sum(
+            1 for row in rows if row["status"] == status)
+    summary["conflicts"] = {row["netuid"]: row["conflict"] for row in rows
+                            if row["conflict"]}
+    summary["max_deviation"] = built["max_deviation"]
+    return summary
+
+
+# ---------------------------------------------------------------------------
 # Keyless spec read and live knob read (change: runtime-upgrade-pipeline)
 # ---------------------------------------------------------------------------
 
@@ -2590,6 +2715,19 @@ def _cmd_poll_gate() -> int:
     return 0 if summary["status"] in ("ok", "disabled") else 1
 
 
+def _cmd_poll_screener() -> int:
+    config = load_config()
+    env = load_env()
+    connection = open_store(resolve(config["db"]))
+    try:
+        summary = run_screener_pass(connection, config,
+                                    QuotaLedger(connection, config), env=env)
+    finally:
+        connection.close()
+    print(json.dumps(summary, indent=2, sort_keys=True))
+    return 0 if summary["status"] in ("ok", "disabled") else 1
+
+
 def _cmd_status() -> int:
     config = load_config()
     db = resolve(config["db"])
@@ -2669,6 +2807,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                         "chain storage at that block, hysteresis-guarded "
                         "crossing "
                         "events (inert unless gate_signal.enabled)")
+    sub.add_parser("poll-screener",
+                   help="one screener pass: every subnet's pool, emission "
+                        "and lock inputs from finney RPC at a finalized "
+                        "block, cross-checked against the TaoSwap panel, "
+                        "one stored row per subnet (inert unless "
+                        "screener.enabled)")
     sub.add_parser("read-knobs",
                    help="read-only: every corpus-stated live knob at one "
                         "finalized block, with its block hash")
@@ -2681,6 +2825,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             return _cmd_poll_chain_head()
         if args.command == "poll-gate":
             return _cmd_poll_gate()
+        if args.command == "poll-screener":
+            return _cmd_poll_screener()
         if args.command == "read-knobs":
             return _cmd_read_knobs()
         if args.command == "status":

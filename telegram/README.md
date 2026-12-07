@@ -195,7 +195,8 @@ repository watermark migrates itself to a `change_ranges.id` on the first
 scan (no history replay). **Schedule (change: alert-delivery-reliability, 2026-11-03):**
 `atlas-alerts.timer` runs hourly at :15. Its oneshot runs
 `livedata/atlas_live.py poll-gate` first (a failure there is ignored), then
-`atlas_telegram.py scan`. The scan used to ride the repo update as
+`poll-screener` under `timeout 300` (change: subnet-screener; a failure or
+a timeout is ignored), then `atlas_telegram.py scan`. The scan used to ride the repo update as
 `ExecStartPost` steps, so a failed fetch skipped every alert.
 
 ## Delivery reliability (change: alert-delivery-reliability)

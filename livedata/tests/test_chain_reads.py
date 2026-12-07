@@ -151,7 +151,7 @@ class ChainReadCoverageTest(unittest.TestCase):
                   | set(al._GATE_ITEMS) | set(al.SUBNET_PARAM_DEFAULTS)
                   | set(config["gate_signal"]["storage_keys"])
                   | {spec["item"] for spec in config["chain_params"]["items"]}
-                  | set(al.KNOB_ITEMS))
+                  | set(al.KNOB_ITEMS) | set(al.SCREENER_MAP_ITEMS))
         self.assertEqual(sorted(tables - self.declared), [])
 
     def test_pinned_keys_derive_from_declared_items(self):

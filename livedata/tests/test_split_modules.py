@@ -16,10 +16,11 @@ import atlas_live_base  # noqa: E402
 import atlas_live_codec  # noqa: E402
 import atlas_live_gate  # noqa: E402
 import atlas_live_postprocess  # noqa: E402
+import atlas_live_screener  # noqa: E402
 
 # Lowest layer first. A module may import only the modules before it.
 LAYERS = (atlas_live_base, atlas_live_postprocess, atlas_live_codec,
-          atlas_live_gate)
+          atlas_live_gate, atlas_live_screener)
 # Rebound inside atlas_live_base on first use; a copy in atlas_live would
 # go stale, so it is not imported back.
 NOT_REEXPORTED = {"_AHV"}

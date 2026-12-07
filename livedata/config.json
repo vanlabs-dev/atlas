@@ -90,6 +90,20 @@
     "_durability_comment": "durability_window_hours is the delay before a confirmed crossing becomes ELIGIBLE to page (change: rotation-signal-gate). A crossing cannot be known durable when it is recorded; an opposing crossing inside the window marks BOTH permanently ineligible. Measured 2026-08-10..09-09: 55 crossings across 25 netuids, 18 of them reversing inside 48h, and 9 netuids producing 33 of the 55. At a rank-pinned bar the marginal subnet oscillates by construction, so an oscillation is a state for the standing briefing line, not a pair of pages. Set to 0 to page on confirmation as before (rollback).",
     "durability_window_hours": 48
   },
+  "screener": {
+    "_comment": "Hourly screener snapshot (change: subnet-screener). `enabled` false makes poll-screener inert: flipping it is the whole rollback, and the stored rows stay. One pass reads every screener chain map at one finalized block, then the subnets_taoswap panel, and stores one screener_snapshot row per registered non-root subnet. The chain decides whether a pass is stored; a panel that failed or trails the chain block by more than panel_max_lag_blocks gives chain-only rows. tolerances are the largest relative difference (0-1, over the larger value) between the chain and the panel before a row is stored as conflicting: first values, about three times the largest deviation measured on 2026-12-08 (reserves 1.9%, moving price 0.06%, protocol alpha 0.02%, alpha emission exact). Each pass summary states the largest deviation per item; tune from that record. max_gap_blocks is the longest gap between two passes that the site publisher bridges in a flow figure (14,400 blocks, 48 hours). retention_days: hourly rows are kept that long, then only the first pass of each UTC day, forever.",
+    "enabled": true,
+    "panel_max_lag_blocks": 30,
+    "tolerances": {
+      "pool_tao": 0.05,
+      "pool_alpha": 0.05,
+      "moving_price": 0.01,
+      "protocol_alpha": 0.01,
+      "alpha_emission": 0.001
+    },
+    "max_gap_blocks": 14400,
+    "retention_days": 90
+  },
   "chain_params": {
     "_comment": "Root-settable chain-parameter watch (change: network-drift-443). DEFAULTS OFF: `enabled` false makes the watch inert and the Telegram chain-parameter-change class silent: flipping it is the whole rollback. Watches discrete knobs whose flip changes network economics without leaving an AdminUtils extrinsic trail (the same reason the gate poll reads q/h rather than assuming code defaults). `source: gate-poll` items are NOT re-read: the gate poll already decodes them at its finalized block and hands them over, so each item is read once and has one history. `source: independent` items carry their own pinned key (twox128('SubtensorModule') ++ twox128(item), verified against live Finney) and are read at the gate poll's block when it runs, but the watch is deliberately NOT gated by gate_signal.enabled, so rolling back the gate signal cannot silently stop watching the basket knobs. Discrete values do not flap, so transitions need no hysteresis; a first observation seeds without emitting one, and a provenance-only change (assumed-default -> explicit at an unchanged value) is recorded but never paged. Netuid-keyed items (change: network-drift-452) additionally declare `hasher` and `netuid`; their pinned `key` is re-derived from the declared hasher on every pass and compared, after the same prefix self-test the mining reads use, so a wrong layout blocks the read instead of returning a null that looks like an unset default. No netuid-keyed item is configured at spec 469. `RootWeightSettingEnabled` and `RootWeightsCap` were retired at spec 469 and dropped from the watch without a transition (change: root-weight-drift); their stored history stays.",
     "enabled": true,

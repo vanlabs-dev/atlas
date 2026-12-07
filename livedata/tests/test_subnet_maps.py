@@ -489,7 +489,9 @@ class DenseCoverage(unittest.TestCase):
             "SubnetTAO": "all", "SubnetAlphaIn": "all",
             "SubnetAlphaOut": "all", "SubnetOwner": "non-root",
             "SubnetOwnerHotkey": "non-root", "MinerBurned": "non-root",
-            "SwapBalancer": "non-root"})
+            "SwapBalancer": "non-root",
+            # Spec 498, block 9673055 (change: subnet-screener).
+            "SubnetMechanism": "all"})
         for item in al.SUBNET_MAP_COVERAGE:
             self.assertIn((al.SUBTENSOR_PALLET, item) if item != "SwapBalancer"
                           else ("Swap", item), al._DECLARED_READS, item)
@@ -541,6 +543,51 @@ class DenseCoverage(unittest.TestCase):
         rpc = FakeChain(tables(network_n={}))
         out = al.read_subnet_maps(CONFIG, items={"Burn": "u64"}, rpc=rpc)
         self.assertFalse(out["ok"])
+
+
+class ScreenerMaps(unittest.TestCase):
+    """The screener's chain maps (change: subnet-screener): every item is
+    read at one block, and the maps that hold a key for every subnet fail
+    a subnet whose key is missing."""
+
+    def read(self, **kw):
+        from test_screener import BLOCK, chain_tables
+        rpc = FakeChain(chain_tables(**kw), number=BLOCK)
+        return rpc, al.read_subnet_maps(CONFIG, dict(al.SCREENER_MAP_ITEMS),
+                                        rpc=rpc)
+
+    def test_every_item_is_read_at_one_block(self):
+        rpc, out = self.read()
+        self.assertTrue(out["ok"])
+        self.assertEqual(rpc.calls.count("chain_getFinalizedHead"), 1)
+        self.assertNotIn("state_getStorage", rpc.calls)
+        self.assertEqual((out["failures"], out["failed_items"]), ({}, {}))
+        for item in al.SCREENER_MAP_ITEMS:
+            self.assertEqual(sorted(n for n in out["values"][item] if n),
+                             [1, 2], item)
+        # AlphaBurned is in another pallet, behind a Twox64Concat key.
+        self.assertEqual(al._ITEM_PALLET["AlphaBurned"], "AlphaAssets")
+        self.assertEqual(out["values"]["AlphaBurned"][2], 7 * 10 ** 9)
+        self.assertEqual(out["values"]["SubnetMechanism"][0], 1)
+
+    def test_a_missing_dense_key_fails_that_subnet(self):
+        dense = ("SubnetTAO", "SubnetAlphaIn", "SubnetAlphaOut",
+                 "NetworkRegistrationAllowed", "SubnetMechanism",
+                 "SubnetOwner", "MinerBurned", "SwapBalancer")
+        for item in dense:
+            self.assertIn(item, al.SUBNET_MAP_COVERAGE)
+        _, out = self.read(unset={(item, 2) for item in dense})
+        for item in dense:
+            self.assertEqual(out["failures"][item], {2: al.DENSE_MISSING},
+                             item)
+            self.assertNotIn(2, out["values"][item])
+
+    def test_a_missing_sparse_key_is_unset_not_failed(self):
+        _, out = self.read(unset={("AlphaBurned", 2),
+                                  ("SubnetProtocolAlpha", 2),
+                                  ("TransferToggle", 2)})
+        self.assertEqual(out["failures"], {})
+        self.assertNotIn(2, out["values"]["AlphaBurned"])
 
 
 class ReadRegistrationBlocks(unittest.TestCase):

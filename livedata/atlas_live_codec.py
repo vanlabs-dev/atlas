@@ -283,9 +283,18 @@ CHAIN_READS: Tuple[ChainRead, ...] = tuple(
         ("SubnetMovingPrice", ("identity",), "FixedI128<U32>"),
         ("FirstEmissionBlockNumber", ("identity",), "u64"),
         ("SubtokenEnabled", ("identity",), "bool"),
+        # Screener inputs (change: subnet-screener). Hashers, value types
+        # and defaults read from live metadata at spec 498, block 9673049.
+        # A subnet with mechanism 0 counts as price 1 in the root regime
+        # sum; the refund block decides the dissolution divisor.
+        ("SubnetMechanism", ("identity",), "u16"),
+        ("TaoInRefundDeploymentBlock", (), "u64"),
     )) + (
         # Balancer is a struct with one Perquintill field, the quote weight.
         ChainRead("Swap", "SwapBalancer", ("twox64concat",), "Balancer"),
+        # Burned alpha per subnet, in rao (change: subnet-screener).
+        ChainRead("AlphaAssets", "AlphaBurned", ("twox64concat",),
+                  "AlphaBalance"),
     )
 
 # The runtime default of every chain read whose unset value Atlas
@@ -332,6 +341,14 @@ EXPECTED_DEFAULTS: Dict[Tuple[str, str], str] = {
     # 9430842.
     (SUBTENSOR_PALLET, "SubnetMovingPrice"): "00" * 16,  # 0.0, I96F32
     (SUBTENSOR_PALLET, "SubtokenEnabled"): "00",  # false
+    # Screener inputs (change: subnet-screener), spec 498, block 9673049.
+    (SUBTENSOR_PALLET, "SubnetProtocolAlpha"): "00" * 8,  # 0 rao
+    # Unset on a subnet that has not started: 2 of 134 at that block.
+    (SUBTENSOR_PALLET, "SubnetAlphaOutEmission"): "00" * 8,  # 0 rao
+    ("AlphaAssets", "AlphaBurned"): "00" * 8,  # 0 rao
+    (SUBTENSOR_PALLET, "SubnetMechanism"): "0000",  # 0
+    (SUBTENSOR_PALLET, "TransferToggle"): "01",  # true
+    (SUBTENSOR_PALLET, "TaoInRefundDeploymentBlock"): "00" * 8,  # block 0
 }
 
 

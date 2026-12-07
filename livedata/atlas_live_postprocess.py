@@ -130,7 +130,7 @@ _CONVICTION_KEYS = (
     "takeover_enforced", "gate_ceiling_pct", "total_locked_pct_supply",
     "holder_count", "owner_conviction_pct", "age_days",
     "takeover_age_ok", "owner_emission_share", "as_of_block",
-    "king", "total_locked",
+    "king", "total_locked", "total_locked_perpetual",
 )
 
 _SUBNET_SCALAR_KEYS = (
@@ -171,6 +171,9 @@ _SUBNET_SCALAR_KEYS = (
     ("hhi_normalized", "hhi_normalized"),
     ("nakamoto_coefficient", "nakamoto_coefficient"),
     ("owner", "owner"),
+    # Screener cross-check (change: subnet-screener). In rao, unlike the
+    # whole-unit pool fields above.
+    ("alpha_chain_owned", "alpha_chain_owned"),
 )
 
 
@@ -217,6 +220,17 @@ def _pp_subnets_taoswap(payload, params):
         item["conviction"] = (
             {key: conviction.get(key) for key in _CONVICTION_KEYS}
             if conviction else None)
+        # Emission split and gamma shares (change: subnet-screener), as
+        # 0-1 fractions. An absent field stays absent, never zero.
+        weights = row.get("emission_weights")
+        item["emission_weights"] = {
+            key: weights.get(key) for key in ("owner", "validator", "miner")
+        } if isinstance(weights, dict) else None
+        gamma = row.get("gamma_emission_shares")
+        item["gamma_emission_shares"] = [
+            {"netuid": share.get("netuid"), "share": share.get("share")}
+            for share in gamma if isinstance(share, dict)
+        ] if isinstance(gamma, list) else None
         # Explicit unit note for the burn field consumers.
         item["emission_miner_burn_unit"] = "percent_0_100"
         pruned.append(item)

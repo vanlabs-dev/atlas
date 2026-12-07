@@ -25,7 +25,8 @@ STORES = {
                   ("atlas_repo.py",)),
     "knowledge": ("import atlas_kb as m\nc = m.open_store(db)\n",
                   ("atlas_kb.py",)),
-    "livedata": ("import atlas_live as m\nc = m.open_store(db)\n",
+    "livedata": ("import atlas_live as m\nc = m.open_store(db)\n"
+                 "m.ensure_screener_schema(c)\n",
                  ("atlas_live.py",)),
     "telegram": ("import atlas_telegram as m\nimport atlas_health\n"
                  "c = m.open_store(db)\natlas_health.open_health(c)\n",

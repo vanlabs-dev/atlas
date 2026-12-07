@@ -27,7 +27,9 @@ atlas_live.py          HTTP and RPC calls, the fail-closed operation
                        upgrade recording, and
                        the `poll-gate` / `status` CLIs (emission-gate
                        state + crossing events, change: gate-crossing-signal).
-                       It imports every name of the four modules below
+                       and the `poll-screener` CLI (hourly screener
+                       snapshot, change: subnet-screener).
+                       It imports every name of the five modules below
                        back: use `atlas_live.<name>` (change:
                        split-large-modules)
 atlas_live_base.py     errors, secrets, config, the store and its schema,
@@ -39,6 +41,9 @@ atlas_live_codec.py    `CHAIN_READS` (every storage item read),
                        SCALE decoders
 atlas_live_gate.py     demand shares, the sides ledger and the panel
                        snapshot, from values already read
+atlas_live_screener.py the `screener_snapshot` table, the rows of one
+                       screener pass, the chain and provider cross-check
+                       and the retention prune, from values already read
 atlas_live_server.py   `atlas-live` stdio MCP server (twelve tools)
 atlas_probe.py         chain-read probe: `check` (upgrade preflight and
                        gate) and `watch` (hourly, pages probe-drift)
@@ -52,7 +57,8 @@ schemas/               pinned per-endpoint schemas (drift = missing or
 config.json            operator-approved contract: endpoints, freshness
                        envelopes, budgets, tolerance (gates 2.3/4.3/5.3);
                        `gate_signal` block (kill-switch, pinned storage
-                       keys, hysteresis policy)
+                       keys, hysteresis policy); `screener` block
+                       (kill-switch, tolerances, lag limit, retention)
 tests/                 fixture-provider suite (off-device)
 ```
 
@@ -212,6 +218,7 @@ silently stop watching the basket knobs. Transitions feed the Telegram
 ```bash
 python3 livedata/atlas_live.py poll-chain-head   # one validated chain-head read; records live spec + upgrade event
 python3 livedata/atlas_live.py poll-gate         # one emission-gate pass: theta/N/q/h + shares -> crossing events + chain-param watch
+python3 livedata/atlas_live.py poll-screener     # one screener pass: chain maps + TaoSwap panel -> one screener_snapshot row per subnet
 python3 livedata/atlas_live.py status            # gate state (incl. bar mode) / sides / crossings / watched params + last live spec
 ```
 
@@ -222,6 +229,82 @@ atlas-live:
   command: python3
   args: ["/home/pi/atlas/livedata/atlas_live_server.py"]
 ```
+
+## Screener snapshot (change: subnet-screener)
+
+`poll-screener` stores the raw inputs of the subnet screener, one
+`screener_snapshot` row per registered non-root subnet per pass. The
+site publisher computes every metric from these rows
+([`docs/screener-metrics.md`](../docs/screener-metrics.md)), so a formula
+fix needs no rewrite of history. `atlas-alerts.service` runs the pass
+hourly at :15, after `poll-gate` and before the alert scan, under
+`timeout 300`.
+
+One pass:
+
+1. Reads the 20 maps of `SCREENER_MAP_ITEMS` at one finalized block
+   (`read_subnet_maps`), then `TaoInRefundDeploymentBlock` at the same
+   block. A failed chain read stores nothing and records
+   `chain-read-failed`.
+2. Calls `subnets_taoswap` once.
+3. Stores the rows. The chain decides whether a pass is stored; the
+   panel does not:
+
+| Panel | Rows | Health event |
+|---|---|---|
+| Current and complete | Full rows, cross-checked | none |
+| Call failed | Every row `chain-only` | `live-unavailable` |
+| Block trails the chain block by more than `panel_max_lag_blocks`, or no block | Every row `chain-only` | `panel-lagging` |
+| Does not list a registered subnet | That subnet `chain-only`, the rest full | `panel-short` |
+
+A `chain-only` row holds the chain columns, no provider column and no
+panel block. It is not cross-checked.
+
+Cross-check, per full row. The stored value is always the chain value.
+The deviation is the difference over the larger of the two values. Above
+the tolerance, the row is stored with status `conflicting`, and
+`conflict` names the item and both values.
+
+| Item | Chain column | Panel field | Tolerance |
+|---|---|---|---|
+| `pool_tao` | `tao_reserve_rao` (rao) | `root_in_pool` (TAO) | 5% |
+| `pool_alpha` | `alpha_reserve_rao` (rao) | `alpha_in_pool` (alpha) | 5% |
+| `moving_price` | `moving_price` | `moving_price` | 1% |
+| `protocol_alpha` | `protocol_alpha_rao` (rao) | `alpha_chain_owned` (rao) | 1% |
+| `alpha_emission` | `alpha_out_emission_rao` (rao a block) | `alpha_out_emission` (alpha a block) | 0.1% |
+
+The tolerances are first values, about three times the largest deviation
+measured on 2026-12-08. The pass summary states the largest deviation per
+item (`max_deviation`) and each conflict (`conflicts`).
+
+Columns. Amounts keep the unit of their source: `_rao` columns are rao
+(1e9 a unit), `locked_alpha` and the emission figures of the provider are
+whole units a block.
+
+| Group | Columns |
+|---|---|
+| Pass | `observed_at`, `block_number`, `panel_block`, `netuid`, `name`, `status` (`ok`, `conflicting`, `chain-only`), `conflict` |
+| Chain | `tao_reserve_rao`, `alpha_reserve_rao`, `alpha_out_rao`, `protocol_alpha_rao`, `alpha_burned_rao`, `moving_price`, `quote_weight`, `alpha_out_emission_rao`, `miner_burned`, `emission_enabled`, `registration_allowed`, `subtoken_enabled`, `mechanism`, `transfers_enabled`, `consensus`, `registered_at_block`, `owner`, `first_emission_set`, `refund_block` |
+| Provider | `tao_in_emission`, `excess_tao_emission`, `weight_owner`, `weight_validator`, `weight_miner`, `gamma_share_total`, `root_proportion`, `locked_alpha`, `locked_perpetual_alpha`, `lock_block`, `king_is_owner`, `prune_rank`, `is_immune` |
+
+Absent inputs are NULL, never zero. A chain value that fails to decode,
+a missing key of a map that holds a key for every subnet
+(`SUBNET_MAP_COVERAGE`), and a provider field that is missing or has the
+wrong type are all NULL. An unset key of a sparse map is the runtime
+default declared in `EXPECTED_DEFAULTS`, which the hourly probe checks
+against live metadata. A provider field that no row holds records
+`provider-field-missing` with the field name. `name` is the chain
+identity name, or the panel name when the chain has none. `owner` is the
+owner coldkey as hex: it detects a change of owner and is never
+published.
+
+`screener` block in [config.json](config.json): `enabled` (the
+kill-switch: off stops the pass and keeps the rows), `tolerances`,
+`panel_max_lag_blocks` (30, against 300 for the gate's panel snapshot),
+`max_gap_blocks` (read by the publisher) and `retention_days`. Every
+pass is kept for `retention_days` (90). Past that, each pass deletes
+the old rows except the first pass of each UTC day, which stays forever
+(`retention.json`, own rule).
 
 ## Panel snapshot, vitals, and gate smoothing (change: pulse-briefing)
 

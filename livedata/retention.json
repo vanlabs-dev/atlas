@@ -24,6 +24,9 @@
     "panel_snapshot": {
       "own_rule": "config.json gate_signal panel_snapshot_retention_days"
     },
-    "network_vitals": "forever"
+    "network_vitals": "forever",
+    "screener_snapshot": {
+      "own_rule": "config.json screener retention_days: every pass for that many days, then the first pass of each UTC day forever (atlas_live_screener.prune_screener_snapshot, run in each pass)"
+    }
   }
 }
