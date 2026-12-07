@@ -57,6 +57,9 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
+
+from atlas_time import utc_now as _utc_now  # noqa: E402
 
 METRICS_VERSION = "0.1.0"
 
@@ -196,10 +199,6 @@ def metrics_cfg(config: Dict[str, Any]) -> Dict[str, Any]:
             continue
         merged[key] = value
     return merged
-
-
-def _utc_now() -> str:
-    return datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
 
 
 def _parse_iso(text: str) -> datetime.datetime:

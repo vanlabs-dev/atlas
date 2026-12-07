@@ -21,7 +21,6 @@ read-only `atlas-fleet` MCP server):
 
 from __future__ import annotations
 
-import datetime
 import os
 import re
 import sys
@@ -32,6 +31,9 @@ MAX_QUERY_TOKENS = 12
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
+
+from atlas_time import utc_now as _utc_now  # noqa: E402
 
 INDEXER_SCHEMA_VERSION = "1"
 
@@ -78,10 +80,6 @@ def _repotrack() -> Any:
         import atlas_repo  # noqa: E402
         _RT = atlas_repo
     return _RT
-
-
-def _utc_now() -> str:
-    return datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
 
 
 def ensure_schema(connection: Any) -> None:

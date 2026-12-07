@@ -40,6 +40,9 @@ import sys
 from typing import Any, Dict, List, Optional, Tuple
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(_MODULE_DIR), "common"))
+
+import atlas_fs  # noqa: E402  (shared plumbing: standard library only)
 
 DEFAULT_DASHBOARD_CFG: Dict[str, Any] = {
     "enabled": True,
@@ -707,11 +710,7 @@ def render_html(board: Dict[str, Any], theme: str = "dark") -> str:
 
 
 def _atomic_write(path: str, text: str) -> None:
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(text)
-    os.replace(tmp, path)
+    atlas_fs.atomic_write(path, text, newline="\n")
 
 
 def render(connection: sqlite3.Connection, config: Dict[str, Any],

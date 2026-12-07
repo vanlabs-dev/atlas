@@ -1644,6 +1644,8 @@ class CrossingDurabilityTests(unittest.TestCase):
         self.conn.execute("UPDATE gate_events SET eligibility = NULL "
                           "WHERE netuid = 9")
         self.conn.commit()
+        # A store from before the guard has had no migration counted.
+        self.conn.execute("PRAGMA user_version=0")
         self.conn.close()
         reopened = al.open_store(os.path.join(self.tmp, "live.db"))
         self.addCleanup(reopened.close)

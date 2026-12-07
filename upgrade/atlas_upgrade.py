@@ -60,8 +60,11 @@ sys.path.insert(0, os.path.join(ROOT, "livedata"))
 sys.path.insert(0, os.path.join(ROOT, "repotrack"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "hermes"))
+sys.path.insert(0, os.path.join(ROOT, "common"))
 
 import allowed_paths  # noqa: E402
+import atlas_fs  # noqa: E402  (shared plumbing: standard library only)
+import atlas_store  # noqa: E402
 import atlas_oneshot as oneshot  # noqa: E402  (the model-call profile)
 import atlas_repo as arp  # noqa: E402
 import sandbox  # noqa: E402
@@ -500,12 +503,8 @@ class Job:
 
     def save_state(self, state: Dict[str, Any]) -> None:
         state["updated_at"] = self.now()
-        os.makedirs(self.var, exist_ok=True)
-        tmp = self.state_path + ".tmp"
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(json.dumps(state, indent=2, sort_keys=True))
-        os.replace(tmp, self.state_path)
+        atlas_fs.atomic_write(self.state_path, json.dumps(
+            state, indent=2, sort_keys=True), private=True)
 
     def corpus_spec(self) -> Optional[int]:
         path = os.path.join(self.root, "knowledge", "corpus", "hashes.json")
@@ -744,8 +743,7 @@ class Job:
         def hashes(files_json: str) -> Dict[str, str]:
             return {name: info.get("sha256")
                     for name, info in json.loads(files_json).items()}
-        connection = sqlite3.connect("file:%s?mode=ro" % self.kb_db,
-                                     uri=True)
+        connection = atlas_store.open_readonly(self.kb_db)
         try:
             row = connection.execute(
                 "SELECT u.run_id, r.files_json FROM units u LEFT JOIN "

@@ -1569,3 +1569,20 @@ Git history is the archive. CI no longer installs `jsonschema`, so the
 Python side has no third-party package at all. The Pi keeps its masked
 `atlas-subnt` units and `var/subnt/subnt.db`; the deploy plan reports
 masked units as masked, so no device step follows.
+
+**2026-12-07, change `shared-plumbing` (audit Q1, P2, S8):** the store
+opener, the env reader, secret redaction, the UTC timestamp and the atomic
+file write exist once, in `common/`. Before, each component had its own
+copy and the copies had drifted: one store of five used write-ahead
+logging, the lock wait was 5 or 10 seconds, the fleet read `GITHUB_TOKEN`
+in the opposite order to everyone else, and four markers stood for a
+stripped secret. Now every store opens in write-ahead mode with a 10
+second wait and counts its migrations in `PRAGMA user_version`; a
+credential comes from the env file first; the marker is `[REDACTED]`.
+The modules are named `atlas_*` and sit on `sys.path` like every other
+sibling: plain names such as `store` and `env` could shadow other modules.
+One list of secret values serves the whole process, so the Telegram send
+check now refuses a value that the live-data module registered. Left for
+the shared server base (M2-3): the four MCP servers, whose import lists
+are pinned by tests. Left alone on purpose: the inventory collector, which
+runs from its own directory.

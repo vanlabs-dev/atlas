@@ -42,6 +42,12 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
+
+import atlas_env  # noqa: E402  (shared plumbing: standard library only)
+import atlas_secrets  # noqa: E402
+import atlas_store  # noqa: E402
+from atlas_time import utc_now as _utc_now  # noqa: E402
 
 LIVEDATA_VERSION = "0.1.0"
 CONFIG_FILE = os.path.join(_MODULE_DIR, "config.json")
@@ -242,10 +248,6 @@ def write_private(path: str, content: str) -> None:
     _ahv()._write_private(path, content)
 
 
-def _utc_now() -> str:
-    return datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
-
-
 def _parse_iso(value: str) -> datetime.datetime:
     """Parse a stored ISO timestamp, assuming UTC when it carries no offset
     (older rows predate the tz-aware writer)."""
@@ -264,54 +266,21 @@ def run_id() -> str:
 # Secrets (ATLAS-API-008): .env loader + redaction
 # ---------------------------------------------------------------------------
 
-_SECRET_VALUES: List[str] = []
+# The process-wide list and rules in common/atlas_secrets.py. Every
+# error, report and audit path goes through `redact`.
+_SECRET_VALUES = atlas_secrets.REGISTERED
+register_secret = atlas_secrets.register
+redact = atlas_secrets.redact
+redact_tree = atlas_secrets.redact_tree
 
 
 def load_env(path: str = ENV_FILE) -> Dict[str, str]:
-    """Parse KEY=VALUE lines. Values are registered for redaction."""
-    values: Dict[str, str] = {}
-    # Credential sources must be regular files, not sandbox masks/devices
-    # or FIFOs. Keep read errors on actual files visible to the operator.
-    if not os.path.isfile(path):
-        return values
-    with open(path, "r", encoding="utf-8") as handle:
-        for line in handle:
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            key, _, value = line.partition("=")
-            value = value.strip().strip('"').strip("'")
-            if value:
-                values[key.strip()] = value
+    """The names and values of the repository's `.env`. The file holds
+    credentials only, so every value is registered for redaction."""
+    values = atlas_env.read_env_file(path)
     for value in values.values():
         register_secret(value)
     return values
-
-
-def register_secret(value: str) -> None:
-    if value and len(value) >= 8 and value not in _SECRET_VALUES:
-        _SECRET_VALUES.append(value)
-
-
-def redact(text: str) -> str:
-    """Strip registered secret values, then apply the pinned inventory
-    redaction patterns. Every error/report/audit path goes through here."""
-    for value in _SECRET_VALUES:
-        if value in text:
-            text = text.replace(value, "[REDACTED-KEY]")
-    return _ahv().inv.redact(text)
-
-
-def redact_tree(value: Any) -> Any:
-    """Redact every string INSIDE a structure, then serialize — never
-    redact serialized JSON (a pattern spanning a quote corrupts it)."""
-    if isinstance(value, dict):
-        return {key: redact_tree(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [redact_tree(item) for item in value]
-    if isinstance(value, str):
-        return redact(value)
-    return value
 
 
 def provider_key(config: Dict[str, Any], provider: str,
@@ -352,14 +321,11 @@ def resolve(path: str, repo_root: str = _REPO_ROOT) -> str:
     return path if os.path.isabs(path) else os.path.join(repo_root, path)
 
 
-def open_store(db_path: str) -> sqlite3.Connection:
-    os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-    connection = sqlite3.connect(db_path, timeout=10)
-    connection.executescript(SCHEMA_SQL)
-    # Additive migration (change: network-drift-443). Stores written before
-    # rank-pinned bar selection lack these columns; existing rows stay NULL,
-    # which readers MUST treat as "unrecorded" rather than back-filling —
-    # theta really was q-mass-derived until the spec-441 bar reset.
+def _add_gate_columns(connection: sqlite3.Connection) -> None:
+    # Change network-drift-443. Stores written before rank-pinned bar
+    # selection lack these columns; existing rows stay NULL, which readers
+    # MUST treat as "unrecorded" and never back-fill: theta really was
+    # q-mass-derived until the spec-441 bar reset.
     for table, additions in (
             ("gate_state", (("rank", "INTEGER"),
                             ("rank_provenance", "TEXT"),
@@ -375,21 +341,23 @@ def open_store(db_path: str) -> sqlite3.Connection:
             ("gate_sides", (("hovering", "INTEGER"),)),
             ("panel_snapshot", (("panel_block", "INTEGER"),)),
             ("spec_upgrades", (("source", "TEXT"),))):
-        columns = {row[1] for row in connection.execute(
-            "PRAGMA table_info(%s)" % table)}
-        for column, coltype in additions:
-            if column not in columns:
-                connection.execute("ALTER TABLE %s ADD COLUMN %s %s"
-                                   % (table, column, coltype))
+        atlas_store.add_columns(connection, table, additions)
     # Crossings recorded before the durability guard (change:
     # rotation-signal-gate) are treated as eligible. Backfilling them as
     # pending would make the deploy swallow a backlog the notifier has
     # already reasoned about; backfilling as reversed would lose them.
+    # Every crossing written since carries its own eligibility.
     connection.execute(
         "UPDATE gate_events SET eligibility = 'eligible' "
         "WHERE eligibility IS NULL")
-    connection.commit()
-    return connection
+
+
+# Run once each, in this order (common/atlas_store.py). Append only.
+MIGRATIONS = (_add_gate_columns,)
+
+
+def open_store(db_path: str) -> sqlite3.Connection:
+    return atlas_store.open_store(db_path, SCHEMA_SQL, MIGRATIONS)
 
 
 def health_event(connection: sqlite3.Connection, provider: str,

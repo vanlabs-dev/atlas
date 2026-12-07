@@ -165,7 +165,7 @@ class StoreTests(unittest.TestCase):
             row = connection.execute(
                 "SELECT params FROM audit").fetchone()[0]
             self.assertNotIn("supersecretapikey123", row)
-            self.assertIn("[REDACTED-KEY]", row)
+            self.assertIn("[REDACTED]", row)
             connection.close()
 
     def test_env_loader_ignores_nonregular_credential_path(self):
@@ -194,7 +194,7 @@ class StoreTests(unittest.TestCase):
                              "anothersecretvalue")
             redacted = al.redact("x anothersecretvalue y")
             self.assertNotIn("anothersecretvalue", redacted)
-            self.assertIn("[REDACTED-KEY]", redacted)
+            self.assertIn("[REDACTED]", redacted)
 
 
 if __name__ == "__main__":

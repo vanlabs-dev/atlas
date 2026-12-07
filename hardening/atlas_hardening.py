@@ -43,8 +43,10 @@ from typing import Any, Dict, List, Optional, Tuple
 # --- pinned import surface from the inventory tool (see design D1) -----------
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(_REPO_ROOT, "inventory"))
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
 
 import atlas_inventory as inv  # noqa: E402
+from atlas_time import utc_now as _utc_now  # noqa: E402
 
 ASSESSOR_VERSION = "0.1.0"
 ASSESSMENT_SCHEMA_VERSION = 1
@@ -822,10 +824,6 @@ def assess(inventory_report: Dict[str, Any],
 # ---------------------------------------------------------------------------
 # Outputs
 # ---------------------------------------------------------------------------
-
-
-def _utc_now() -> str:
-    return datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
 
 
 def _account() -> str:

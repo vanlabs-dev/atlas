@@ -34,9 +34,11 @@ import subprocess
 import sys
 from typing import Any, Callable, Dict, Optional, Sequence
 
-sys.path.insert(0, os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "hermes"))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(_REPO_ROOT, "hermes"))
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
 import atlas_oneshot as oneshot  # noqa: E402
+import atlas_secrets  # noqa: E402  (shared plumbing: standard library only)
 
 # Verdict vocabulary — kept in lockstep with the spec and the renderer.
 VALID_SIGNIFICANCE = ("high", "med", "low", "none")
@@ -64,11 +66,12 @@ _SECRET_RES = [
 
 
 def redact_secrets(text: str) -> str:
-    """Strip known credential shapes from arbitrary text."""
+    """Strip known credential shapes from arbitrary text: the model
+    provider shapes above, then everything the shared rules know."""
     out = text or ""
     for pattern in _SECRET_RES:
-        out = pattern.sub("[redacted]", out)
-    return out
+        out = pattern.sub(atlas_secrets.MARKER, out)
+    return atlas_secrets.redact(out)
 
 
 # ---------------------------------------------------------------------------

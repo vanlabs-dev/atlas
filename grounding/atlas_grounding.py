@@ -260,11 +260,8 @@ class Job:
             return {}
 
     def save_state(self, state: Dict[str, Any]) -> None:
-        os.makedirs(self.var, exist_ok=True)
-        tmp = self.state_path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as handle:
-            handle.write(json.dumps(state, indent=2, sort_keys=True))
-        os.replace(tmp, self.state_path)
+        up.atlas_fs.atomic_write(self.state_path, json.dumps(
+            state, indent=2, sort_keys=True))
 
     def path(self, rel: str) -> str:
         return os.path.join(self.worktree, rel)

@@ -43,6 +43,7 @@ COMPONENTS: Dict[str, str] = {
     "inventory": "Read-only device inventory collector",
     "hardening": "Read-only security-posture assessor and the operator-approved apply scripts",
     "backup": "Nightly encrypted restic backup of the stores and Hermes state to Google Drive",
+    "common": "Shared plumbing: the one store opener, env reader, secret redaction, time and file helpers",
     "tools": "Repository tooling: the test runner, the Pi deploy and this README generator",
     "web": "The subnt.dev site: Next.js pages over a typed data layer",
     "sitedata": "Builds the public subnt.dev boards from the stores and publishes them to Supabase hourly",

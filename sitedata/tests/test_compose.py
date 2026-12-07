@@ -46,8 +46,10 @@ class ComposeTest(unittest.TestCase):
         self.assertIn("tier != 'shadow'", SOURCE)
 
     def test_stores_open_read_only(self):
-        connects = re.findall(r"sqlite3\.connect\(([^)]*)\)", SOURCE)
-        self.assertEqual(connects, ['"file:%s?mode=ro" % path, uri=True'])
+        # The one opener is the shared read-only one; nothing else connects.
+        self.assertNotIn("sqlite3.connect(", SOURCE)
+        self.assertEqual(re.findall(r"atlas_store\.(\w+)\(", SOURCE),
+                         ["open_readonly"])
 
     def test_signal_classes_come_from_the_allowlist(self):
         with open(os.path.join(SITEDATA, "allowlist.json"),

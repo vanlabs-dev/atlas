@@ -37,7 +37,6 @@ Exit codes for `verify`: 0 = accepted, 3 = not-accepted (blockers listed),
 from __future__ import annotations
 
 import argparse
-import datetime
 import getpass
 import hashlib
 import json
@@ -54,8 +53,10 @@ from typing import Any, Dict, List, Optional, Tuple
 # --- pinned import surface from the inventory tool (see design decision 1) ---
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(_REPO_ROOT, "inventory"))
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
 
 import atlas_inventory as inv  # noqa: E402
+from atlas_time import utc_now as _utc_now  # noqa: E402
 
 VERIFIER_VERSION = "0.1.0"
 VERIFICATION_SCHEMA_VERSION = 1
@@ -976,10 +977,6 @@ def compute_verdict(results: List[CheckResult],
 # ---------------------------------------------------------------------------
 # Report assembly and rendering
 # ---------------------------------------------------------------------------
-
-
-def _utc_now() -> str:
-    return datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
 
 
 def _account() -> str:

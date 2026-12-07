@@ -28,6 +28,11 @@ from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, "common"))
+
+import atlas_env  # noqa: E402  (shared plumbing: standard library only)
+import atlas_secrets  # noqa: E402
+
 BOARDS = ("mining", "fleet", "network", "upgrades")
 
 with open(os.path.join(HERE, "allowlist.json"), encoding="utf-8") as _handle:
@@ -179,37 +184,15 @@ class PublishError(Exception):
     """A publish step failed. The message never holds the secret key."""
 
 
-def read_env_file(path: str) -> Dict[str, str]:
-    """KEY=VALUE lines; blank lines, comments and `export ` prefixes ok."""
-    out: Dict[str, str] = {}
-    try:
-        with open(path, encoding="utf-8") as handle:
-            lines = handle.read().splitlines()
-    except FileNotFoundError:
-        return out
-    for line in lines:
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        key = key.strip()
-        if key.startswith("export "):
-            key = key[len("export "):].strip()
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
-        out[key] = value
-    return out
+read_env_file = atlas_env.read_env_file
 
 
 def credentials(env_file: str = ENV_FILE,
                 environ: Optional[Dict[str, str]] = None) -> Tuple[str, str]:
-    """(url, secret key) from the env file, else the process environment."""
-    found = read_env_file(env_file)
-    environ = os.environ if environ is None else environ
-    url = (found.get("SUPABASE_URL") or environ.get("SUPABASE_URL") or "").strip()
-    key = (found.get("SUPABASE_SECRET_KEY")
-           or environ.get("SUPABASE_SECRET_KEY") or "").strip()
+    """(url, secret key) from the env file, else the process environment
+    (the one order every component uses, common/atlas_env.py)."""
+    url = atlas_env.lookup("SUPABASE_URL", [env_file], environ)
+    key = atlas_env.lookup("SUPABASE_SECRET_KEY", [env_file], environ)
     if not url or not key:
         raise PublishError("SUPABASE_URL and SUPABASE_SECRET_KEY must be set "
                            "in %s or the environment" % env_file)
@@ -295,10 +278,12 @@ def publish(built: Dict[str, Dict[str, Any]], url: str, key: str,
 
 
 def redact(text: str, *secrets: str) -> str:
+    """Strip the named secrets, whatever their length, then everything the
+    shared rules know (common/atlas_secrets.py)."""
     for secret in secrets:
         if secret:
-            text = text.replace(secret, "[REDACTED]")
-    return text
+            text = text.replace(secret, atlas_secrets.MARKER)
+    return atlas_secrets.redact(text)
 
 
 def run_publish(env_file: str = ENV_FILE,

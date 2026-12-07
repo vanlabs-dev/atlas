@@ -40,6 +40,12 @@ from urllib.parse import urlparse
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
+
+import atlas_env  # noqa: E402  (shared plumbing: standard library only)
+import atlas_secrets  # noqa: E402
+import atlas_store  # noqa: E402
+from atlas_time import utc_now as _utc_now  # noqa: E402
 
 FLEET_VERSION = "0.1.0"
 GIT_TIMEOUT = 600
@@ -184,30 +190,25 @@ CREATE TABLE IF NOT EXISTS audit (
 """
 
 
+def _add_backoff_columns(connection: sqlite3.Connection) -> None:
+    # Pre-backoff stores lack the retry-backoff columns; existing rows
+    # stay NULL (= never failed, retry immediately).
+    atlas_store.add_columns(connection, "slots",
+                            (("clone_attempts", "INTEGER"),
+                             ("next_attempt_at", "TEXT")))
+
+
+# Run once each, in this order (common/atlas_store.py). Append only.
+MIGRATIONS = (_add_backoff_columns,)
+
+
 def open_store(db_path: str) -> sqlite3.Connection:
-    os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-    connection = sqlite3.connect(db_path, timeout=10)
-    # WAL + busy timeout (change: fleet-signals): the Telegram notifier
-    # reads this store read-only from a DIFFERENT scheduled unit while a
-    # reconcile may be writing — readers must never error or block the
-    # writer. Write access stays exclusively with fleet-side processes.
-    try:
-        connection.execute("PRAGMA journal_mode=WAL")
-        connection.execute("PRAGMA busy_timeout=10000")
-    except sqlite3.Error:
-        pass  # a filesystem that rejects WAL still gets a working store
-    connection.executescript(SCHEMA_SQL)
-    # Additive migration: pre-backoff stores lack the retry-backoff columns;
-    # existing rows stay NULL (= never failed, retry immediately).
-    columns = {row[1] for row in connection.execute(
-        "PRAGMA table_info(slots)")}
-    for column, coltype in (("clone_attempts", "INTEGER"),
-                            ("next_attempt_at", "TEXT")):
-        if column not in columns:
-            connection.execute(
-                "ALTER TABLE slots ADD COLUMN %s %s" % (column, coltype))
-    connection.commit()
-    return connection
+    # Write-ahead logging and a busy timeout (change: fleet-signals): the
+    # Telegram notifier reads this store read-only from a different
+    # scheduled unit while a reconcile may be writing, so readers must
+    # never error or block the writer. Write access stays with the
+    # fleet-side processes only.
+    return atlas_store.open_store(db_path, SCHEMA_SQL, MIGRATIONS)
 
 
 def upsert_slot(connection: sqlite3.Connection, row: Dict[str, Any]) -> None:
@@ -385,22 +386,14 @@ def apply_bound(plan: List[Dict[str, Any]],
 # Secret handling (GITHUB_TOKEN) — redaction; token passed by env, never argv
 # ---------------------------------------------------------------------------
 
-_SECRET_VALUES: List[str] = []
-
-
-def register_secret(value: Optional[str]) -> None:
-    if value and len(value) >= 8 and value not in _SECRET_VALUES:
-        _SECRET_VALUES.append(value)
-
-
-def redact(text: str) -> str:
-    """Strip every registered secret from a string before it is printed,
-    stored, or audited. The GITHUB_TOKEN and its derived auth header are
-    registered whenever a token is used."""
-    for value in _SECRET_VALUES:
-        if value and value in text:
-            text = text.replace(value, "[REDACTED]")
-    return text
+# The process-wide list and rules in common/atlas_secrets.py. `redact`
+# strips every registered secret, and every secret shape the shared rules
+# know, from a string before it is printed, stored or audited. The
+# GITHUB_TOKEN and its derived auth header are registered whenever a token
+# is used.
+_SECRET_VALUES = atlas_secrets.REGISTERED
+register_secret = atlas_secrets.register
+redact = atlas_secrets.redact
 
 
 # ---------------------------------------------------------------------------
@@ -786,10 +779,6 @@ def update_clone(clone_dir: str, branch: str, prev_sha: str,
 # ---------------------------------------------------------------------------
 
 DEFAULT_CLONE_ROOT = os.path.join(_REPO_ROOT, "var", "fleet")
-
-
-def _utc_now() -> str:
-    return datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
 
 
 def _identity_ok(result: Optional[Dict[str, Any]]) -> bool:
@@ -1352,18 +1341,10 @@ def load_identity_file(path: str) -> Dict[str, Any]:
 
 
 def load_env_token(env_path: str = ENV_FILE) -> Optional[str]:
-    """GITHUB_TOKEN from the environment or the 0600 .env, registered for
-    redaction. Absent is fine — the fleet clones anonymously."""
-    token = os.environ.get("GITHUB_TOKEN", "").strip()
-    # Devices/FIFOs (including sandbox masks) are not credential files.
-    # Do not suppress permission errors when reading an actual file.
-    if not token and os.path.isfile(env_path):
-        with open(env_path, "r", encoding="utf-8") as handle:
-            for line in handle:
-                line = line.strip()
-                if line.startswith("GITHUB_TOKEN=") and "=" in line:
-                    token = line.split("=", 1)[1].strip().strip('"').strip("'")
-                    break
+    """GITHUB_TOKEN from the 0600 .env, else the process environment
+    (the one order every component uses, common/atlas_env.py), registered
+    for redaction. Absent is fine: the fleet clones anonymously."""
+    token = atlas_env.lookup("GITHUB_TOKEN", [env_path])
     if token:
         register_secret(token)
         return token

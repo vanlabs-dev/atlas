@@ -61,6 +61,10 @@ from typing import Any, Dict, List, Optional, Tuple
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
+
+import atlas_fs  # noqa: E402  (shared plumbing: standard library only)
+from atlas_time import utc_now as _utc_now  # noqa: E402
 
 MINING_VERSION = "0.3.0"
 # Version of the economics model the stored rows describe. Consumers compare
@@ -368,10 +372,6 @@ def retired_cfg_notes(config: Dict[str, Any]) -> List[str]:
             "scanner's pattern set, the exit haircut from "
             "subnet_sale_fraction, and the staking baseline is retired"
             % ", mining.".join(present)]
-
-
-def _utc_now() -> str:
-    return datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
 
 
 def _parse_ts(value: str) -> datetime.datetime:
@@ -2507,11 +2507,7 @@ def render_html(view: Dict[str, Any]) -> str:
 
 
 def _atomic_write(path: str, text: str) -> None:
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(text)
-    os.replace(tmp, path)
+    atlas_fs.atomic_write(path, text, newline="\n")
 
 
 def render(connection: sqlite3.Connection, config: Dict[str, Any],

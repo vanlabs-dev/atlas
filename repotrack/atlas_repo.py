@@ -52,6 +52,11 @@ from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
+
+import atlas_secrets  # noqa: E402  (shared plumbing: standard library only)
+import atlas_store  # noqa: E402
+from atlas_time import utc_now as _utc_now  # noqa: E402
 
 REPOTRACK_VERSION = "0.1.0"
 INDEXER_SCHEMA_VERSION = "1"
@@ -146,7 +151,7 @@ def _ahv() -> Any:
 
 
 def _redact(text: str) -> str:
-    return _ahv().inv.redact(text)
+    return atlas_secrets.redact(text)
 
 
 def _write_private(path: str, content: str) -> None:
@@ -155,10 +160,6 @@ def _write_private(path: str, content: str) -> None:
 
 def _account() -> str:
     return _ahv()._account()
-
-
-def _utc_now() -> str:
-    return datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
 
 
 def _run_id() -> str:
@@ -322,21 +323,20 @@ def validate_identity(owner: str, name: str, output_dir: str,
 # ---------------------------------------------------------------------------
 
 
+def _add_spec_columns(connection: sqlite3.Connection) -> None:
+    # Pre-spec-tiering stores lack the runtime spec_version columns;
+    # existing rows stay NULL (= unknown, never guessed).
+    atlas_store.add_columns(connection, "change_ranges",
+                            (("prev_spec", "INTEGER"),
+                             ("new_spec", "INTEGER")))
+
+
+# Run once each, in this order (common/atlas_store.py). Append only.
+MIGRATIONS = (_add_spec_columns,)
+
+
 def open_store(db_path: str) -> sqlite3.Connection:
-    os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-    connection = sqlite3.connect(db_path)
-    connection.executescript(SCHEMA_SQL)
-    # Additive migration: pre-spec-tiering stores lack the runtime
-    # spec_version columns; existing rows stay NULL (= unknown, never
-    # guessed).
-    columns = {row[1] for row in connection.execute(
-        "PRAGMA table_info(change_ranges)")}
-    for column in ("prev_spec", "new_spec"):
-        if column not in columns:
-            connection.execute(
-                "ALTER TABLE change_ranges ADD COLUMN %s INTEGER" % column)
-    connection.commit()
-    return connection
+    return atlas_store.open_store(db_path, SCHEMA_SQL, MIGRATIONS)
 
 
 def _audit(connection: sqlite3.Connection, actor: str, action: str,
@@ -940,8 +940,7 @@ def freshness(db_path: str, clone_dir: str, config: Dict[str, Any],
         raise FatalRepoError("no repotrack store at %s" % db_path)
     if not os.path.isdir(os.path.join(clone_dir, ".git")):
         raise FatalRepoError("no clone at %s" % clone_dir)
-    connection = sqlite3.connect(
-        "file:%s?mode=ro" % db_path.replace("\\", "/"), uri=True)
+    connection = atlas_store.open_readonly(db_path)
     try:
         meta = dict(connection.execute(
             "SELECT key, value FROM meta").fetchall())

@@ -18,6 +18,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, "common"))
+
+import atlas_store  # noqa: E402  (shared plumbing: standard library only)
 
 DAYS = 90
 with open(os.path.join(HERE, "allowlist.json"), encoding="utf-8") as _handle:
@@ -26,7 +29,7 @@ with open(os.path.join(HERE, "allowlist.json"), encoding="utf-8") as _handle:
 
 
 def ro(path):
-    c = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
+    c = atlas_store.open_readonly(path)
     c.row_factory = sqlite3.Row
     return c
 

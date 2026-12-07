@@ -44,6 +44,10 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
+
+import atlas_store  # noqa: E402  (shared plumbing: standard library only)
+from atlas_time import utc_now as _utc_now  # noqa: E402
 
 sys.path.insert(0, _MODULE_DIR)
 import atlas_econ_judge as ejudge  # noqa: E402
@@ -300,10 +304,6 @@ def _gate_active(jcfg: Dict[str, Any]) -> bool:
     """The gate runs only when explicitly enabled AND given a CLI path; any
     misconfiguration falls back to the legacy econ path (fail-safe)."""
     return bool(jcfg.get("enabled") and jcfg.get("claude_path"))
-
-
-def _utc_now() -> str:
-    return datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
 
 
 def _parse_iso(text: str) -> datetime.datetime:
@@ -1512,7 +1512,7 @@ def _open_livedata_ro(db_path: Optional[str]
     if not path or not os.path.exists(path):
         return None
     try:
-        return sqlite3.connect("file:%s?mode=ro" % path, uri=True)
+        return atlas_store.open_readonly(path)
     except sqlite3.Error:
         return None
 

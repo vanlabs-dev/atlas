@@ -49,6 +49,9 @@ import urllib.request
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(_MODULE_DIR), "common"))
+
+from atlas_time import utc_now as _utc_now  # noqa: E402
 
 MODE_OFF = "off"
 MODE_SHADOW = "shadow"
@@ -136,10 +139,6 @@ def activity_cfg(config: Dict[str, Any]) -> Dict[str, Any]:
 
 def mode(config: Dict[str, Any]) -> str:
     return activity_cfg(config)["multi_repo"]
-
-
-def _utc_now() -> str:
-    return datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
 
 
 def _parse_iso(text: str) -> datetime.datetime:

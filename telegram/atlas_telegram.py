@@ -58,6 +58,12 @@ import atlas_plain_rewrite as plain_rewrite
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
+
+import atlas_env  # noqa: E402  (shared plumbing: standard library only)
+import atlas_secrets  # noqa: E402
+import atlas_store  # noqa: E402
+from atlas_time import utc_now as _utc_now  # noqa: E402
 
 TELEGRAM_VERSION = "0.1.0"
 CONFIG_FILE = os.path.join(_MODULE_DIR, "config.json")
@@ -231,43 +237,17 @@ class ScrubRefusal(Exception):
 
 
 # ---------------------------------------------------------------------------
-# Shared inventory redaction oracle (pinned import, same as livedata)
+# Secrets: the process-wide list and rules in common/atlas_secrets.py
 # ---------------------------------------------------------------------------
 
-_INV: Any = None
-
-
-def _inv() -> Any:
-    global _INV
-    if _INV is None:
-        sys.path.insert(0, os.path.join(_REPO_ROOT, "inventory"))
-        import atlas_inventory  # noqa: E402
-        _INV = atlas_inventory
-    return _INV
-
-
-_SECRET_VALUES: List[str] = []
-
-
-def register_secret(value: str) -> None:
-    if value and len(value) >= 8 and value not in _SECRET_VALUES:
-        _SECRET_VALUES.append(value)
-
-
-def redact(text: str) -> str:
-    for value in _SECRET_VALUES:
-        if value and value in text:
-            text = text.replace(value, "[REDACTED-SECRET]")
-    return _inv().redact(text)
+_SECRET_VALUES = atlas_secrets.REGISTERED
+register_secret = atlas_secrets.register
+redact = atlas_secrets.redact
 
 
 # ---------------------------------------------------------------------------
 # Small helpers
 # ---------------------------------------------------------------------------
-
-def _utc_now() -> str:
-    return datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
-
 
 def _now_epoch() -> float:
     return time.time()
@@ -342,32 +322,13 @@ def voice_maps(config: Dict[str, Any]) -> Tuple[Dict[str, str],
     return lexicon, gloss
 
 
-def _read_env_file(path: str) -> Dict[str, str]:
-    values: Dict[str, str] = {}
-    if not os.path.exists(path):
-        return values
-    with open(path, "r", encoding="utf-8") as handle:
-        for line in handle:
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            key, _, value = line.partition("=")
-            value = value.strip().strip('"').strip("'")
-            if value:
-                values[key.strip()] = value
-    return values
-
-
 def load_env(config: Dict[str, Any]) -> Dict[str, str]:
-    """Merge the configured env files (first file wins) and the process
-    environment. Every discovered value is registered for redaction."""
-    merged: Dict[str, str] = {}
-    for rel in config["credential_env_files"]:
-        for key, value in _read_env_file(resolve(rel)).items():
-            merged.setdefault(key, value)
-    for key, value in os.environ.items():
-        merged.setdefault(key, value)
-    return merged
+    """The configured env files (the first file that holds a name wins),
+    then the process environment. Nothing is registered for redaction
+    here: `resolve_credentials` registers the bot token, the one value
+    that must never reach a message."""
+    return atlas_env.merged(
+        [resolve(rel) for rel in config["credential_env_files"]])
 
 
 def resolve_credentials(config: Dict[str, Any],
@@ -398,30 +359,29 @@ def resolve_credentials(config: Dict[str, Any],
 # Store / ledger (ATLAS-TG-005)
 # ---------------------------------------------------------------------------
 
+def _add_event_columns(connection: sqlite3.Connection) -> None:
+    atlas_store.add_columns(connection, "events", (
+        # change rotation-signal-gate: rows written before the tier
+        # registry stay NULL, which readers MUST treat as "unrecorded"
+        # and never back-fill as instant.
+        ("tier", "TEXT"),
+        # change plain-english-alerts: NULL for rows written before the
+        # rewrite pass; `used`, `cached` or `fallback:<reason>` afterwards.
+        ("rewrite", "TEXT"),
+        ("rewrite_ms", "INTEGER"),
+        # change alert-delivery-reliability: the sent text and the
+        # Telegram message id, so the ledger shows what went out.
+        ("text", "TEXT"),
+        ("message_id", "INTEGER")))
+
+
+# Run once each, in this order (common/atlas_store.py). Append only.
+MIGRATIONS = (_add_event_columns,)
+
+
 def open_store(db_path: str) -> sqlite3.Connection:
-    os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-    connection = sqlite3.connect(db_path, timeout=10)
-    connection.executescript(SCHEMA_SQL)
-    # Additive (change: rotation-signal-gate): rows written before the tier
-    # registry stay NULL, which readers MUST treat as "unrecorded" rather
-    # than back-filling as instant — those events predate the registry.
-    columns = {row[1] for row in connection.execute(
-        "PRAGMA table_info(events)")}
-    if "tier" not in columns:
-        connection.execute("ALTER TABLE events ADD COLUMN tier TEXT")
-    # Additive (change: plain-english-alerts): NULL for rows written before
-    # the rewrite pass; `used`, `cached` or `fallback:<reason>` afterwards.
-    if "rewrite" not in columns:
-        connection.execute("ALTER TABLE events ADD COLUMN rewrite TEXT")
-        connection.execute("ALTER TABLE events ADD COLUMN rewrite_ms INTEGER")
-    # Additive (change: alert-delivery-reliability): the sent text and the
-    # Telegram message id, so the ledger shows what went out.
-    if "message_id" not in columns:
-        connection.execute("ALTER TABLE events ADD COLUMN text TEXT")
-        connection.execute("ALTER TABLE events ADD COLUMN message_id INTEGER")
-    connection.executescript(plain_rewrite.CACHE_SQL)
-    connection.commit()
-    return connection
+    return atlas_store.open_store(
+        db_path, SCHEMA_SQL + plain_rewrite.CACHE_SQL, MIGRATIONS)
 
 
 def open_source_ro(db_path: str) -> Optional[sqlite3.Connection]:
@@ -429,8 +389,7 @@ def open_source_ro(db_path: str) -> Optional[sqlite3.Connection]:
     yet (a source that has never run is 'no events', not an error)."""
     if not os.path.exists(db_path):
         return None
-    uri = "file:%s?mode=ro" % urllib.request.pathname2url(db_path)
-    return sqlite3.connect(uri, uri=True, timeout=10)
+    return atlas_store.open_readonly(db_path)
 
 
 def watermark_get(connection: sqlite3.Connection,

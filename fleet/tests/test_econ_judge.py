@@ -155,7 +155,7 @@ class TestRedaction(unittest.TestCase):
                 "abcdefgh12345678 leaked")
         red = ej.redact_secrets(text)
         self.assertNotIn("xai-ABCDEFGHIJKLMNOP1234", red)
-        self.assertIn("[redacted]", red)
+        self.assertIn("[REDACTED]", red)
 
 
 class TestJudgeInvocation(unittest.TestCase):

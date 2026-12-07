@@ -1,0 +1,44 @@
+# common
+
+Shared plumbing. Standard library only. Nothing here runs on its own, and
+nothing here knows a component's schema, config or credentials.
+
+| File | What it gives |
+|---|---|
+| `atlas_store.py` | `open_store(db_path, schema_sql, migrations)`: write-ahead logging, a 10 second lock wait, and migrations that run once and are counted in `PRAGMA user_version`. `open_readonly(db_path)` for a store that must not be written. `add_columns` for migrations. |
+| `atlas_env.py` | `read_env_file(path)` and the one order for a credential: the env files first, then the process environment (`lookup`, `merged`). |
+| `atlas_secrets.py` | One list of registered secret values for the process (`register`), and `redact` / `redact_tree`: registered values, then the pattern rules of `inventory/atlas_redact.py`, one marker `[REDACTED]`. |
+| `atlas_time.py` | `utc_now()`: the ISO 8601 UTC timestamp every store row uses. |
+| `atlas_fs.py` | `atomic_write(path, text, private=False)`: replace a file whole. |
+
+## Use
+
+A component adds this directory to `sys.path` and keeps its own names:
+
+```python
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
+
+import atlas_store  # noqa: E402
+from atlas_time import utc_now as _utc_now  # noqa: E402
+
+MIGRATIONS = (_add_spec_columns,)   # append only
+
+def open_store(db_path):
+    return atlas_store.open_store(db_path, SCHEMA_SQL, MIGRATIONS)
+```
+
+## Rules
+
+- **Migrations are append only.** A migration's position in the list is
+  its number. Never reorder or remove one. A migration must not commit and
+  must not call `executescript`: the opener owns the transaction.
+- **Migration 1 is a guard.** Stores from before 2026-12-07 have
+  `user_version` 0 and already hold their added columns, so the first
+  migration of each component adds a column only when it is missing.
+- **Register a secret, do not pass it around.** A value registered by one
+  component is stripped by every component in the process, and the
+  Telegram send check refuses it.
+- **Not used by** the four MCP servers (their import lists are pinned by
+  tests) and the inventory collector (it runs from its own directory).
+
+Tests: `python3 -m unittest discover -s common/tests`.

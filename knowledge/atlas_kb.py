@@ -29,7 +29,6 @@ detection, and known-supersession marking (supersession-markers.json).
 from __future__ import annotations
 
 import argparse
-import datetime
 import hashlib
 import json
 import os
@@ -43,8 +42,12 @@ from typing import Any, Dict, List, Optional, Tuple
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
 sys.path.insert(0, os.path.join(_REPO_ROOT, "hermes"))
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
 
 import atlas_hermes_verify as ahv  # noqa: E402
+import atlas_secrets  # noqa: E402  (shared plumbing: standard library only)
+import atlas_store  # noqa: E402
+from atlas_time import utc_now as _utc_now  # noqa: E402
 
 inv = ahv.inv
 
@@ -138,10 +141,6 @@ CREATE TABLE IF NOT EXISTS audit (
 
 class FatalKbError(Exception):
     """Input-contract failure; the run aborts without touching units."""
-
-
-def _utc_now() -> str:
-    return datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
 
 
 def _run_id() -> str:
@@ -333,18 +332,18 @@ def apply_markers(unit: Dict[str, Any],
 # ---------------------------------------------------------------------------
 
 
+def _add_unit_kind(connection: sqlite3.Connection) -> None:
+    # a store written before change knowledge-retrieval
+    atlas_store.add_columns(connection, "units",
+                            (("kind", "TEXT NOT NULL DEFAULT 'fact'"),))
+
+
+# Run once each, in this order (common/atlas_store.py). Append only.
+MIGRATIONS = (_add_unit_kind,)
+
+
 def open_store(db_path: str) -> sqlite3.Connection:
-    os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-    connection = sqlite3.connect(db_path)
-    connection.executescript(SCHEMA_SQL)
-    columns = {row[1] for row in connection.execute(
-        "PRAGMA table_info(units)")}
-    if "kind" not in columns:
-        # a store written before change knowledge-retrieval
-        connection.execute("ALTER TABLE units ADD COLUMN kind TEXT NOT NULL "
-                           "DEFAULT 'fact'")
-        connection.commit()
-    return connection
+    return atlas_store.open_store(db_path, SCHEMA_SQL, MIGRATIONS)
 
 
 def rebuild_index(connection: sqlite3.Connection) -> int:
@@ -382,7 +381,7 @@ def _audit(connection: sqlite3.Connection, actor: str, action: str,
     connection.execute(
         "INSERT INTO audit (timestamp, actor, action, detail) "
         "VALUES (?, ?, ?, ?)",
-        (_utc_now(), actor, action, inv.redact(detail)))
+        (_utc_now(), actor, action, atlas_secrets.redact(detail)))
 
 
 # ---------------------------------------------------------------------------
@@ -485,7 +484,7 @@ def ingest(db_path: str, output_dir: str, corpus_dir: str = CORPUS_DIR,
         "unit_counts_by_kind": kind_counts,
         "total_units": len(all_units),
         "duplicate_unit_ids": duplicate_ids,
-        "secret_scan_findings": [inv.redact(finding)
+        "secret_scan_findings": [atlas_secrets.redact(finding)
                                  for finding in secret_findings],
         "marked_conflicts": [
             {"unit_id": unit["unit_id"], "state": unit["evidence_state"],
@@ -567,7 +566,7 @@ def rejected_units(connection: sqlite3.Connection,
             (run_id,)):
         findings: List[str] = []
         ahv._scan_for_secrets(content, unit_id, findings)
-        rejected += ["secret-scan %s" % inv.redact(f) for f in findings]
+        rejected += ["secret-scan %s" % atlas_secrets.redact(f) for f in findings]
     return rejected
 
 
@@ -616,8 +615,7 @@ def status(db_path: str) -> int:
     if not os.path.exists(db_path):
         print("no knowledge store at %s — run ingest first" % db_path)
         return 3
-    connection = sqlite3.connect(
-        "file:%s?mode=ro" % db_path.replace("\\", "/"), uri=True)
+    connection = atlas_store.open_readonly(db_path)
     try:
         active = connection.execute(
             "SELECT run_id, count(*) FROM units WHERE active = 1 "
@@ -673,7 +671,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.subcommand == "status":
             return status(args.db)
     except FatalKbError as exc:
-        print("FATAL: %s" % inv.redact(str(exc)), file=sys.stderr)
+        print("FATAL: %s" % atlas_secrets.redact(str(exc)), file=sys.stderr)
         return 1
     return 2
 
