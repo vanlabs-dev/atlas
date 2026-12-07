@@ -26,5 +26,5 @@
 
 ## 5. Rollout (operator approval)
 
-- [ ] 5.1 Deploy to the Pi; one fleet pass, one alerts pass and one
+- [x] 5.1 Deploy to the Pi; one fleet pass, one alerts pass and one
       site publish end without a new failure

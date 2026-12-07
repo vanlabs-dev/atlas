@@ -123,6 +123,8 @@ site code deploys to Vercel from `main`.
 |---|---|
 | [`agent-voice`](openspec/specs/agent-voice/spec.md) | One voice for every operator-facing surface. |
 | [`alert-plain-rewrite`](openspec/specs/alert-plain-rewrite/spec.md) | Rewrite paged Telegram alerts in plain language with a model pass whose output is checked by code, and fall back to the deterministic template whenever the check or the call fails. |
+| [`block-time`](openspec/specs/block-time/spec.md) | Defines where the chain's block time is written (one module, `common/atlas_chain.py`) and which of its two figures, the target or the measured mean, answers which question. |
+| [`bounded-reads`](openspec/specs/bounded-reads/spec.md) | Defines the size limits on what Atlas reads from a source it does not control (git output of a fleet clone, a clone file, an HTTP reply) and what a reader does when a source is over its limit. |
 | [`chain-grounding`](openspec/specs/chain-grounding/spec.md) | Defines the hourly grounding job that publishes `GROUNDING.md`. |
 | [`chain-read-probe`](openspec/specs/chain-read-probe/spec.md) | Proves that every storage item Atlas reads still exists on the live chain with the expected shape, so a runtime rename or removal is caught instead of read silently as a default. |
 | [`clone-file-containment`](openspec/specs/clone-file-containment/spec.md) | Defines how Atlas resolves and reads files inside the clones it does not control, the subnet fleet clones and the subtensor clone, so that a committed symlink can never make Atlas read, index or serve a file through a link or outside the clone. |
