@@ -27,6 +27,6 @@
 
 ## 4. Rollout (operator approval)
 
-- [ ] 4.1 Deploy to the Pi
+- [x] 4.1 Deploy to the Pi (2026-12-07)
 - [ ] 4.2 After one pass of each job, `PRAGMA journal_mode` is `wal` and
       `PRAGMA user_version` is 1 on all five stores
