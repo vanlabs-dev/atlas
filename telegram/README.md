@@ -220,7 +220,18 @@ scan (no history replay). **Schedule (change: alert-delivery-reliability, 2026-1
     exposed tool (`tools-exposed`) in a row within 2 hours;
   - the LAN board (`atlas-dashboard.service`): not active, or restarted.
     Its `Restart=on-failure` keeps it out of `failed`, so `OnFailure=`
-    alone fires only after the start limit.
+    alone fires only after the start limit;
+  - every Atlas timer: it has not started its job for 3 hours (stopped,
+    masked, removed, or never fired). Each timer is its own outage, and
+    a short planned stop stays quiet. `timers` in the defaults lists the
+    watched timers and their limits; `UNWATCHED_TIMERS` names the ones
+    left out, with the reason;
+  - the chain grounding job: no successful run for 3 hours, read from
+    `last_success` in `var/grounding/state.json`. The job ends with
+    status 0 after a handled failure, so `OnFailure=` does not see it.
+
+  A timer or a state file that cannot be read is measured from the first
+  time the watch looked, so it pages only when that lasts past the limit.
 
   The thresholds are in `health` in `config.json`, with the defaults in
   `atlas_health.py`.

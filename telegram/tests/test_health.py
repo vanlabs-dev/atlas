@@ -1,5 +1,6 @@
-"""Out-of-band health watch (change: alert-delivery-reliability): gateway,
-scan heartbeat, LLM, unit failure streaks. No systemd, no network."""
+"""Out-of-band health watch (changes: alert-delivery-reliability,
+health-watch-timers): gateway, scan heartbeat, LLM, unit failure streaks,
+stopped timers, stalled grounding job. No systemd, no network."""
 
 import copy
 import datetime
@@ -20,6 +21,12 @@ from test_notifier import make_config  # noqa: E402
 with open(os.path.join(_HERE, "fixtures", "gateway_state.json")) as _f:
     STATE = json.load(_f)
 NOW = datetime.datetime(2026, 11, 3, 4, 3, tzinfo=datetime.timezone.utc)
+ROOT = os.path.dirname(os.path.dirname(_HERE))
+
+
+def systemd_time(moment):
+    """A time as `systemctl show` prints it under TZ=UTC."""
+    return moment.strftime("%a %Y-%m-%d %H:%M:%S UTC")
 
 
 class FakeReaders(ah.Readers):
@@ -30,8 +37,14 @@ class FakeReaders(ah.Readers):
         self.logs = {}
         self.clock = NOW
         self.local = datetime.datetime(2026, 11, 3, 17, 3)
+        # A timer not named in `units` fired at the current time, and the
+        # grounding job just succeeded, unless a test says otherwise.
+        self.grounding = "fresh"
 
     def show(self, unit, props, system=False):
+        if unit.endswith(".timer") and unit not in self.units:
+            return {"LastTriggerUSec": systemd_time(self.clock),
+                    "ActiveState": "active", "LoadState": "loaded"}
         return dict(self.units.get(unit, {}))
 
     def read_text(self, path):
@@ -41,6 +54,11 @@ class FakeReaders(ah.Readers):
             if isinstance(self.state, str):
                 return self.state
             return json.dumps(self.state)
+        if path.endswith(os.path.join("grounding", "state.json")):
+            if self.grounding == "fresh":
+                return json.dumps({"last_success": self.clock.strftime(
+                    "%Y-%m-%dT%H:%M:%SZ")})
+            return self.grounding
         return None
 
     def tail(self, path, limit):
@@ -334,7 +352,8 @@ class TemplateScrubTests(unittest.TestCase):
         since = NOW.isoformat()
         msgs = []
         for check in (ah.CHECK_GATEWAY, ah.CHECK_SCAN, ah.CHECK_LLM,
-                      ah.CHECK_DASHBOARD):
+                      ah.CHECK_DASHBOARD, ah.CHECK_GROUNDING,
+                      ah.TIMER_PREFIX + "atlas-poll-chain-head.timer"):
             msgs.append(ah._outage_message(check, "the Claude login has "
                                            "expired", since))
             msgs.append(ah._recovery_message(check, since))
@@ -375,6 +394,255 @@ class DashboardTests(Base):
         self.tick()
         self.tick()
         self.assertEqual(self.sent, [])
+
+
+class HoursBase(Base):
+    """Tests that run for hours: the alert scan keeps completing."""
+
+    def tick(self, minutes=5):
+        self.conn.execute("UPDATE meta SET value = ? WHERE key = ?",
+                          (self.readers.clock.isoformat(),
+                           tg.SCAN_HEARTBEAT_KEY))
+        self.conn.commit()
+        return super().tick(minutes)
+
+
+class TimerTests(HoursBase):
+    """change: health-watch-timers. A job that is no longer started."""
+
+    FLEET = "atlas-fleet.timer"
+
+    def fired(self, unit, hours_ago, state="active"):
+        self.readers.units[unit] = {
+            "LastTriggerUSec": systemd_time(
+                self.readers.clock - datetime.timedelta(hours=hours_ago)),
+            "ActiveState": state, "LoadState": "loaded"}
+
+    def pages(self, unit):
+        return [m for m in self.sent
+                if m[0].startswith("health:timer:%s:" % unit)]
+
+    def test_firing_timers_are_silent(self):
+        for _ in range(3):
+            summary = self.tick(minutes=60)
+        self.assertEqual(self.sent, [])
+        for unit in ah.DEFAULTS["timers"]:
+            self.assertIsNone(summary["timer:" + unit]["reason"])
+
+    def test_stopped_timer_pages_once_then_recovers(self):
+        self.fired(self.FLEET, 2)
+        self.tick(minutes=30)
+        self.assertEqual(self.sent, [])  # 2 h: under the limit
+        self.tick(minutes=30)
+        self.tick(minutes=30)            # 3 h on the dot is not over it
+        self.tick()
+        self.tick()
+        pages = self.pages(self.FLEET)
+        self.assertEqual(len(pages), 1)
+        self.assertEqual(len(self.sent), 1)  # no other timer paged
+        text = pages[0][1]
+        self.assertIn("An Atlas job is not being started: atlas-fleet.timer",
+                      text)
+        self.assertIn("the last start was 3 hours ago", text)
+        self.assertIn("systemctl --user list-timers --all", text)
+        del self.readers.units[self.FLEET]   # it fires again
+        self.tick()
+        self.assertEqual(len(self.sent), 2)
+        self.assertTrue(self.sent[1][0].endswith(":recovered"))
+        self.assertIn("An Atlas job is being started again: "
+                      "atlas-fleet.timer", self.sent[1][1])
+        self.tick()
+        self.assertEqual(len(self.sent), 2)
+        self.fired(self.FLEET, 4)            # a later stop pages again
+        self.tick()
+        self.assertEqual(len(self.pages(self.FLEET)), 3)
+
+    def test_short_planned_stop_is_silent(self):
+        self.fired("atlas-upgrade.timer", 0, state="inactive")
+        for _ in range(4):
+            self.tick()                      # stopped for 20 minutes
+        del self.readers.units["atlas-upgrade.timer"]
+        self.tick()
+        self.assertEqual(self.sent, [])
+
+    def test_stopped_state_is_named(self):
+        self.fired(self.FLEET, 5, state="inactive")
+        self.tick()
+        self.assertIn("the last start was 5 hours ago and the timer is "
+                      "inactive", self.pages(self.FLEET)[0][1])
+
+    def test_two_stopped_timers_get_a_page_each(self):
+        self.fired(self.FLEET, 4)
+        self.tick()
+        self.fired("atlas-probe.timer", 4)
+        self.tick()
+        self.assertEqual(len(self.pages(self.FLEET)), 1)
+        self.assertEqual(len(self.pages("atlas-probe.timer")), 1)
+
+    def test_unreadable_timer_pages_only_after_the_limit(self):
+        for props, words in (
+                ({}, "systemd gave no answer about it for 3 hours"),
+                ({"LoadState": "not-found", "ActiveState": "inactive",
+                  "LastTriggerUSec": ""}, "it is not installed"),
+                ({"LoadState": "loaded", "ActiveState": "active",
+                  "LastTriggerUSec": ""}, "it has not fired for 3 hours"),
+                ({"LoadState": "loaded", "ActiveState": "active",
+                  "LastTriggerUSec": "Mon 2026-11-03 17:03:00 NZDT"},
+                 "it has not fired for 3 hours")):
+            with self.subTest(props=props):
+                self.sent.clear()
+                self.conn.execute("DELETE FROM health_state")
+                self.conn.execute(
+                    "DELETE FROM meta WHERE key LIKE 'health:first_look:%'")
+                self.conn.commit()
+                self.readers.units[self.FLEET] = props
+                self.tick(minutes=120)       # first look
+                self.tick(minutes=65)
+                self.assertEqual(self.sent, [])
+                self.tick()
+                self.assertEqual(len(self.pages(self.FLEET)), 1)
+                self.assertIn(words, self.sent[0][1])
+
+    def test_a_blip_after_months_does_not_page(self):
+        self.readers.units[self.FLEET] = {}  # unreadable at the first look
+        self.tick()
+        del self.readers.units[self.FLEET]   # then healthy for a long time
+        self.tick(minutes=60 * 24 * 60)
+        self.readers.units[self.FLEET] = {}  # one empty answer
+        self.tick()
+        self.assertEqual(self.sent, [])
+
+    def test_limit_comes_from_the_config(self):
+        self.config["health"] = {"timers": {"atlas-backup.timer": 30}}
+        self.fired("atlas-backup.timer", 29)
+        self.fired(self.FLEET, 99)           # no longer watched
+        summary = self.tick(minutes=120)
+        self.assertEqual(self.sent, [])
+        self.assertNotIn("timer:" + self.FLEET, summary)
+        self.fired("atlas-backup.timer", 31)
+        self.tick()
+        self.assertEqual(len(self.pages("atlas-backup.timer")), 1)
+
+    def test_timer_removed_from_config_closes_its_outage(self):
+        self.fired(self.FLEET, 4)
+        self.tick()
+        self.assertEqual(len(self.sent), 1)
+        self.config["health"] = {"timers": {}}
+        self.tick()
+        self.assertEqual(len(self.sent), 1)  # no recovery note, no row
+        self.assertEqual(self.conn.execute(
+            "SELECT COUNT(*) FROM health_state").fetchone()[0], 0)
+
+    def test_systemd_time_parsing(self):
+        self.assertEqual(
+            ah._systemd_time("Mon 2026-12-07 00:10:02 UTC"),
+            datetime.datetime(2026, 12, 7, 0, 10, 2,
+                              tzinfo=datetime.timezone.utc))
+        for bad in (None, "", "n/a", "Mon 2026-12-07 13:10:02 NZDT",
+                    "Mon 2026-13-07 00:10:02 UTC", "2026-12-07 00:10:02"):
+            self.assertIsNone(ah._systemd_time(bad), bad)
+
+    def test_every_repo_timer_is_watched_or_a_named_exception(self):
+        found = set()
+        for _folder, dirs, files in os.walk(ROOT):
+            dirs[:] = [d for d in dirs if d not in (
+                ".git", "node_modules", "var", "web")]
+            found.update(n for n in files if n.endswith(".timer"))
+        self.assertTrue(found)
+        watched = set(ah.DEFAULTS["timers"])
+        left_out = set(ah.UNWATCHED_TIMERS)
+        self.assertEqual(found - watched - left_out, set(),
+                         "add each to DEFAULTS['timers'] or, with a "
+                         "reason, to UNWATCHED_TIMERS")
+        self.assertEqual((watched | left_out) - found, set(),
+                         "these timers are no longer in the repo")
+        self.assertEqual(watched & left_out, set())
+
+    def test_show_asks_systemd_for_utc(self):
+        seen = {}
+
+        def fake_run(cmd, **kwargs):
+            seen.update(cmd=cmd, env=kwargs.get("env"))
+            return type("Done", (), {
+                "stdout": "LastTriggerUSec=Mon 2026-12-07 00:10:02 UTC\n"})()
+        original = ah.subprocess.run
+        ah.subprocess.run = fake_run
+        try:
+            props = ah.Readers().show("atlas-fleet.timer",
+                                      ["LastTriggerUSec"])
+        finally:
+            ah.subprocess.run = original
+        self.assertEqual(seen["env"]["TZ"], "UTC")
+        self.assertEqual(seen["env"]["LC_ALL"], "C")
+        self.assertIn("--user", seen["cmd"])
+        self.assertIsNotNone(ah._systemd_time(props["LastTriggerUSec"]))
+
+
+class GroundingTests(HoursBase):
+    """change: health-watch-timers. The grounding job ends with status 0
+    after a handled failure; its last good run is the signal."""
+
+    def pages(self):
+        return [m for m in self.sent
+                if m[0].startswith("health:grounding:")]
+
+    def last_success(self, hours_ago):
+        self.readers.grounding = json.dumps({
+            "last_run": self.readers.clock.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "last_error": "test: a suite failed",
+            "last_success": (self.readers.clock - datetime.timedelta(
+                hours=hours_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")})
+
+    def test_quiet_runs_are_silent(self):
+        for _ in range(4):
+            summary = self.tick(minutes=60)
+        self.assertEqual(self.sent, [])
+        self.assertIsNone(summary["grounding"]["reason"])
+
+    def test_stalled_job_pages_once_then_recovers(self):
+        self.last_success(2)
+        self.tick(minutes=61)
+        self.assertEqual(self.sent, [])
+        self.tick()
+        self.tick()
+        self.assertEqual(len(self.pages()), 1)
+        self.assertEqual(len(self.sent), 1)
+        text = self.sent[0][1]
+        self.assertIn("Chain grounding has stalled", text)
+        self.assertIn("the last successful run was 3 hours ago", text)
+        self.assertIn("GROUNDING.md is not being refreshed", text)
+        self.assertIn("python3 grounding/atlas_grounding.py status", text)
+        self.readers.grounding = "fresh"
+        self.tick()
+        self.assertEqual(len(self.sent), 2)
+        self.assertIn("Chain grounding is running again", self.sent[1][1])
+
+    def test_missing_or_malformed_state_pages_after_the_limit(self):
+        for raw in (None, "{not json", "[]", '{"last_success": null}',
+                    '{"last_success": "yesterday"}'):
+            with self.subTest(raw=raw):
+                self.sent.clear()
+                self.conn.execute("DELETE FROM health_state")
+                self.conn.execute(
+                    "DELETE FROM meta WHERE key LIKE 'health:first_look:%'")
+                self.conn.commit()
+                self.readers.grounding = raw
+                self.tick(minutes=179)
+                self.tick(minutes=2)
+                self.assertEqual(self.sent, [])
+                self.tick()
+                self.assertEqual(len(self.pages()), 1)
+                self.assertIn("Atlas cannot read a successful run",
+                              self.sent[0][1])
+
+    def test_the_state_path_and_time_format_are_the_jobs_own(self):
+        sys.path.insert(0, os.path.join(ROOT, "grounding"))
+        import atlas_grounding as ag
+        job = ag.Job(root=ROOT)
+        self.assertEqual(
+            tg.resolve(ah.DEFAULTS["grounding_state_file"], ROOT),
+            job.state_path)
+        self.assertEqual(ah._parse(ag.utc(NOW.timestamp())), NOW)
 
 
 if __name__ == "__main__":

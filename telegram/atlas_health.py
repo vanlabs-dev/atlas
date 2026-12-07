@@ -1,4 +1,5 @@
-"""Atlas out-of-band health watch (change: alert-delivery-reliability).
+"""Atlas out-of-band health watch (changes: alert-delivery-reliability,
+health-watch-timers).
 
 Runs from its own 5-minute user timer, outside Hermes and outside the alert
 scan, so it can page when either of them stops. It checks:
@@ -8,7 +9,9 @@ scan, so it can page when either of them stops. It checks:
 - the alert scan heartbeat the scan writes after each completed run;
 - the LLM: Claude auth failures in the Hermes logs, and rewrite fallbacks
   in the Telegram ledger;
-- the streak of every Atlas unit the failure notifier recorded.
+- the streak of every Atlas unit the failure notifier recorded;
+- every Atlas timer: when it last started its job;
+- the chain grounding job: when a run last succeeded.
 
 Every page is a fixed template sent straight to the Bot API through the
 Telegram ledger and retry queue. Nothing here calls Hermes or a model.
@@ -58,12 +61,39 @@ DEFAULTS: Dict[str, Any] = {
     # OnFailure= alone rarely fires; the watch checks it like the gateway.
     "dashboard_unit": "atlas-dashboard.service",
     "log_tail_bytes": 262144,
+    # Hours each timer may go without starting its job. A failed run pages
+    # through OnFailure=; this covers a job that is no longer started.
+    "timers": {
+        "atlas-fleet.timer": 3,
+        "atlas-grounding.timer": 3,
+        "atlas-poll-chain-head.timer": 3,
+        "atlas-probe.timer": 3,
+        "atlas-repotrack-update.timer": 3,
+        "atlas-sitedata.timer": 3,
+        "atlas-upgrade.timer": 3,
+    },
+    # The grounding job ends with status 0 after a handled failure, so its
+    # own record of the last good run is the signal.
+    "grounding_state_file": "var/grounding/state.json",
+    "grounding_stale_hours": 3,
+}
+
+# Repo timers the watch leaves out, each with its reason. A test fails when
+# a timer file is in neither this table nor DEFAULTS["timers"].
+UNWATCHED_TIMERS = {
+    "atlas-health.timer": "this watch cannot watch itself",
+    "atlas-alerts.timer": "the scan heartbeat pages a stopped scan",
+    "atlas-subnt.timer": "retired and masked on the Pi",
+    "atlas-backup.timer": "not installed yet; watch it at 30 hours when "
+                          "the backup is installed",
 }
 
 CHECK_GATEWAY = "gateway"
 CHECK_SCAN = "scan"
 CHECK_LLM = "llm"
 CHECK_DASHBOARD = "dashboard"
+CHECK_GROUNDING = "grounding"
+TIMER_PREFIX = "timer:"  # one check per timer: "timer:atlas-fleet.timer"
 
 # Rewrite fallbacks that mean the model did not answer (not a check
 # rejection, budget or switch-off). `tools-exposed` means a call reported
@@ -83,9 +113,12 @@ class Readers:
              system: bool = False) -> Dict[str, str]:
         cmd = ["systemctl"] + ([] if system else ["--user"]) + [
             "show", unit, "-p", ",".join(props)]
+        # UTC and the C locale: systemctl then prints every time the same
+        # way ("Mon 2026-12-07 00:10:02 UTC") on every systemd version.
+        env = dict(os.environ, TZ="UTC", LC_ALL="C")
         try:
             done = subprocess.run(cmd, capture_output=True, text=True,
-                                  timeout=15)
+                                  timeout=15, env=env)
         except (OSError, subprocess.TimeoutExpired):
             return {}
         out: Dict[str, str] = {}
@@ -247,6 +280,74 @@ def check_scan(readers: Readers, connection: sqlite3.Connection,
     return None
 
 
+def _systemd_time(value: Optional[str]) -> Optional[datetime.datetime]:
+    """A time as `systemctl show` prints it under TZ=UTC, or None."""
+    parts = (value or "").split()
+    if len(parts) != 4 or parts[3] != "UTC":
+        return None
+    try:
+        moment = datetime.datetime.strptime("%s %s" % (parts[1], parts[2]),
+                                            "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return None
+    return moment.replace(tzinfo=datetime.timezone.utc)
+
+
+def _hours_since(readers: Readers, connection: sqlite3.Connection,
+                 name: str, last: Optional[datetime.datetime]) -> float:
+    """Hours since `last`. With no time to read, hours since the watch
+    first looked: a fresh deploy is not paged at once, and a thing that
+    stays unreadable still pages after its limit."""
+    key = "health:first_look:%s" % name
+    if last is not None:
+        connection.execute("DELETE FROM meta WHERE key = ?", (key,))
+        connection.commit()
+    else:
+        last = _parse(_meta_get(connection, key))
+        if last is None:
+            last = readers.now()
+            _meta_set(connection, key, last.isoformat())
+    return (readers.now() - last).total_seconds() / 3600
+
+
+def check_timer(readers: Readers, connection: sqlite3.Connection,
+                unit: str, limit_hours: float) -> Optional[str]:
+    """A timer that stopped starting its job: stopped, masked, removed, or
+    never fired. One rule covers them all: the last trigger is too old."""
+    props = readers.show(unit, ["LastTriggerUSec", "ActiveState",
+                                "LoadState"], False)
+    last = _systemd_time(props.get("LastTriggerUSec"))
+    hours = _hours_since(readers, connection, TIMER_PREFIX + unit, last)
+    if hours <= float(limit_hours):
+        return None
+    if not props:
+        return "systemd gave no answer about it for %d hours" % hours
+    if props.get("LoadState") == "not-found":
+        return "it is not installed"
+    state = props.get("ActiveState") or "unknown"
+    what = ("the last start was %d hours ago" % hours if last is not None
+            else "it has not fired for %d hours" % hours)
+    return what if state == "active" else "%s and the timer is %s" % (
+        what, state)
+
+
+def check_grounding(readers: Readers, connection: sqlite3.Connection,
+                    hcfg: Dict[str, Any]) -> Optional[str]:
+    raw = readers.read_text(tg.resolve(hcfg["grounding_state_file"]))
+    try:
+        state = json.loads(raw) if raw is not None else None
+    except ValueError:
+        state = None
+    last = _parse(state.get("last_success")) if isinstance(state, dict) \
+        else None
+    hours = _hours_since(readers, connection, CHECK_GROUNDING, last)
+    if hours <= float(hcfg["grounding_stale_hours"]):
+        return None
+    if last is None:
+        return "Atlas cannot read a successful run from the job's state"
+    return "the last successful run was %d hours ago" % hours
+
+
 def _log_times(text: str, match: Callable[[str], bool]
                ) -> Optional[datetime.datetime]:
     newest = None
@@ -322,11 +423,31 @@ _WORDS = {
         "on the Pi run %s" % tg.mono(
             "journalctl -b -u atlas-dashboard.service -n 50"),
         "The Atlas LAN board is back"),
+    CHECK_GROUNDING: (
+        "Chain grounding has stalled",
+        "No grounding run is succeeding: %s. GROUNDING.md is not being "
+        "refreshed.",
+        "on the Pi run %s" % tg.mono(
+            "python3 grounding/atlas_grounding.py status"),
+        "Chain grounding is running again"),
 }
 
 
+def _words(check: str) -> Tuple[str, str, str, str]:
+    """Headline, meaning (takes the reason), next action, recovery line."""
+    if not check.startswith(TIMER_PREFIX):
+        return _WORDS[check]
+    unit = check[len(TIMER_PREFIX):]
+    return (
+        "An Atlas job is not being started: %s" % tg.rec(unit),
+        "The timer %s is not starting its job: %%s. Atlas pages once until "
+        "it fires again." % tg.mono(unit).replace("%", "%%"),
+        "on the Pi run %s" % tg.mono("systemctl --user list-timers --all"),
+        "An Atlas job is being started again: %s" % tg.rec(unit))
+
+
 def _outage_message(check: str, reason: str, since: str) -> "tg.Message":
-    headline, meaning, action, _back = _WORDS[check]
+    headline, meaning, action, _back = _words(check)
     return tg.Message(severity="act", headline=headline,
                       meaning=meaning % tg.rec(reason),
                       facts=[("Since", tg.fmt_time(since))],
@@ -334,7 +455,7 @@ def _outage_message(check: str, reason: str, since: str) -> "tg.Message":
 
 
 def _recovery_message(check: str, since: str) -> "tg.Message":
-    _h, _m, _a, back = _WORDS[check]
+    _h, _m, _a, back = _words(check)
     return tg.Message(severity="good", headline=back,
                       meaning="Down since %s." % tg.fmt_time(since))
 
@@ -467,11 +588,26 @@ def run_health(connection: sqlite3.Connection, config: Dict[str, Any],
         (CHECK_SCAN, check_scan, 1),
         (CHECK_LLM, check_llm, 1),
         (CHECK_DASHBOARD, check_dashboard, int(hcfg["gateway_threshold"])),
+        (CHECK_GROUNDING, check_grounding, 1),
     ]
+    timers = dict(hcfg.get("timers") or {})
+    for unit in sorted(timers):
+        checks.append((
+            TIMER_PREFIX + unit,
+            lambda r, c, h, unit=unit: check_timer(r, c, unit, timers[unit]),
+            1))
+    # A timer taken out of the config is no longer an open outage.
+    for (name,) in connection.execute(
+            "SELECT check_name FROM health_state WHERE check_name LIKE ?",
+            (TIMER_PREFIX + "%",)).fetchall():
+        if name[len(TIMER_PREFIX):] not in timers:
+            connection.execute(
+                "DELETE FROM health_state WHERE check_name = ?", (name,))
+    connection.commit()
     for name, check, threshold in checks:
         try:
             reason = check(readers, connection, hcfg)
-        except Exception as exc:  # noqa: BLE001 — one broken check never stops the rest
+        except Exception as exc:  # noqa: BLE001  (one broken check never stops the rest)
             reason = None
             summary[name] = {"error": tg.redact(str(exc))[:200]}
             continue
