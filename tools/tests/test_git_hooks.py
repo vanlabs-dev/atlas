@@ -86,11 +86,11 @@ class PreCommitTest(unittest.TestCase):
         self.env["ATLAS_GITLEAKS"] = os.path.join(self.repo, "absent")
         self.assertNotEqual(self.commit(), 0)
 
-    @unittest.skipUnless(shutil.which("gitleaks") or os.path.exists(
-        os.path.expanduser("~/.local/bin/gitleaks")), "gitleaks not installed")
     def test_real_scanner_blocks_a_key(self):
         real = shutil.which("gitleaks") or os.path.expanduser(
             "~/.local/bin/gitleaks")
+        if not os.access(real, os.X_OK):
+            au.run_tests.skip_unless_required(self, "gitleaks not installed")
         self.env["ATLAS_GITLEAKS"] = real
         self.assertEqual(self.commit(), 0)
         with open(os.path.join(self.repo, "f"), "a") as handle:

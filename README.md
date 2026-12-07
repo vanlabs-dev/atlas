@@ -211,8 +211,11 @@ python3 tools/run_tests.py
 ```
 
 It finds every `tests` directory, nested ones and shell tests included, runs
-all of them even after a failure, and exits 1 if any fails. CI and the upgrade
-gate use the same discovery.
+all of them even after a failure, and exits 1 if any fails. Its last lines
+count the skipped tests per suite. CI and the upgrade gate use the same
+discovery. A test that needs bubblewrap or gitleaks skips where the tool is
+missing; CI installs both and sets `ATLAS_REQUIRE_INTEGRATION=1`, which turns
+such a skip into a failure.
 
 Lint the Python code with [ruff](https://docs.astral.sh/ruff/), a development
 tool that CI also runs. The rules are in [`ruff.toml`](ruff.toml):

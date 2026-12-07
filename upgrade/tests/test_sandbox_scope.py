@@ -347,9 +347,10 @@ class SandboxTest(Base):
 
     def test_real_canary_through_the_builder(self):
         # Integration: the real canary in the real sandbox, when bwrap can
-        # start here (it cannot in every CI or nested sandbox).
+        # start here (it cannot inside the gate's own sandbox). CI installs
+        # bwrap and requires this test.
         if not os.access(sb.BWRAP, os.X_OK):
-            self.skipTest("bwrap not installed")
+            au.run_tests.skip_unless_required(self, "bwrap not installed")
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp)
         worktree = os.path.join(tmp, "wt")
@@ -361,7 +362,8 @@ class SandboxTest(Base):
         result = subprocess.run(cmd, capture_output=True, text=True,
                                 timeout=60)
         if result.stderr.startswith("bwrap:"):
-            self.skipTest("bwrap cannot start here: %s" % result.stderr[:80])
+            au.run_tests.skip_unless_required(
+                self, "bwrap cannot start here: %s" % result.stderr[:80])
         self.assertEqual(sb.canary_failures(result.stdout), [], result.stdout)
 
 
