@@ -1,6 +1,6 @@
 """Public subnt.dev boards from the Atlas stores (change: supabase-data-layer).
 
-    python3 sitedata/atlas_sitedata.py compose   # print the four boards
+    python3 sitedata/atlas_sitedata.py compose   # print the boards
     python3 sitedata/atlas_sitedata.py publish   # upload changed boards
 
 `publish` reads SUPABASE_URL and SUPABASE_SECRET_KEY from ~/.hermes/.env
@@ -34,7 +34,11 @@ import atlas_bounds  # noqa: E402  (shared plumbing: standard library only)
 import atlas_env  # noqa: E402
 import atlas_secrets  # noqa: E402
 
-BOARDS = ("mining", "fleet", "network", "upgrades")
+sys.path.insert(0, HERE)
+
+import screener  # noqa: E402  (pure metrics: standard library only)
+
+BOARDS = ("mining", "fleet", "network", "upgrades", "screener")
 
 with open(os.path.join(HERE, "allowlist.json"), encoding="utf-8") as _handle:
     CONTRACT = json.load(_handle)
@@ -118,12 +122,13 @@ def bin_daily(ages: List[float], days: int = 90) -> List[int]:
 
 
 def boards(src: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
-    """The four public boards from compose.raw() output."""
+    """The public boards from compose.raw() output. The screener board
+    exists only when a screener pass is stored."""
     activity = [{"netuid": a["netuid"],
                  "daily": None if a["ages"] is None
                  else bin_daily(a["ages"], SERIES["daily"])}
                 for a in src["activity"]]
-    return {
+    out = {
         "mining": {"generatedAt": src["mining_at"],
                    "data": pick_all("mining", src["mining"])},
         "fleet": {"generatedAt": src["fleet_at"], "data": {
@@ -146,6 +151,16 @@ def boards(src: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
             "job": pick("upgradeJob", src["job"]),
         }},
     }
+    if src.get("screener"):
+        built = screener.build(src["screener"])
+        out["screener"] = {"generatedAt": built["generated_at"], "data": {
+            "network": pick("screenerNetwork", built["network"]),
+            "rows": pick_all("screenerRow", built["rows"]),
+            # None, not an empty list, when no comparison pass exists.
+            "changes": None if built["changes"] is None
+            else pick_all("screenerChange", built["changes"]),
+        }}
+    return out
 
 
 def find_leaks(text: str) -> List[str]:

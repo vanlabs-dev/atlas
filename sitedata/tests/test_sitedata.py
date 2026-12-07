@@ -41,6 +41,9 @@ class GoldenTest(unittest.TestCase):
         # golden/boards.json came from the TypeScript fixture export's
         # pick, rounding and binning on golden/raw.json (2026-11-10). The
         # same check on that day's real Pi rows also gave no difference.
+        # The screener board (change: subnet-screener) has no TypeScript
+        # twin: its golden copy pins sitedata/screener.py as of 2026-12-08,
+        # and test_screener.py checks each figure by hand.
         self.assertEqual(strict_diff(load("boards.json"),
                                      s.boards(load("raw.json"))), [])
 
@@ -143,6 +146,47 @@ PLANTED = [
     "rentBand",
     "a \u2014 b",
 ]
+
+
+class ScreenerBoardTest(unittest.TestCase):
+    """The screener board carries no address and no score."""
+
+    def test_the_owner_never_reaches_the_board(self):
+        raw = load("raw.json")
+        owners = {row["owner"] for row in raw["screener"]["latest"]}
+        self.assertEqual(len(owners), 2)
+        text = json.dumps(s.boards(raw)["screener"])
+        for owner in owners:
+            self.assertNotIn(owner, text)
+        self.assertNotIn('"owner"', text)
+        self.assertNotIn("owner", s.ALLOWLIST["screenerRow"].values())
+
+    def test_a_planted_address_blocks_the_screener_board_alone(self):
+        for leak in ("5F3sa2TJAWMqDhXG6jhV4N8ko9SxwGy8TpaNS1repo5EYjQX",
+                     "0x" + "ab" * 32):
+            built = s.boards(load("raw.json"))
+            built["screener"]["data"]["rows"][0]["name"] = leak
+            self.assertEqual(list(s.scrub(built)), ["screener"], leak)
+
+    def test_no_score_field(self):
+        for kind in ("screenerNetwork", "screenerRow", "screenerChange"):
+            for field, source in s.ALLOWLIST[kind].items():
+                self.assertNotRegex(field + " " + source,
+                                    r"(?i)score|rating|grade", kind)
+
+    def test_every_field_is_a_scalar(self):
+        data = s.boards(load("raw.json"))["screener"]["data"]
+        for record in [data["network"]] + data["rows"] + data["changes"]:
+            for field, value in record.items():
+                self.assertNotIsInstance(value, (dict, list), field)
+
+    def test_no_board_without_a_pass(self):
+        raw = load("raw.json")
+        raw["screener"] = None
+        self.assertEqual(list(s.boards(raw)),
+                         ["mining", "fleet", "network", "upgrades"])
+        del raw["screener"]
+        self.assertNotIn("screener", s.boards(raw))
 
 
 class ScrubTest(unittest.TestCase):

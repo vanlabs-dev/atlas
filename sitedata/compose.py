@@ -67,8 +67,105 @@ def registered_netuids(slots):
     return sorted(slot["netuid"] for slot in slots if slot["netuid"] > 0)
 
 
+def screener_raw(live):
+    """Raw rows for the screener board (change: subnet-screener), or None
+    when no screener pass is stored. Built from the latest stored pass:
+    the windows below only pick the history its figures compare against.
+    The shape is the input of screener.build."""
+    import screener
+    if not live.execute("SELECT 1 FROM sqlite_master "
+                        "WHERE name = 'screener_snapshot'").fetchone():
+        return None
+    latest_at = live.execute(
+        "SELECT max(observed_at) FROM screener_snapshot").fetchone()[0]
+    if latest_at is None:
+        return None
+
+    def back(hours):
+        return (datetime.datetime.fromisoformat(latest_at)
+                - datetime.timedelta(hours=hours)).isoformat()
+
+    def lists(sql, *args):
+        return [list(r) for r in live.execute(sql, args)]
+
+    def value(sql):
+        found = live.execute(sql).fetchone()
+        return found[0] if found else None
+
+    cols = ", ".join(screener.HISTORY_COLUMNS)
+    start = back(24 * max(screener.WINDOWS) + screener.REFERENCE_SLACK_HOURS)
+    history = lists("SELECT %s FROM screener_snapshot WHERE observed_at >= ? "
+                    "ORDER BY observed_at" % cols, start)
+    times = sorted({item[0] for item in history})
+    # The first pass of each UTC day, for the 90-day high.
+    daily = lists("SELECT %s FROM screener_snapshot WHERE observed_at >= ? "
+                  "AND observed_at IN (SELECT MIN(observed_at) FROM "
+                  "screener_snapshot GROUP BY substr(observed_at, 1, 10))"
+                  % cols, back(24 * DAYS))
+    panel_daily = lists(
+        "SELECT observed_at, block_number, netuid, alpha_price_tao FROM "
+        "panel_snapshot WHERE observed_at IN (SELECT MIN(observed_at) FROM "
+        "panel_snapshot GROUP BY substr(observed_at, 1, 10))")
+
+    # The pass the change list compares with, and its gate crossings.
+    older_at, older_reason = screener.reference_time(times, latest_at, 24)
+    older = rows(live, "SELECT * FROM screener_snapshot WHERE observed_at = ?",
+                 older_at) if older_at else None
+    gate_events = rows(live, "SELECT netuid, direction, observed_at FROM "
+                       "gate_events WHERE observed_at > ? ORDER BY id",
+                       older_at) if older_at else []
+
+    # Where no screener pass is old enough, the panel history gives the
+    # past price.
+    panel_times = [r[0] for r in live.execute(
+        "SELECT DISTINCT observed_at FROM panel_snapshot")]
+    panel_refs = {}
+    for days in screener.WINDOWS:
+        if screener.reference_time(times, latest_at, days * 24)[1] \
+                != screener.HISTORY_SHORT:
+            continue
+        when, reason = screener.reference_time(panel_times, latest_at,
+                                               days * 24)
+        panel_refs[str(days)] = {
+            "observed_at": when, "reason": reason,
+            "rows": lists("SELECT netuid, block_number, alpha_price_tao FROM "
+                          "panel_snapshot WHERE observed_at = ?", when)
+            if when else []}
+
+    # Other passes of the same store: each states its own block or date.
+    gate = rows(live, "SELECT observed_at, block_number, gate_active, theta, "
+                "bar_mode FROM gate_state ORDER BY id DESC LIMIT 1")
+    shares = lists("SELECT netuid, share FROM panel_snapshot WHERE "
+                   "block_number = ? AND share IS NOT NULL",
+                   gate[0]["block_number"]) if gate else []
+    limit = rows(live, "SELECT value, block_number FROM chain_params WHERE "
+                 "item = 'SubnetLimit' ORDER BY id DESC LIMIT 1")
+    unlock = value("SELECT value FROM chain_params WHERE item = 'UnlockRate' "
+                   "ORDER BY id DESC LIMIT 1")
+    usd = rows(live, "SELECT tao_usd, tao_usd_close_date FROM network_vitals "
+               "WHERE tao_usd IS NOT NULL ORDER BY date DESC LIMIT 1")
+    with open(os.path.join(ROOT, "livedata", "config.json"),
+              encoding="utf-8") as handle:
+        max_gap = json.load(handle)["screener"]["max_gap_blocks"]
+    return {
+        "latest": rows(live, "SELECT * FROM screener_snapshot "
+                       "WHERE observed_at = ?", latest_at),
+        "older": older, "older_reason": older_reason,
+        "history": history, "daily": daily,
+        "panel_refs": panel_refs, "panel_daily": panel_daily,
+        "gate": gate[0] if gate else None, "shares": shares,
+        "gate_events": gate_events,
+        "unlock_rate": float(unlock) if unlock is not None else None,
+        "subnet_limit": int(limit[0]["value"]) if limit else None,
+        "subnet_limit_block": limit[0]["block_number"] if limit else None,
+        "tao_usd": usd[0]["tao_usd"] if usd else None,
+        "tao_usd_date": usd[0]["tao_usd_close_date"] if usd else None,
+        "max_gap_blocks": max_gap,
+    }
+
+
 def raw():
-    """Every raw row the four boards need, as one dict."""
+    """Every raw row the boards need, as one dict."""
     for sub in ("fleet", "telegram"):
         path = os.path.join(ROOT, sub)
         if path not in sys.path:
@@ -226,4 +323,5 @@ def raw():
         "gate": gate[0] if gate else None, "crossings": crossings,
         "emission": emission, "emission_since": emission_since,
         "params": params, "upgrades": upgrades, "releases": releases, "job": job,
+        "screener": screener_raw(live),
     }

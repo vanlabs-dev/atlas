@@ -81,6 +81,23 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(row["data"], s.boards(golden_raw())["network"]["data"])
         self.assertEqual(row["content_hash"], s.content_hash(row["data"]))
 
+    def test_no_screener_pass_publishes_the_other_four_boards(self):
+        raw = golden_raw()
+        raw["screener"] = None
+        store = FakeStore()
+        code, out, _ = run(store, raw=lambda: raw)
+        self.assertEqual(code, 0)
+        self.assertEqual(sorted(store.rows),
+                         ["fleet", "mining", "network", "upgrades"])
+        self.assertNotIn("screener", out)
+
+    def test_the_screener_board_reports_its_pass_time(self):
+        store = FakeStore()
+        _, out, _ = run(store)
+        at = golden_raw()["screener"]["latest"][0]["observed_at"]
+        self.assertIn("screener: uploaded (data from %s)" % at, out)
+        self.assertEqual(store.rows["screener"]["generated_at"], at)
+
     def test_only_changed_boards_upload(self):
         store = FakeStore()
         run(store)
@@ -178,7 +195,8 @@ class PublishTest(unittest.TestCase):
         code, _, err = run(store, raw=lambda: raw)
         self.assertEqual(code, 1)
         self.assertNotIn("network", store.rows)
-        self.assertEqual(sorted(store.rows), ["fleet", "mining", "upgrades"])
+        self.assertEqual(sorted(store.rows),
+                         ["fleet", "mining", "screener", "upgrades"])
         self.assertIn("network board failed the scrub (host)", err)
         self.assertNotIn("device.local", err)
 

@@ -243,6 +243,7 @@ one. Secrets live only in `.env` and never in the repository, logs or output.
 | [`docs/decisions.md`](docs/decisions.md) | Decisions and acceptance records, dated |
 | [`docs/runtime-upgrade.md`](docs/runtime-upgrade.md) | How the unattended runtime upgrade works and what it may edit |
 | [`docs/emission-metrics.md`](docs/emission-metrics.md) | How to read TaoSwap emission fields, checked against live data |
+| [`docs/screener-metrics.md`](docs/screener-metrics.md) | Every screener figure, flag and change entry: formula, inputs, source lines |
 | [`docs/device.md`](docs/device.md) | The target device and how its services are laid out |
 | [`docs/open-items.md`](docs/open-items.md) | Known debts and decisions still open |
 | [`telegram/docs/voice.md`](telegram/docs/voice.md) | The voice rules for chat and alerts |
