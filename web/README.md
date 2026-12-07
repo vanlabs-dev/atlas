@@ -10,7 +10,7 @@ The subnt.dev site: a home page that explains Atlas, and four boards
 ```
 npm install
 npm run dev        # http://localhost:3000
-npm test           # fixture scrub, allowlist, export args, data-age tests
+npm test           # fixture scrub, allowlist, board type check, export args, data-age tests
 npm run test:build # build, then check every served file for dropped fields
 npm run lint
 npm run typecheck  # generates the route types first
@@ -68,7 +68,13 @@ fails if a dropped field reaches any served file. Each committed fixture
 change publishes through Vercel: get the operator's yes first.
 
 The data layer (`src/data/fields.ts`) passes each page only its typed
-fields, whatever a stored board or fixture holds.
+fields, whatever a stored board or fixture holds. Each field has a type
+tag that the typecheck ties to its TypeScript type, and
+`src/data/boards.ts` checks every value against it. A board with one
+value of the wrong type is refused whole: the store read fails, so the
+page keeps its last good copy (the committed fixture in a build), and
+the build log names the bad field. A page that still throws while it
+renders shows `src/app/error.tsx`.
 
 Pages show when their data was produced, and a stale label past 48
 hours. The server HTML computes the label from when the page read its

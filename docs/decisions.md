@@ -1633,3 +1633,20 @@ is not a bound), a temporary file for git output (moves the problem to
 the disk), and streaming `git log` (changes five callers for no gain
 over the limit). Not touched: the repository tracker's git calls (one
 trusted upstream) and the indexers (they check a file's size first).
+
+**2026-12-07, change `checked-board-boundary` (audit Q4):** the site
+checks every value of a published board against a type before a page
+gets it. Each field list in `web/src/data/fields.ts` is now a spec with
+a type tag per field, and the typecheck ties the tag to the field's
+TypeScript type, so the two cannot drift. One wrong value refuses the
+whole board, and the refusal happens in the store read: while serving,
+the last good page stays; in a build, the committed fixture stands in
+and the log names the bad field. That makes the spec's fallback rule
+true for a board the pages cannot render, not only for a store that is
+down. Closed sets (fleet tier, mining verdict) are enforced. A page
+that still throws shows `app/error.tsx` inside the site's top bar.
+Rejected: dropping only the bad row (a board that looks complete and is
+not), a schema library (about 50 lines do it), and `global-error.tsx` in this
+change (it renders its own document without the site's stylesheet, so
+it is a design task of its own). Left open: `noUncheckedIndexedAccess` (93 errors, mostly in the
+home page's flight code) and a type check in the publisher.

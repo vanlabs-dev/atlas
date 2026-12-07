@@ -2,6 +2,8 @@
 // Pure logic only, so the node tests can load it: the cached server
 // wrapper is in source.ts. Import-free of aliases.
 
+import { parseBoard } from "./boards.ts";
+
 export const BOARD_NAMES = ["mining", "fleet", "network", "upgrades"] as const;
 export type BoardName = (typeof BOARD_NAMES)[number];
 
@@ -35,7 +37,11 @@ type Fetch = (url: string, init: { headers: Record<string, string>; cache: "no-s
   json(): Promise<unknown>;
 }>;
 
-/** One board from the store. Throws on any failure or malformed row. */
+/**
+ * One board from the store. Throws on any failure, a malformed row, or
+ * data of the wrong type: a board the pages cannot render is a failed
+ * read, so the caller keeps the last good copy (or the fixture in a build).
+ */
 export async function fetchBoard(name: BoardName, config: StoreConfig, fetchImpl: Fetch = fetch): Promise<RawBoard> {
   const res = await fetchImpl(`${config.url}/rest/v1/boards?name=eq.${name}&select=generated_at,data`, {
     headers: { apikey: config.key, Accept: "application/json" },
@@ -49,6 +55,11 @@ export async function fetchBoard(name: BoardName, config: StoreConfig, fetchImpl
     throw new Error(`board ${name}: bad generated time`);
   }
   if (!row.data || typeof row.data !== "object") throw new Error(`board ${name}: no data`);
+  try {
+    parseBoard[name](row.data);
+  } catch (error) {
+    throw new Error(`board ${name}: wrong type, ${(error as Error).message}`);
+  }
   return { generatedAt: row.generated_at, data: row.data };
 }
 

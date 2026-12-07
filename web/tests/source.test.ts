@@ -44,6 +44,20 @@ test("any failed or malformed read throws", async () => {
   await assert.rejects(fetchBoard("mining", config, down), /fetch failed/);
 });
 
+test("a stored board of the wrong type is a failed read", async () => {
+  const at = "2026-11-10T00:00:00Z";
+  const read = (name: "mining" | "fleet" | "network" | "upgrades", data: unknown) =>
+    fetchBoard(name, config, fake(200, [{ generated_at: at, data }]));
+  await assert.rejects(read("mining", {}), /board mining: wrong type, mining is not a list/);
+  await assert.rejects(read("mining", [{ netuid: "7" }]), /board mining: wrong type, mining\[0\]\.netuid is not a number/);
+  await assert.rejects(read("fleet", { rows: [] }), /board fleet: wrong type, fleet\.counts is not a record/);
+  await assert.rejects(read("network", { vitals: {} }), /board network: wrong type, network\.vitals is not a list/);
+  await assert.rejects(read("upgrades", { events: [{ observedAt: at, newSpec: null }] }), /upgrades\.events\[0\]\.newSpec is missing/);
+  // The same boards with the right types are read.
+  assert.deepEqual((await read("mining", [])).data, []);
+  assert.deepEqual((await read("upgrades", { events: [{ observedAt: at, newSpec: 498 }] })).generatedAt, at);
+});
+
 test("the fixture stands in for a failed read only while building", () => {
   assert.equal(mayUseFixture({ NEXT_PHASE: "phase-production-build" }), true);
   assert.equal(mayUseFixture({ NEXT_PHASE: "phase-production-server" }), false);

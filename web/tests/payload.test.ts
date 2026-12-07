@@ -16,12 +16,13 @@ test("banned-field guard catches a planted rent field", () => {
 
 test("allowlist and site field lists name the same fields", () => {
   for (const kind of ["mining", "fleet", "fleetCounts", "signal", "activity", "vitals", "gate", "crossing", "emission", "param", "upgrade", "release", "upgradeJob"] as const) {
-    assert.deepEqual(Object.keys(ALLOWLIST[kind]).sort(), [...FIELDS[kind]].sort(), kind);
+    assert.deepEqual(Object.keys(ALLOWLIST[kind]).sort(), Object.keys(FIELDS[kind]).sort(), kind);
   }
 });
 
 test("projection drops a field the type does not declare", () => {
-  const row = only(FIELDS.fleet, { netuid: 4, cueKind: "up", score: 90 }) as Record<string, unknown>;
+  const stored = { netuid: 4, cueKind: "up", score: 90, tier: "head", cold: false, emissionOpaque: false };
+  const row = only(FIELDS.fleet, stored);
   assert.ok(!("cueKind" in row));
   assert.equal(row.netuid, 4);
   assert.equal(row.why, null);
