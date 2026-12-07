@@ -32,7 +32,7 @@ Session 4b: groups 5 to 8, in a fresh context.
 
 - [x] 4.1 On the operator's yes, apply `002_screener_board.sql` to the Supabase project first (one refused board fails the whole hourly upload). Push, then `python3 tools/atlas_deploy.py plan` and, on the operator's yes, `apply`; `systemctl --user cat atlas-alerts.service` on the Pi shows the `poll-screener` line
 - [x] 4.2 Run `poll-screener` once by hand on the Pi; the summary shows one row per registered non-root subnet; record the block, the row count, the conflicting count, the `chain-only` count and the deviations in `docs/decisions.md`
-- [ ] 4.3 After the next two timer runs, confirm three passes in `screener_snapshot` and no new `integration_health` event from the pass; rollout bar: at most 5% of the rows of the three passes are conflicting. Above the bar, stop: tune the tolerances with the owner, record the values, and repeat 4.2 and 4.3 before group 5
+- [x] 4.3 After the next two timer runs, confirm three passes in `screener_snapshot` and no new `integration_health` event from the pass; rollout bar: at most 5% of the rows of the three passes are conflicting. Above the bar, stop: tune the tolerances with the owner, record the values, and repeat 4.2 and 4.3 before group 5
 - [x] 4.4 Confirm the hosted store: a public-key write to `boards` is still refused and `atlas_sitedata.py publish` on the Pi reports `screener: uploaded`
 - [ ] 4.5 Session boundary: run `/lock-in`, commit and push, and tell the owner to start a fresh session for groups 5 to 8 (`/greenfield continue subnet-screener`)
 

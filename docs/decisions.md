@@ -1768,3 +1768,26 @@ The board composed from that pass passes the scrub (135 rows, 186 kB,
 3 seconds to compose). Price changes over 7 and 30 days come from the
 panel history until the screener's own history is that old; flow
 figures read "history too short" until then.
+
+**Rollout bar, first three passes:** 1 conflicting row of 405 (0.25%),
+against a bar of 5%. The work goes on to the web page.
+
+| Pass (UTC) | Run by | Chain block | Rows | Conflicting | Chain-only |
+|---|---|---|---|---|---|
+| 22:58:17 | hand | 9673334 | 135 | 0 | 0 |
+| 23:16:49 | `atlas-alerts.timer` | 9673427 | 135 | 1 | 0 |
+| 23:46:21 | hand | 9673574 | 135 | 0 | 0 |
+
+The plan asked for two timer runs after the first pass. The owner chose
+to run the third pass by hand instead of waiting for the 00:15 timer.
+The timer run at 23:16 already proved the pass inside the unit's
+sandbox (unit exit 0).
+
+The conflicting row was netuid 58: pool TAO 1,954 on the chain against
+2,073 at the provider (5.7%, tolerance 5%), a trade between the two
+reads on a small pool. This is the case design D2 expected. The pass
+recorded no health event. The 23:25 publish reported `screener:
+uploaded` with the other four boards.
+
+The tolerances stay at their first values. A week of pass summaries
+sets the final ones (task 8.3).
