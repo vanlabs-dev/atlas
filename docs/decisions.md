@@ -1695,3 +1695,19 @@ differs from the target. Rejected: one figure for everything, and a
 generated file for the site (one constant does not justify a build
 step). Left open: whether the mining screen's emission per day should
 use the measured rate, which is a model decision.
+
+**2026-12-07, change `unit-sandbox` (audit O4):** three job units
+(`atlas-sitedata`, `atlas-poll-chain-head`, `atlas-alerts`) run with
+`NoNewPrivileges=yes` and `PrivateTmp=yes`. A job can no longer gain
+privileges through `sudo`, has a `/tmp` of its own, and, because a user
+unit needs a user namespace for that, loses the `sudo` and `docker`
+groups of `pi`. Both settings were run in a transient unit on the Pi
+with the read-only job commands before the units changed. No memory
+limit: the Pi boots with the memory controller off, so systemd would
+accept `MemoryMax` and enforce nothing, and a limit written now would go
+live untested after a later reboot. The operator step is in
+`docs/open-items.md`; a test keeps memory limits out of the units until
+then. Rejected for now: `ProtectSystem` with write paths (a wrong path
+list fails a job; next step) and sandboxing every unit at once (the
+fleet, the upgrade job and grounding start git, bubblewrap or a model
+session, and each needs its own check).

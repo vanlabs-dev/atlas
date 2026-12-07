@@ -15,6 +15,14 @@ acting on it.
   `~/.local/lib/atlas-maintenance-control` aside and remove
   `~/.config/atlas-maintenance/readers.json` and
   `~/.local/state/atlas-readers/` (task 4.3 of that change).
+- **Memory controller.** The Pi boots with `cgroup_disable=memory`, so
+  no unit can have a memory limit (change `unit-sandbox`, 2026-12-07).
+  To turn it on: add `cgroup_enable=memory` to the one line of
+  `/boot/firmware/cmdline.txt` (sudo), reboot, and check that
+  `cat /sys/fs/cgroup/cgroup.controllers` lists `memory`. After a week,
+  `systemctl --user show <unit> -p MemoryPeak` gives the numbers to set
+  `MemoryMax` from. Then remove the guard in
+  `tools/tests/test_unit_sandbox.py`.
 
 ## Before the next proposal
 

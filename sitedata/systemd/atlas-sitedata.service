@@ -17,6 +17,12 @@ After=network-online.target
 OnFailure=atlas-notify-failure@%n.service
 [Service]
 Type=oneshot
+# Sandbox (change: unit-sandbox). The job cannot gain privileges
+# through a setuid program, and it has a /tmp of its own. In a user unit
+# PrivateTmp also gives the job its own user namespace: it stays `pi` and
+# loses the other groups of `pi` (sudo, docker).
+NoNewPrivileges=yes
+PrivateTmp=yes
 WorkingDirectory=/home/pi/atlas
 ExecStart=/usr/bin/python3 /home/pi/atlas/sitedata/atlas_sitedata.py publish
 TimeoutStartSec=10min
