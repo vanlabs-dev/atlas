@@ -4,8 +4,9 @@ import { getUpgrades } from "@/data/upgrades";
 import type { Release } from "@/data/types";
 import { day, mean as avg, num } from "@/lib/format";
 import { AREAS, bundledText, chainFiles, heat, HEAT_STEPS, pendingView } from "@/lib/upgrades";
+import { boardMetadata } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Runtime upgrades" };
+export const metadata: Metadata = boardMetadata("/upgrades");
 
 const DAY_MS = 86_400_000;
 const MAP_ROWS = 12;

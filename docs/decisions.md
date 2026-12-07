@@ -1726,3 +1726,15 @@ so the verdict does not move. Rejected: a free tail after the secret
 word (flags `token_endpoint=`), and every bare 64-digit hex value (flags
 every block hash). Left open: the redaction rules in
 `inventory/atlas_redact.py` do not know the five prefixes.
+
+**2026-12-07, change `site-metadata` (audit M3-7):** the site names its
+address and serves `robots.txt` and `sitemap.xml`. The address is
+`https://www.subnt.dev`, because the bare domain answers with a
+redirect to it. Home and each board carry a canonical link and a text
+link card; a board's description is its question from the board list,
+so no copy is new. Each page builds its whole card, because Next.js
+replaces a layout's `openGraph` object when a page sets one. The
+sitemap holds addresses only: the boards change with the data, so the
+site has no true change date to give. Rejected: a card in the root
+layout (every board would show the home page's address) and a card
+image (a design decision; one field when the owner has an image).

@@ -6,8 +6,9 @@ import { getMining } from "@/data/mining";
 import { getNetwork } from "@/data/network";
 import { day, num, polarity, signed } from "@/lib/format";
 import { BAR_MODE, CROSSING, emissionMovers, type Mover, paramRows, seriesTitle, usd } from "@/lib/network";
+import { boardMetadata } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Network pulse" };
+export const metadata: Metadata = boardMetadata("/network");
 
 const SHOWN = 10;
 // Setting text is prose: let it wrap on a phone instead of scrolling the table.

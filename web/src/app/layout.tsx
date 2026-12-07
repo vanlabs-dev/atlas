@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteTabs } from "@/components/site-nav";
 import { FLIGHT_MODE_SCRIPT } from "@/state/flight-mode";
 import { TRUSTED_TYPES_SCRIPT } from "@/lib/security-headers";
+import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // One family. The width axis carries the condensed figures and the hovers that widen a name.
@@ -17,10 +18,11 @@ const archivo = Archivo({
   display: "swap",
 });
 
+// Each page adds its own address and link card (src/lib/site.ts).
 export const metadata: Metadata = {
-  title: { default: "subnt.dev: Atlas reads every Bittensor subnet", template: "%s | subnt.dev" },
-  description:
-    "Atlas is a self-hosted system on a Raspberry Pi. It reads the code of every Bittensor subnet, the chain and the market, and shows what changed.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: "%s | subnt.dev" },
+  description: SITE_DESCRIPTION,
 };
 
 export const viewport: Viewport = {

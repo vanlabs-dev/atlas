@@ -164,6 +164,22 @@ script. `tests/served/headers.test.ts` starts the built site and reads the
 headers on every kind of route. `npm run check:browser` loads every page,
 uses every control, and then writes hostile markup to prove it stays inert.
 
+## Metadata
+
+`src/lib/site.ts` holds the site's address (`https://www.subnt.dev`; the
+bare domain redirects there), the list of pages, and `pageMetadata`,
+which builds one page's canonical link and link card (Open Graph, and a
+summary card for X). A page that sets `openGraph` replaces its layout's
+object whole, so each page builds the full card; the root layout sets
+only `metadataBase`, the title template and the default description.
+The card has no image.
+
+`src/app/robots.ts` lets every crawler read every page and names the
+sitemap. `src/app/sitemap.ts` lists the address of each page. A new
+`page.tsx` must be added to the page list: `tests/metadata.test.ts`
+compares the list with the files, and `tests/served/metadata.test.ts`
+reads the built head of each page.
+
 ## Deploy
 
 Vercel, project root `web/`, production from `main`. `vercel.json` runs `scripts/vercel-ignore.sh`,

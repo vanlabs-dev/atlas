@@ -8,6 +8,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { createServer, type AddressInfo } from "node:net";
 import { join } from "node:path";
 import { TRUSTED_TYPES_SCRIPT, securityHeaders } from "../../src/lib/security-headers.ts";
+import { SITE_URL } from "../../src/lib/site.ts";
 
 const WEB = join(import.meta.dirname, "../..");
 const APP = join(WEB, ".next/server/app");
@@ -60,6 +61,8 @@ test("every kind of route is served with the security headers", async () => {
     [chunk, 200],
     [sheet, 200],
     ["/icon.svg", 200],
+    ["/robots.txt", 200],
+    ["/sitemap.xml", 200],
     ["/no-such-page", 404],
     ["/_next/static/no-such-file.js", 404],
   ];
@@ -77,7 +80,10 @@ test("no prerendered page needs what the policy refuses", () => {
     // script-src-attr 'none': an inline handler attribute would be dead.
     assert.ok(!/<[a-z][^<>]*\son[a-z]+\s*=/i.test(page), `${name}: inline event handler`);
     // Own-origin scripts, styles and images only.
-    const outside = [...page.matchAll(/<(?:script|link|img|iframe|object|embed)\b[^>]*\s(?:src|href|data)="(https?:)?\/\/[^"]*"/gi)].map((m) => m[0]);
+    // The canonical link names the page's own address and loads nothing.
+    const outside = [...page.matchAll(/<(?:script|link|img|iframe|object|embed)\b[^>]*\s(?:src|href|data)="(https?:)?\/\/[^"]*"/gi)]
+      .map((m) => m[0])
+      .filter((tag) => !tag.startsWith(`<link rel="canonical" href="${SITE_URL}/`) && tag !== `<link rel="canonical" href="${SITE_URL}"`);
     assert.deepEqual(outside, [], `${name}: resource from another origin`);
     assert.ok(!/<base\b|<iframe\b|<object\b|<embed\b/i.test(page), `${name}: frame, plugin or base element`);
   }

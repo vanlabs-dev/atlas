@@ -4,8 +4,9 @@ import { BoardHeader } from "@/components/board-header";
 import { MiningTable } from "@/components/boards/mining-table";
 import { getMining } from "@/data/mining";
 import { headline, order, readBlock } from "@/lib/mining";
+import { boardMetadata } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Mining triage" };
+export const metadata: Metadata = boardMetadata("/mining");
 
 export default async function MiningPage() {
   const { generatedAt, readAt, data } = await getMining();

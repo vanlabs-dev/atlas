@@ -6,8 +6,9 @@ import { getFleet } from "@/data/fleet";
 import { day } from "@/lib/format";
 import { APART_AT, COLD } from "@/lib/fleet";
 import { SIGNAL } from "@/lib/words";
+import { boardMetadata } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Fleet attention" };
+export const metadata: Metadata = boardMetadata("/fleet");
 
 export default async function FleetPage() {
   const { generatedAt, readAt, data } = await getFleet();

@@ -12,6 +12,9 @@ import { CountUp, Reveal } from "@/components/home/reveal";
 import { DataAge } from "@/components/data-age";
 import { day, num, signed } from "@/lib/format";
 import { COLD, lastCommitText } from "@/lib/fleet";
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata("/");
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 const tone = (v: number | null) => (v === null || v === 0 ? "" : v < 0 ? "dn" : "up");
