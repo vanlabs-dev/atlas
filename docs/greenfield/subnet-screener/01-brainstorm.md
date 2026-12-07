@@ -126,15 +126,19 @@ skills.
 
 ## Open questions
 
-- Is every v1 column public, including the lock profile? The owner
-  chose "wallet detail plus some metrics" for Supporter; the assumed
-  split is that only dump impact and owner net flow are gated.
-- Which flags can v1 read without the event ledger? Transfers switched
-  off, owner coldkey swap and Null consensus mode need a chain read or
-  a filtered event call each.
-- The exact emitting set for the root regime sum (estimate today:
-  between 1.01 and 1.11).
-- Snapshot retention: hourly rows for 90 days and one daily row
-  forever is the proposed rule.
-- The `sitedata` rule "never list any address" must be reworded to
-  cover public boards only before the Supporter change, not in this one.
+All answered in Session 2 (2026-12-08). The change is
+`openspec/changes/subnet-screener/`.
+
+- Every v1 column is public, the lock profile included (owner).
+- Transfers off, Null consensus and owner changed join the v1 flags:
+  their chain reads are already declared (owner). The owner coldkey swap
+  announcement waits for the event ledger.
+- The root regime sum runs over the chain's emit-to set, the one the
+  gate pass already builds: 132 subnets, sum 1.1145 at block 9,672,765
+  (`run_coinbase.rs:58,581-590`).
+- Retention: hourly rows for 90 days, the first pass of each UTC day
+  forever (owner).
+- The link to the page is in the header, the phone bottom bar and the
+  home page (owner).
+- The `sitedata` address rule is still to be reworded before the
+  Supporter change. Not in this change.
