@@ -1,0 +1,10 @@
+{
+  "_comment": "Retention policy of this store (change: store-retention). Every table of the schema is listed; tools/tests/test_retention.py fails when one is missing. Words: forever = history kept on purpose; state = current state, rewritten in place; own_rule = the component bounds the table itself; days = common/atlas_store.py prune deletes older rows.",
+  "tables": {
+    "intake_runs": "forever",
+    "sources": "forever",
+    "units": "forever",
+    "kb_meta": "state",
+    "audit": "forever"
+  }
+}

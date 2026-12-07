@@ -1,0 +1,29 @@
+{
+  "_comment": "Retention policy of this store (change: store-retention). Every table of the schema is listed; tools/tests/test_retention.py fails when one is missing. Words: forever = history kept on purpose; state = current state, rewritten in place; own_rule = the component bounds the table itself; days = common/atlas_store.py prune deletes older rows.",
+  "tables": {
+    "calls": {
+      "own_rule": "quota ledger: rows older than the provider's window are deleted on each call"
+    },
+    "audit": "forever",
+    "integration_health": "forever",
+    "response_cache": {
+      "own_rule": "bounded cache: the oldest entries are deleted on each write"
+    },
+    "provider_limits": "state",
+    "meta": "state",
+    "spec_upgrades": "forever",
+    "gate_state": "forever",
+    "gate_sides": "state",
+    "gate_events": "forever",
+    "chain_params": {
+      "days": 90,
+      "column": "observed_at",
+      "keep_latest_per": "item"
+    },
+    "chain_param_events": "forever",
+    "panel_snapshot": {
+      "own_rule": "config.json gate_signal panel_snapshot_retention_days"
+    },
+    "network_vitals": "forever"
+  }
+}

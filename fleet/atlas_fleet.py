@@ -48,6 +48,7 @@ import atlas_store  # noqa: E402
 from atlas_time import utc_now as _utc_now  # noqa: E402
 
 FLEET_VERSION = "0.1.0"
+RETENTION_FILE = os.path.join(_MODULE_DIR, "retention.json")
 GIT_TIMEOUT = 600
 PUSH_URL_DISABLED = "DISABLED"
 
@@ -1191,6 +1192,20 @@ def reconcile(connection: sqlite3.Connection,
               redact(str(exc))[:300])
         connection.commit()
         summary["mining"] = {"error": redact(str(exc))[:120]}
+
+    # Retention (change: store-retention): rows past their limit in
+    # retention.json go, last, so every pass above saw the full store.
+    # Fail-isolated: a prune failure is audited and the next pass tries
+    # again.
+    try:
+        summary["pruned"] = dict(atlas_store.prune(
+            connection, atlas_store.load_retention(RETENTION_FILE), now=now))
+    except (sqlite3.Error, ValueError, OSError) as exc:
+        connection.rollback()
+        audit(connection, actor, "prune-failed", None,
+              redact(str(exc))[:300])
+        connection.commit()
+        summary["pruned"] = {"error": redact(str(exc))[:120]}
     return summary
 
 

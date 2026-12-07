@@ -1586,3 +1586,20 @@ check now refuses a value that the live-data module registered. Left for
 the shared server base (M2-3): the four MCP servers, whose import lists
 are pinned by tests. Left alone on purpose: the inventory collector, which
 runs from its own directory.
+
+**2026-12-07, change `store-retention` (audit P1, P3; limits decided by
+the operator):** every table of every store has a rule in a tracked
+`retention.json`: kept forever, current state, bounded by the component's
+own rule, or a limit in days. A test fails when a table has no rule. Two
+tables got a limit: `metric_branch_tips` 30 days and `chain_params` 90
+days, each keeping the newest row of every subnet or parameter, because
+the code reads only that row. The audit's count of about 35 unbounded
+tables did not hold up against the Pi: eight already had a limit in
+code, 849 MB of the fleet store is the search index of current files,
+and the rest is small history that alerts, the site or the effectiveness
+gate read. Those stay forever. The limits that existed keep their code
+and config keys; the policy file names them. Rejected: deduplicating
+`chain_params` (an earlier operator decision) and moving the existing
+limits into the shared step (some follow rules a plain age cannot
+express). Pruning stops the files from growing and does not shrink them;
+a `VACUUM` is a separate operator step.

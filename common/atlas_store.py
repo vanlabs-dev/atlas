@@ -12,15 +12,28 @@ every later connection.
 
 from __future__ import annotations
 
+import datetime
+import json
 import os
+import re
 import sqlite3
 import sys
 import urllib.request
-from typing import Callable, Sequence
+from typing import Any, Callable, Dict, Optional, Sequence, Union
 
 Migration = Callable[[sqlite3.Connection], None]
 
 DEFAULT_TIMEOUT = 10.0
+
+# Retention policy words (see `load_retention`).
+FOREVER = "forever"
+STATE = "state"
+# Rows one `prune` call may delete from one table. The first pass after a
+# new limit has a backlog; this spreads it over a few passes so that no
+# single transaction holds the write lock for long.
+PRUNE_BATCH = 20000
+
+_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
 def _use_wal(connection: sqlite3.Connection, db_path: str) -> None:
@@ -97,3 +110,100 @@ def add_columns(connection: sqlite3.Connection, table: str,
         if name not in have:
             connection.execute('ALTER TABLE "%s" ADD COLUMN %s %s'
                                % (table, name, declaration))
+
+
+def _check_rule(table: str, rule: Any) -> None:
+    if not isinstance(table, str) or not _NAME.match(table):
+        raise ValueError("retention: bad table name %r" % (table,))
+    if rule in (FOREVER, STATE):
+        return
+    if not isinstance(rule, dict):
+        raise ValueError("retention: %s needs %r, %r or an object"
+                         % (table, FOREVER, STATE))
+    if set(rule) == {"own_rule"}:
+        if not isinstance(rule["own_rule"], str) or not rule["own_rule"]:
+            raise ValueError("retention: %s own_rule needs a text" % table)
+        return
+    if not set(rule) <= {"days", "column", "keep_latest_per"} \
+            or not {"days", "column"} <= set(rule):
+        raise ValueError("retention: %s needs days and column" % table)
+    days = rule["days"]
+    if isinstance(days, bool) or not isinstance(days, int) or days <= 0:
+        raise ValueError("retention: %s days must be a whole number above 0"
+                         % table)
+    for key in ("column", "keep_latest_per"):
+        if key in rule and (not isinstance(rule[key], str)
+                            or not _NAME.match(rule[key])):
+            raise ValueError("retention: %s has a bad %s" % (table, key))
+
+
+def load_retention(path: str) -> Dict[str, Any]:
+    """The retention policy of one store: `{table: rule}` from the
+    `tables` object of a tracked `retention.json`. A rule is one of:
+
+    - `"forever"`: history that is kept on purpose;
+    - `"state"`: current state, rewritten in place, so it does not grow
+      with time;
+    - `{"own_rule": "..."}`: the component bounds the table itself, and
+      the text says where;
+    - `{"days": N, "column": "...", "keep_latest_per": "..."}`: `prune`
+      deletes rows whose `column` is older than N days. With
+      `keep_latest_per`, the newest row of each value of that column
+      stays, however old it is.
+
+    Raises `ValueError` for any other shape. Names never come from
+    input: the file is tracked, and every name is checked here."""
+    with open(path, "r", encoding="utf-8") as handle:
+        tables = json.load(handle).get("tables")
+    if not isinstance(tables, dict) or not tables:
+        raise ValueError("retention: %s has no tables object" % path)
+    for table, rule in tables.items():
+        _check_rule(table, rule)
+    return tables
+
+
+def prune(connection: sqlite3.Connection, policy: Dict[str, Any],
+          now: Union[None, str, datetime.datetime] = None,
+          batch: int = PRUNE_BATCH) -> Dict[str, int]:
+    """Delete the rows that are past their limit and commit. Returns
+    `{table: rows deleted}` for every table that has a limit in days.
+
+    The time column must hold ISO 8601 UTC text as `atlas_time.utc_now`
+    writes it. A table the store does not have yet is skipped; a column
+    the table does not have is an error."""
+    if now is None:
+        moment = datetime.datetime.now(tz=datetime.timezone.utc)
+    elif isinstance(now, str):
+        moment = datetime.datetime.fromisoformat(now)
+    else:
+        moment = now
+    deleted: Dict[str, int] = {}
+    for table, rule in policy.items():
+        _check_rule(table, rule)
+        if not isinstance(rule, dict) or "days" not in rule:
+            continue
+        have = {row[1] for row in connection.execute(
+            'PRAGMA table_info("%s")' % table)}
+        if not have:
+            continue
+        column: str = rule["column"]
+        latest: Optional[str] = rule.get("keep_latest_per")
+        for name in (column, latest):
+            if name is not None and name not in have:
+                raise ValueError("retention: %s has no column %s"
+                                 % (table, name))
+        cutoff = (moment - datetime.timedelta(days=rule["days"])).isoformat()
+        newer = ""
+        if latest is not None:
+            newer = (' AND EXISTS (SELECT 1 FROM "%(t)s" AS newer WHERE '
+                     'newer."%(k)s" = old."%(k)s" AND '
+                     'newer."%(c)s" > old."%(c)s")'
+                     % {"t": table, "k": latest, "c": column})
+        cursor = connection.execute(
+            'DELETE FROM "%(t)s" WHERE rowid IN (SELECT old.rowid FROM '
+            '"%(t)s" AS old WHERE old."%(c)s" < ?%(newer)s LIMIT ?)'
+            % {"t": table, "c": column, "newer": newer},
+            (cutoff, int(batch)))
+        deleted[table] = cursor.rowcount or 0
+    connection.commit()
+    return deleted

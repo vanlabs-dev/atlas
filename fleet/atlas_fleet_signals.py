@@ -126,6 +126,8 @@ CREATE TABLE IF NOT EXISTS signal_events (
     payload_json TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS signal_events_netuid_created
+    ON signal_events (netuid, created_at);
 CREATE TABLE IF NOT EXISTS signal_state (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL

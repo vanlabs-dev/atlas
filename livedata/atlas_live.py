@@ -52,6 +52,7 @@ from atlas_time import utc_now as _utc_now  # noqa: E402
 LIVEDATA_VERSION = "0.1.0"
 CONFIG_FILE = os.path.join(_MODULE_DIR, "config.json")
 ENV_FILE = os.path.join(_REPO_ROOT, ".env")
+RETENTION_FILE = os.path.join(_MODULE_DIR, "retention.json")
 USER_AGENT = "atlas-livedata/" + LIVEDATA_VERSION
 
 SCHEMA_SQL = """
@@ -146,6 +147,8 @@ CREATE TABLE IF NOT EXISTS gate_events (
     block_number INTEGER,
     prev_theta REAL
 );
+CREATE INDEX IF NOT EXISTS gate_events_netuid_observed
+    ON gate_events (netuid, observed_at);
 CREATE TABLE IF NOT EXISTS chain_params (
     id INTEGER PRIMARY KEY,
     item TEXT NOT NULL,
@@ -157,6 +160,8 @@ CREATE TABLE IF NOT EXISTS chain_params (
 );
 CREATE INDEX IF NOT EXISTS chain_params_item_id
     ON chain_params (item, id DESC);
+CREATE INDEX IF NOT EXISTS chain_params_item_observed
+    ON chain_params (item, observed_at);
 CREATE TABLE IF NOT EXISTS chain_param_events (
     id INTEGER PRIMARY KEY,
     item TEXT NOT NULL,
@@ -4824,6 +4829,21 @@ def _cmd_read_knobs() -> int:
     return 0 if result["ok"] else 1
 
 
+def prune_store(connection: sqlite3.Connection,
+                retention_file: str = RETENTION_FILE) -> Dict[str, Any]:
+    """Delete the rows that are past their limit in `retention.json`
+    (change: store-retention). A failure is recorded as a health event
+    and never fails the poll: the readings of this pass are already
+    stored, and the next pass tries again."""
+    try:
+        return dict(atlas_store.prune(
+            connection, atlas_store.load_retention(retention_file)))
+    except (sqlite3.Error, ValueError, OSError) as exc:
+        connection.rollback()
+        health_event(connection, "store", "prune", "prune-failed", str(exc))
+        return {"error": redact(str(exc))[:200]}
+
+
 def _cmd_poll_gate() -> int:
     config = load_config()
     env = load_env()
@@ -4849,6 +4869,7 @@ def _cmd_poll_gate() -> int:
             connection, config)
         summary["vitals"] = run_vitals_daily(connection, config, ledger,
                                              env=env)
+        summary["pruned"] = prune_store(connection)
     finally:
         connection.close()
     print(json.dumps(summary, indent=2, sort_keys=True))

@@ -1,0 +1,53 @@
+{
+  "_comment": "Retention policy of this store (change: store-retention). Every table of the schema is listed; tools/tests/test_retention.py fails when one is missing. Words: forever = history kept on purpose; state = current state, rewritten in place; own_rule = the component bounds the table itself; days = common/atlas_store.py prune deletes older rows.",
+  "tables": {
+    "slots": "state",
+    "epochs": "forever",
+    "change_ranges": "forever",
+    "audit": "forever",
+    "fleet_files": "state",
+    "index_state": "state",
+    "metric_emission_routes": "state",
+    "metric_emission_scan": "state",
+    "metric_activity": "forever",
+    "metric_activity_repos": {
+      "own_rule": "30 days, deleted in the metrics pass when repos are combined"
+    },
+    "metric_branch_tips": {
+      "days": 30,
+      "column": "pass_ts",
+      "keep_latest_per": "netuid"
+    },
+    "metric_state": "state",
+    "mine_econ": {
+      "own_rule": "config.json mining retention_days"
+    },
+    "mine_mechanism": {
+      "own_rule": "config.json mining retention_days"
+    },
+    "mine_consensus_events": "forever",
+    "mine_consensus_state": "state",
+    "mine_feasibility": {
+      "own_rule": "a verdict is deleted when a newer one replaces it"
+    },
+    "mine_state": "state",
+    "signal_terms": "forever",
+    "signal_adoptions": "forever",
+    "signal_events": "forever",
+    "signal_state": "state",
+    "signal_range_log": "forever",
+    "signal_epoch_seeds": "state",
+    "signal_prices": {
+      "own_rule": "config.json signals price_retention_days, never below the longest outcome horizon plus 7 days"
+    },
+    "signal_vectors": {
+      "own_rule": "config.json signals price_retention_days, never below the longest outcome horizon plus 7 days"
+    },
+    "signal_entries": "forever",
+    "signal_outcomes": "forever",
+    "signal_econ_verdicts": "forever",
+    "org_repos": "state",
+    "org_repo_history": "forever",
+    "org_repos_state": "state"
+  }
+}

@@ -5,7 +5,7 @@ nothing here knows a component's schema, config or credentials.
 
 | File | What it gives |
 |---|---|
-| `atlas_store.py` | `open_store(db_path, schema_sql, migrations)`: write-ahead logging, a 10 second lock wait, and migrations that run once and are counted in `PRAGMA user_version`. `open_readonly(db_path)` for a store that must not be written. `add_columns` for migrations. |
+| `atlas_store.py` | `open_store(db_path, schema_sql, migrations)`: write-ahead logging, a 10 second lock wait, and migrations that run once and are counted in `PRAGMA user_version`. `open_readonly(db_path)` for a store that must not be written. `add_columns` for migrations. `load_retention(path)` and `prune(connection, policy)` for the retention policy. |
 | `atlas_env.py` | `read_env_file(path)` and the one order for a credential: the env files first, then the process environment (`lookup`, `merged`). |
 | `atlas_secrets.py` | One list of registered secret values for the process (`register`), and `redact` / `redact_tree`: registered values, then the pattern rules of `inventory/atlas_redact.py`, one marker `[REDACTED]`. |
 | `atlas_time.py` | `utc_now()`: the ISO 8601 UTC timestamp every store row uses. |
@@ -40,5 +40,23 @@ def open_store(db_path):
   Telegram send check refuses it.
 - **Not used by** the four MCP servers (their import lists are pinned by
   tests) and the inventory collector (it runs from its own directory).
+
+## Retention
+
+Each store has a `retention.json` beside its code. It lists every table
+of the schema with one rule:
+
+| Rule | Meaning |
+|---|---|
+| `"forever"` | History that is kept on purpose |
+| `"state"` | Current state, rewritten in place |
+| `{"own_rule": "..."}` | The component bounds the table itself; the text says where |
+| `{"days": N, "column": "...", "keep_latest_per": "..."}` | `prune` deletes rows older than N days; with `keep_latest_per`, the newest row of each key stays |
+
+`tools/tests/test_retention.py` fails when a table has no rule, so add
+the rule with the table. `prune` deletes at most 20,000 rows of a table
+in one call and runs last in the fleet reconcile pass and the live-data
+gate poll. Deleting rows stops a store file from growing; it does not
+shrink it.
 
 Tests: `python3 -m unittest discover -s common/tests`.
