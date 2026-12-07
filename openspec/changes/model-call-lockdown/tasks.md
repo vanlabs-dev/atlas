@@ -11,6 +11,6 @@
 
 ## 2. Pi rollout (each step needs the operator's yes)
 
-- [ ] 2.1 Deploy with `python3 tools/atlas_deploy.py apply`. Then `python3 upgrade/atlas_upgrade.py run --dry-run` on the Pi. Verify: the dry-run report says the run passed, which proves the login check with the new profile. With the corpus at the live spec the dry run skips the edit; the edit uses the profile at the next runtime upgrade, and a failure there is reported at the `edit` step.
+- [x] 2.1 Deploy with `python3 tools/atlas_deploy.py apply`. Then `python3 upgrade/atlas_upgrade.py run --dry-run` on the Pi. Verify: the dry-run report says the run passed, which proves the login check with the new profile. With the corpus at the live spec the dry run skips the edit; the edit uses the profile at the next runtime upgrade, and a failure there is reported at the `edit` step.
 - [ ] 2.2 Watch one hourly grounding run and one alert rewrite. Verify: `python3 grounding/atlas_grounding.py status` shows no `auth` error, and `python3 telegram/atlas_telegram.py status` shows no new `model-error` fallback.
-- [ ] 2.3 Add a `docs/decisions.md` entry and record M1-6 done in the audit tracker. Verify: entry committed.
+- [x] 2.3 Add a `docs/decisions.md` entry and record M1-6 done in the audit tracker. Verify: entry committed.

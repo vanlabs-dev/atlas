@@ -1525,3 +1525,47 @@ The 96 stored messages since 2026-11-03 hold none of them.
 Fleet digest lines and repo-update detail lines stay masked by `redact()`
 rather than refused: the mask exposes nothing, and refusing would withhold
 a whole digest for one line (operator decision, same day).
+
+**2026-12-07, change `health-watch-timers` (audit O1):** the health watch
+pages when a watched timer has not fired for 3 hours, and when the grounding
+job has had no successful run for 3 hours. Both unattended jobs exit 0 on a
+handled failure, so `OnFailure=` never fired for them. Timer liveness comes
+from systemd's last trigger time, not from each job's own state file: one
+rule covers every timer, and a job that cannot start is still seen. A timer
+the watch has never seen fire is measured from the watch's first look, so a
+deploy does not page at once. Left out on purpose, each with its reason in
+`UNWATCHED_TIMERS`: the health timer itself, the alert scan (its heartbeat
+already pages) and the backup timer (not installed). Deployed the same day;
+all seven watched timers were active on the Pi.
+
+**2026-12-07, change `model-call-lockdown` (audit S3):** every `claude`
+call starts from one profile in `hermes/atlas_oneshot.py`: the same
+lockdown flags, an environment of named variables only, and a private
+empty directory for every call that has no tools. Before, the strictest
+setup protected the lowest-risk call (the alert rewrite) and the call that
+edits the corpus had the weakest. `--restricted` already ignores the
+settings files; the private directory matters because the CLI still reads
+`AGENTS.md` from its working directory. One call keeps a working directory
+it does not own: the grounding worker reads the third-party source export
+it must cite. Deployed the same day; the upgrade dry run passed on the Pi.
+
+**2026-12-07, change `site-security-headers` (audit S2):** subnt.dev sends
+a Content Security Policy, HSTS, `nosniff`, a referrer policy and a
+no-framing rule on every route. The policy has no script hash and no
+nonce: the pages are prerendered and carry their data in inline scripts
+that change with the data, and a nonce needs a fresh render for each
+request. Inline script elements stay allowed; everything else is this
+origin only, and production builds require Trusted Types with one policy
+that passes own-origin script URLs and nothing else. Rejected: dynamic
+rendering for a nonce (it gives up the prerendered pages for a site with
+no user input). `npm run check:browser` proves the policy in a real
+browser and is a step of every Next.js or React upgrade.
+
+**2026-12-07, change `remove-retired-code` (audit Q3, D4, O5; decided by
+the operator):** `subnt/` (the old subnt.dev exporter, masked on the Pi
+since 2026-09-28) and `triage/` (a working snapshot from August) left the
+tree, with the accepted spec `subnt-publish` and code that had no caller.
+Git history is the archive. CI no longer installs `jsonschema`, so the
+Python side has no third-party package at all. The Pi keeps its masked
+`atlas-subnt` units and `var/subnt/subnt.db`; the deploy plan reports
+masked units as masked, so no device step follows.

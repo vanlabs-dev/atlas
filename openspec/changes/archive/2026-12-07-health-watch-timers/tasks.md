@@ -10,5 +10,5 @@
 
 ## 2. Pi rollout (each step needs the operator's yes)
 
-- [ ] 2.1 On the Pi, `systemctl --user list-timers 'atlas-*'`: confirm each watched timer is active. Then `python3 tools/atlas_deploy.py apply`. Verify: the next `health` run prints a `timer:` entry per watched timer with no reason, and `grounding` with no reason.
-- [ ] 2.2 Add a `docs/decisions.md` entry and record M1-4 done in the audit tracker. Verify: entry committed.
+- [x] 2.1 On the Pi, `systemctl --user list-timers 'atlas-*'`: confirm each watched timer is active. Then `python3 tools/atlas_deploy.py apply`. Verify: the next `health` run prints a `timer:` entry per watched timer with no reason, and `grounding` with no reason.
+- [x] 2.2 Add a `docs/decisions.md` entry and record M1-4 done in the audit tracker. Verify: entry committed.

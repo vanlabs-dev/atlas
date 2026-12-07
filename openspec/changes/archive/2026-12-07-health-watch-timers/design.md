@@ -53,7 +53,6 @@ with a reason next to the default:
 
 - `atlas-health.timer`: the watch cannot watch itself.
 - `atlas-alerts.timer`: the scan heartbeat already pages a stopped scan.
-- `atlas-subnt.timer`: retired and masked on the Pi.
 - `atlas-backup.timer`: not installed (audit WP11). Add it with a
   30-hour limit when the backup is installed.
 
