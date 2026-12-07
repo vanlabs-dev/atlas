@@ -44,9 +44,8 @@ subnt.dev, shows what Atlas reads.
 - **Read-only toward the world.** Atlas reads public data and clones public
   repositories. It never builds, runs or executes subnet code, and it holds no
   wallet keys.
-- **Python standard library only.** No third-party packages to install,
-  with one exception: `subnt/` validates its output with `jsonschema`, the
-  Debian system package. The public site in `web/` is a separate Node project.
+- **Python standard library only.** No third-party packages to install.
+  The public site in `web/` is a separate Node project.
 
 ## How it fits together
 
@@ -107,7 +106,6 @@ site code deploys to Vercel from `main`.
 | [`telegram/`](telegram/README.md) | Alert classes, tiers, delivery ledger, plain-English rewrite, daily briefing |
 | [`upgrade/`](upgrade/README.md) | Runtime upgrade job: detects a new spec, edits the corpus in a worktree, gates and pushes |
 | [`grounding/`](grounding/README.md) | Publishes GROUNDING.md: chain snapshots, a cited claims ledger, model-checked claims, hourly |
-| [`subnt/`](subnt/README.md) | Old subnt.dev exporter (retired, code kept; the site is now `web/`) |
 | [`hermes/`](hermes/README.md) | Read-only verifiers for the Hermes agent baseline, memory and model |
 | [`inventory/`](inventory/README.md) | Read-only device inventory collector |
 | [`hardening/`](hardening/README.md) | Read-only security-posture assessor and the operator-approved apply scripts |
@@ -147,7 +145,6 @@ site code deploys to Vercel from `main`.
 | [`site-data-publish`](openspec/specs/site-data-publish/spec.md) | Composes the public subnt.dev boards from the Atlas stores on the Pi and publishes them to the hosted store the site reads, so that the site shows current Atlas data without a commit or a deploy. |
 | [`subnet-repo-fleet`](openspec/specs/subnet-repo-fleet/spec.md) | Maintain a chain-driven fleet of local subnet repository clones. |
 | [`subnt-dev-site`](openspec/specs/subnt-dev-site/spec.md) | Defines the subnt.dev site. |
-| [`subnt-publish`](openspec/specs/subnt-publish/spec.md) | **Retired, replaced by `web/`.** Composes the public subnt.dev edition from facts already recorded in the Atlas stores as schema-valid data files and publishes them into the subnt checkout, so that the page anyone can read carries only recorded, dated, operator-free figures and names every input it does not have. |
 | [`subtensor-repo-tracking`](openspec/specs/subtensor-repo-tracking/spec.md) | Track the mainnet subtensor repository on the device. |
 | [`telegram-integration`](openspec/specs/telegram-integration/spec.md) | Deliver Atlas alerts to Telegram through a scrubbed, de-duplicated, tiered outbound notifier, with inbound chat handled by the native Hermes gateway. |
 <!-- END:capabilities -->
@@ -167,7 +164,6 @@ every change are in [`openspec/changes/archive/`](openspec/changes/archive/).
 | `atlas-probe` | Every hour | Chain-read probe |
 | `atlas-repotrack-update` | Every hour | Subtensor repository update |
 | `atlas-sitedata` | `*:25` | Site-data publisher |
-| `atlas-subnt` | Every 6 hours, at :55 | Subnt public edition (retired, masked; replaced by `web/`) |
 | `atlas-alerts` | `*:15` | Alert scan |
 | `atlas-health` | Every 5 minutes | Health watch |
 | `atlas-upgrade` | Every 30 minutes | Runtime upgrade job |

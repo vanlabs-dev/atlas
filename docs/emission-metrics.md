@@ -8,8 +8,9 @@ so it can be re-run. Where a claim was tested on only some subnets, the sample
 is stated.
 
 **Evidence base:** TaoSwap snapshot `2026-08-11T04:30:02Z`, `as_of_block`
-8818814, 129 subnets, plus 30 full `/metagraph/{netuid}/` pulls. Working files
-under `triage/`.
+8818814, 129 subnets, plus 30 full `/metagraph/{netuid}/` pulls. The working
+files were under `triage/`, removed from the tree on 2026-12-07 (git history
+keeps them).
 
 ### Scope — read this first
 
@@ -275,7 +276,8 @@ competitors. It is largely the eviction queue. Produce any emission at all and
 you leave the zero-tie pool; the next registrant prunes someone else.
 
 The parameters that actually govern entry — all in
-`triage/hyperparams.json`, none of them in the TaoSwap payload:
+`triage/hyperparams.json` (now in git history only), none of them in the
+TaoSwap payload:
 
 | Parameter | Meaning |
 |---|---|

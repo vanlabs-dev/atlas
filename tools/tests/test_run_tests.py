@@ -36,7 +36,7 @@ class FindSuitesTest(unittest.TestCase):
             write(os.path.join(tmp, "a", "deep", "tests", "test_c.py"), "")
             write(os.path.join(tmp, "b", "tests", "test_lib.sh"), "")
             write(os.path.join(tmp, "c", "tests", "helper.py"), "")
-            for skipped in ("var", "web", "openspec", "triage"):
+            for skipped in ("var", "web", "openspec"):
                 write(os.path.join(tmp, skipped, "tests", "test_x.py"), "")
             got = {os.path.relpath(s.path, tmp): (s.python, s.shell)
                    for s in run_tests.find_suites(tmp)}

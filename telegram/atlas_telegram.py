@@ -2321,13 +2321,6 @@ def _subnet_label(conn: sqlite3.Connection, netuid: Optional[int],
     return subnet_label(netuid, names or {})
 
 
-def _entry_price_line(conn: sqlite3.Connection,
-                      event_row_id: int) -> Optional[str]:
-    parts = ["subnet %d %s" % (n, fmt_tao(p))
-             for n, p in _entry_prices(conn, event_row_id)]
-    return ("entry price · " + " · ".join(parts[:8])) if parts else None
-
-
 def _digest_items(pending: List[Tuple[int, str, str]],
                   names: Dict[int, str]
                   ) -> Tuple[List[str], List[str]]:

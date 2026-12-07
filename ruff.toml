@@ -7,7 +7,7 @@
 # BLE: a broad `except Exception` needs `# noqa: BLE001` and its reason.
 
 target-version = "py312"
-extend-exclude = ["triage", "web"]
+extend-exclude = ["web"]
 
 [lint]
 select = ["F", "E9", "B", "BLE"]

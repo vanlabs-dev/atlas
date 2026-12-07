@@ -39,7 +39,6 @@ COMPONENTS: Dict[str, str] = {
     "telegram": "Alert classes, tiers, delivery ledger, plain-English rewrite, daily briefing",
     "upgrade": "Runtime upgrade job: detects a new spec, edits the corpus in a worktree, gates and pushes",
     "grounding": "Publishes GROUNDING.md: chain snapshots, a cited claims ledger, model-checked claims, hourly",
-    "subnt": "Old subnt.dev exporter (retired, code kept; the site is now `web/`)",
     "hermes": "Read-only verifiers for the Hermes agent baseline, memory and model",
     "inventory": "Read-only device inventory collector",
     "hardening": "Read-only security-posture assessor and the operator-approved apply scripts",
@@ -49,15 +48,8 @@ COMPONENTS: Dict[str, str] = {
     "sitedata": "Builds the public subnt.dev boards from the stores and publishes them to Supabase hourly",
 }
 
-# Retired work stays in the tree but is labelled in the generated tables.
-RETIRED = {"subnt-publish", "atlas-subnt"}
-
-# Retired work with a successor names it, so a reader is not told the
-# thing itself is gone.
-REPLACED_BY = {"subnt-publish": "`web/`", "atlas-subnt": "`web/`"}
-
 # Directories that never count as components.
-IGNORED = {".git", ".github", "docs", "openspec", "triage", "var", "node_modules"}
+IGNORED = {".git", ".github", "docs", "openspec", "var", "node_modules"}
 
 
 def _is_component_dir(name: str) -> bool:
@@ -108,11 +100,6 @@ def render_capabilities() -> str:
         spec = os.path.join(specs_dir, name, "spec.md")
         if os.path.isfile(spec):
             text = _purpose(spec).replace("|", "\\|")
-            if name in RETIRED:
-                label = "Retired"
-                if name in REPLACED_BY:
-                    label += ", replaced by %s" % REPLACED_BY[name]
-                text = "**%s.** %s" % (label, text)
             rows.append("| [`%s`](openspec/specs/%s/spec.md) | %s |"
                         % (name, name, text))
     return "\n".join(rows)
@@ -158,9 +145,6 @@ def render_schedule() -> str:
         desc = re.sub(r"\s+timer(\s*\(.*\))?$", "", desc)
         unit = os.path.basename(path)[:-len(".timer")]
         desc = desc[:1].upper() + desc[1:]
-        if unit in RETIRED:
-            desc += " (retired, masked%s)" % (
-                "; replaced by " + REPLACED_BY[unit] if unit in REPLACED_BY else "")
         rows.append("| `%s` | %s | %s |" % (unit, _humanize(when), desc))
     return "\n".join(rows)
 

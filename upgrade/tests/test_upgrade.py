@@ -1241,7 +1241,7 @@ class HelpersTest(unittest.TestCase):
     def test_repo_suites_are_all_found(self):
         repo = os.path.dirname(os.path.dirname(_HERE))
         found = {os.path.relpath(p, repo) for p in au.test_dirs(repo)}
-        for suite in ("fleet/tests", "subnt/tests", "livedata/tests",
+        for suite in ("fleet/tests", "sitedata/tests", "livedata/tests",
                       "knowledge/tests", "upgrade/tests", "telegram/tests"):
             self.assertIn(suite, found)
 

@@ -1377,11 +1377,6 @@ def _miner_section_bounds(text: str) -> Tuple[int, int]:
     return start, len(lines)
 
 
-def _miner_section(text: str) -> str:
-    first, end = _miner_section_bounds(text)
-    return "\n".join((text or "").splitlines()[first:end])
-
-
 def _excluded(path: str, cfg: Dict[str, Any]) -> bool:
     lowered = path.lower()
     parts = set(lowered.split("/"))

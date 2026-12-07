@@ -158,58 +158,6 @@ def _movers(live: sqlite3.Connection, start: str, column: str,
 
 
 
-# Mining model version assumed for an edition recorded before the version
-# was stored (change: mining-board-accuracy shipped version 2).
-MINING_MODEL_UNRECORDED = "1"
-
-
-def stored_mining(fleet: sqlite3.Connection) -> Optional[Dict[str, Any]]:
-    """The ranking the last complete mining pass stored, read as stored:
-    rank order, cut and unrated counts, and the model version. Nothing is
-    re-derived or re-sorted from raw figures. None when no pass has been
-    classified. Shared with the subnt publisher."""
-    if not _table(fleet, "mine_econ") or not _table(fleet, "mine_state"):
-        return None
-    ts = _one(fleet, "SELECT value FROM mine_state WHERE key = "
-                     "'last_classified_ts'")
-    if not ts:
-        return None
-    rows = fleet.execute(
-        "SELECT netuid, subnet_name, rank, cut_reason, unrated_reason, "
-        "rent_band FROM mine_econ WHERE ts = ?", (ts,)).fetchall()
-    ranked = sorted((r for r in rows if r[2] is not None),
-                    key=lambda r: r[2])
-    return {
-        "ts": ts,
-        "model_version": _one(fleet, "SELECT value FROM mine_state WHERE "
-                                     "key = 'model_version'"),
-        "observed": len(rows),
-        "ranked": [(int(r[0]), r[1]) for r in ranked],
-        "cut": sum(1 for r in rows if r[3] is not None),
-        "unrated": sorted((int(r[0]), r[4]) for r in rows
-                          if r[2] is None and r[3] is None),
-        "rent_unknown": bool(ranked) and all(r[5] is None for r in ranked),
-    }
-
-
-def mining_top_delta(prev: Dict[str, Any], top: List[int],
-                     model_version: Optional[str]
-                     ) -> Tuple[str, List[int], List[int]]:
-    """Compare this edition's top ten with the previous edition's.
-    Returns (state, entered, left): state is `first`, `model-changed`,
-    `changed` or `unchanged`. Across a model version change the lists
-    describe two different models, so no delta is reported."""
-    prev_top = prev.get("mining_top10") or []
-    if not prev_top:
-        return "first", [], []
-    prev_model = prev.get("mining_model_version") or MINING_MODEL_UNRECORDED
-    if prev_model != model_version:
-        return "model-changed", [], []
-    entered = [n for n in top if n not in prev_top]
-    left = [n for n in prev_top if n not in top]
-    return ("changed" if entered or left else "unchanged"), entered, left
-
-
 # ---------------------------------------------------------------------------
 # Sections. Each returns (lines, figures). Every line is a recorded fact or
 # a comparison of two recorded facts; absent inputs say so or omit the line.

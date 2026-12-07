@@ -6,7 +6,7 @@ A suite is a `tests` directory that holds `test_*.py` (run with `unittest
 discover`) or `test_*.sh` (each run with bash). Below a suite nothing else
 is looked for; a `tests` directory with no test file of its own is searched
 further. `web/` is a separate Node project with its own checks; `var/`,
-`openspec/`, `triage/` and `.git/` hold no suites.
+`openspec/` and `.git/` hold no suites.
 
 Every suite runs even when an earlier one fails. The exit status is 1 when
 any suite fails, and also when no suite is found. The last lines count the
@@ -28,7 +28,7 @@ import unittest
 from typing import List, NamedTuple, NoReturn, Tuple
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP_TOP = (".git", "var", "openspec", "triage", "web", "node_modules")
+SKIP_TOP = (".git", "var", "openspec", "web", "node_modules")
 REQUIRE_ENV = "ATLAS_REQUIRE_INTEGRATION"
 # unittest's last line: "OK (skipped=2)" or "FAILED (failures=1, skipped=2)".
 _SKIPPED = re.compile(r"^(?:OK|FAILED) \(.*\bskipped=(\d+)")

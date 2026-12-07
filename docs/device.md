@@ -18,7 +18,8 @@ only Python and `git`.
 - Scheduled work runs as user-level systemd units in
   `.config/systemd/user/` with linger on. The Schedule table in the
   [README](../README.md#schedule) lists every timer; it is generated from
-  the unit files. `atlas-subnt` is masked on purpose. Only
+  the unit files. The retired `atlas-subnt` units stay masked on the Pi;
+  their sources left the repository on 2026-12-07. Only
   `atlas-dashboard.service` and the
   `atlas-notify-failure-sys@.service` template are system units
   (`SYSTEM_UNITS` in `tools/atlas_deploy.py`). The unit files live in each

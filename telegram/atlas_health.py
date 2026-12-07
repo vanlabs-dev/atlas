@@ -83,7 +83,6 @@ DEFAULTS: Dict[str, Any] = {
 UNWATCHED_TIMERS = {
     "atlas-health.timer": "this watch cannot watch itself",
     "atlas-alerts.timer": "the scan heartbeat pages a stopped scan",
-    "atlas-subnt.timer": "retired and masked on the Pi",
     "atlas-backup.timer": "not installed yet; watch it at 30 hours when "
                           "the backup is installed",
 }
