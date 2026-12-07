@@ -7,7 +7,8 @@ The site SHALL serve a page at `/screener` that shows the screener board:
 the network strip, the change list, and one table row per subnet. The
 page SHALL show when its data was produced and the chain block, and
 SHALL carry a canonical link and a link card for its own address. It
-SHALL NOT label a subnet as a buy or a sell.
+SHALL state that the flow and chain-buy figures are estimates. It SHALL
+NOT label a subnet as a buy or a sell.
 
 #### Scenario: The page renders
 - **WHEN** a visitor opens `/screener`
@@ -26,9 +27,21 @@ SHALL NOT label a subnet as a buy or a sell.
 - **WHEN** the built page is read
 - **THEN** it holds no buy, sell or rating label for any subnet
 
+### Requirement: The screener table has a fixed set of columns
+The table SHALL hold these 15 columns: subnet, pool TAO, price, 7-day
+price change, 30-day price change, drawdown, buy slippage for 100 TAO,
+sell slippage for 100 TAO, 7-day flow, sell supply, chain buys, gate
+ratio, liquidation ratio, locked share and flags. Every other figure
+SHALL be in the detail panel only.
+
+#### Scenario: Columns
+- **WHEN** the page renders at 1,600px wide
+- **THEN** the table holds the 15 columns and no other
+
 ### Requirement: The screener table sorts on any column
 A visitor SHALL be able to order the table by any column, ascending or
-descending. A row whose figure is absent SHALL sort after every row that
+descending. The subnet column SHALL order by netuid and the flags column
+by the count of set flags. A row whose figure is absent SHALL sort after every row that
 has one, in both directions. The first order SHALL be pool TAO, largest
 first. The column and direction on show SHALL be readable in the DOM. A
 re-sort SHALL NOT animate.
@@ -47,8 +60,9 @@ re-sort SHALL NOT animate.
 
 ### Requirement: A screener row opens a detail panel
 Each row SHALL open a detail panel that states every figure of that
-subnet with its inputs, its source (chain or provider), its block or
-date, and its percentile rank among the subnets that have the figure.
+subnet with its source (chain or provider), its block or date, the
+inputs that the board carries, and its percentile rank among the subnets
+that have the figure.
 One panel is open at a time. A link to one subnet's row SHALL open its
 panel.
 

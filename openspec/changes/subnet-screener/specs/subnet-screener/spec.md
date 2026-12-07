@@ -13,8 +13,8 @@ traces to stated inputs at a stated block.
 The screener pass SHALL run at least hourly. Each pass SHALL read the
 TaoSwap subnet panel once and the chain inputs in one batch at one
 finalized block, and SHALL store one row for every registered non-root
-subnet. Each row SHALL carry the pass time, the chain block and the
-panel's own block.
+subnet. Each row SHALL carry the pass time and the chain block, and
+the panel's own block when the panel was used.
 
 #### Scenario: A normal pass
 - **WHEN** the panel and the chain read both succeed
@@ -25,20 +25,35 @@ panel's own block.
 - **WHEN** the screener switch in the configuration is off
 - **THEN** the pass reads nothing and stores nothing
 
-### Requirement: A pass with an unusable source stores nothing
-A pass SHALL store no row when the panel call fails, when the chain
-batch fails, when the panel trails the chain block by more than the
-configured lag, or when the panel holds fewer non-root rows than the
-chain has registered subnets. It SHALL record a health event that names
-the cause.
-
-#### Scenario: Panel behind the chain
-- **WHEN** the panel's block trails the chain block by more than the configured lag
-- **THEN** no row is stored and a health event names the lag
+### Requirement: A pass without the chain stores nothing
+A pass SHALL store no row when the batched chain read fails. It SHALL
+record a health event that names the cause.
 
 #### Scenario: Chain read fails
 - **WHEN** the batched chain read fails
 - **THEN** no row is stored and the earlier passes are unchanged
+
+### Requirement: An unusable panel gives chain-only rows
+When the chain read succeeds and the panel call fails, or the panel
+trails the chain block by more than the screener's own configured lag,
+the pass SHALL store every row with its chain inputs and with every
+provider input absent, and SHALL mark each row chain-only. When the
+panel is current but does not list a registered subnet, that subnet's
+row SHALL be chain-only and the other rows SHALL be stored in full. The
+pass SHALL record a health event that names the cause. A chain-only row
+SHALL NOT be cross-checked.
+
+#### Scenario: Panel call fails
+- **WHEN** the chain read succeeds and the panel call fails
+- **THEN** one chain-only row per registered non-root subnet is stored and a health event names the failure
+
+#### Scenario: Panel behind the chain
+- **WHEN** the panel's block trails the chain block by more than the screener's configured lag
+- **THEN** every row of the pass is chain-only and a health event names the lag
+
+#### Scenario: A new subnet is not in the panel yet
+- **WHEN** the chain has one registered subnet that the panel does not list
+- **THEN** that subnet's row is chain-only and every other row is stored in full
 
 ### Requirement: Chain and provider values are cross-checked
 For pool TAO, pool alpha, moving price, protocol alpha and alpha
@@ -88,7 +103,8 @@ the first pass of each UTC day and delete the rest.
 ### Requirement: The board is built from the latest stored pass
 The screener board SHALL be built from stored rows only. Its produced
 time SHALL be the time of the latest stored pass, and it SHALL state
-that pass's chain block and panel block. Figures from another store
+that pass's chain block, and its panel block when it has one. Figures
+from another store
 SHALL state their own block or date.
 
 #### Scenario: Board time
@@ -110,6 +126,11 @@ a closed set. A conflicting row SHALL carry no metric and no flag.
 - **WHEN** the latest row of a subnet is conflicting
 - **THEN** the board row holds the netuid, the name, the conflict reason and no metric
 
+#### Scenario: Chain-only row
+- **WHEN** the latest row of a subnet is chain-only
+- **THEN** its price and slippage are given
+- **AND** its lock profile is absent with the reason that an input is missing
+
 #### Scenario: History too short
 - **WHEN** no stored pass is old enough for a 30-day figure
 - **THEN** the 30-day figure is absent with the reason that history is too short
@@ -119,8 +140,9 @@ a closed set. A conflicting row SHALL carry no metric and no flag.
 - **THEN** its 7-day and 30-day figures are absent with the reason that the subnet is new
 
 ### Requirement: Price trend
-The board SHALL give each subnet its alpha price in TAO from the chain
-pool reserves and pool weight, the price change over 7 and 30 days, the
+The board SHALL give each subnet its pool TAO from the chain, its
+alpha price in TAO from the chain pool reserves and pool weight, the
+price change over 7 and 30 days, the
 drawdown from the highest daily price of the last 90 days, and the 7-day
 change minus the median 7-day change of all subnets. A past price SHALL
 come from the stored passes, and from the stored panel history where no
@@ -137,7 +159,14 @@ screener pass is that old.
 ### Requirement: Slippage for fixed trade sizes
 The board SHALL give the price impact of a buy and of a sell of 10, 100
 and 1,000 TAO, computed with the chain's weighted pool formula from the
-chain reserves, the pool weight and the swap fee.
+chain reserves, the pool weight and the swap fee. A size larger than
+half the pool TAO SHALL be absent with the reason that the pool is too
+small.
+
+#### Scenario: A size too large for the pool
+- **WHEN** the pool holds 1,500 TAO
+- **THEN** the 1,000 TAO figures are absent with the reason that the pool is too small
+- **AND** the 10 and 100 TAO figures are given
 
 #### Scenario: A buy at equal weights
 - **WHEN** the pool holds 100,000 TAO at weight 0.5 and the size is 1,000 TAO
@@ -150,20 +179,35 @@ chain reserves, the pool weight and the swap fee.
 ### Requirement: Non-protocol net TAO flow
 The board SHALL give, for 7 and 30 days, the change in pool TAO minus
 the TAO the chain injected and the TAO the chain spent on chain buys
-over the same passes, as a percentage of the current pool TAO.
+over the same passes, as a percentage of the pool TAO at the start of
+the window. Between two consecutive passes that hold the emission
+inputs, the chain's TAO SHALL be the mean of their two samples times the
+blocks between them. The figure SHALL be absent when two such passes
+inside the window are further apart than the configured limit (48 hours
+at first).
 
 #### Scenario: Only the chain added TAO
 - **WHEN** the pool TAO rose by exactly the injected TAO plus the chain-buy TAO
 - **THEN** the flow is 0%
 
-#### Scenario: A gap in the passes
-- **WHEN** two consecutive passes inside the window are further apart than the configured limit
+#### Scenario: The start of the window is the divisor
+- **WHEN** the pool held 10,000 TAO at the start of the window, the chain added 500 TAO and the pool holds 9,500 TAO now
+- **THEN** the flow is -10%
+
+#### Scenario: A short gap is bridged
+- **WHEN** the passes of a window are hourly except for one gap of 20 hours
+- **THEN** the flow is given, and the chain's TAO across the gap is the mean of the samples on each side times the blocks of the gap
+
+#### Scenario: A long gap in the passes
+- **WHEN** two consecutive passes with emission inputs inside the window are 60 hours apart
 - **THEN** the flow is absent with the reason that history has a gap
 
 ### Requirement: Structural sell supply against chain buys
 The board SHALL give the alpha emitted per day to liquid classes, valued
 in TAO at the current price, and the TAO per day of chain buys, each as
-a percentage of pool TAO. Liquid classes are the owner slot, the miner
+a percentage of pool TAO. Chain buys per day SHALL be the mean of the
+stored chain-buy samples of the last 24 hours, times 7,200 blocks.
+Liquid classes are the owner slot, the miner
 slot after miner burn, the validator slot less root's share, and gamma
 shares. Root's share SHALL be given as its own figure.
 
@@ -174,6 +218,10 @@ shares. Root's share SHALL be given as its own figure.
 #### Scenario: Full miner burn
 - **WHEN** miner burn is 100%
 - **THEN** the miner slot adds nothing to the sell supply
+
+#### Scenario: Chain buys are averaged
+- **WHEN** the chain-buy samples of the last 24 hours average 0.02821 TAO per block
+- **THEN** chain buys are 203 TAO a day
 
 ### Requirement: Gate ratio
 The board SHALL give each subnet's demand share divided by the gate bar,
@@ -244,9 +292,26 @@ each owner share that rose, each subnet whose owner changed, and each
 confirmed gate crossing in that time. When no such pass exists within 30
 hours, the list SHALL be marked unavailable, not empty.
 
+An entry for a state flag SHALL need the flag present in both passes. A
+netuid that has no row in the older pass, or whose registration block
+differs between the two passes, SHALL give one entry, registered, and no
+other. An owner share that rose by less than 0.005 SHALL give no entry.
+
 #### Scenario: A flag is set
 - **WHEN** miner burn was 40% in the older pass and is 60% now
 - **THEN** the list holds one entry for that subnet: miner burn above 50%, set
+
+#### Scenario: A flag was absent in one pass
+- **WHEN** a subnet's row was conflicting in the older pass and its miner burn flag is set now
+- **THEN** the list holds no entry for that flag
+
+#### Scenario: A netuid was registered again
+- **WHEN** a netuid's registration block differs between the two passes
+- **THEN** the list holds one entry for that netuid, registered, and none for its owner or its flags
+
+#### Scenario: A small owner share step
+- **WHEN** an owner share was 0.180 in the older pass and is 0.182 now
+- **THEN** the list holds no entry for it
 
 #### Scenario: Nothing changed
 - **WHEN** both passes exist and no state differs

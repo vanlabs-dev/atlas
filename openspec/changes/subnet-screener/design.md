@@ -21,6 +21,8 @@ read from the code or measured live on 2026-12-08 (blocks 9,672,765 and
   of 1e-6 and at most 1.9%; moving price by at most 0.06%; protocol
   alpha by at most 0.02%; alpha emission per block is exact.
 - All pool weights are 0.5 to within 4e-7.
+- Pools are small: the median pool held 5,503 TAO, and 32 of 134 held
+  under 2,000 TAO (probe of 2026-12-08).
 - `panel_snapshot` holds about 88 days of hourly provider prices.
 - `atlas_live.py` has 2,695 lines; the limit is 3,000.
 - The allowlist bans source names that start with `net_`, `price_tao`,
@@ -52,7 +54,11 @@ read from the code or measured live on 2026-12-08 (blocks 9,672,765 and
 ### D1. The pass is a new command in `livedata`, run by the alerts unit
 
 `atlas_live.py poll-screener`, as one more `ExecStart=-` line in
-`atlas-alerts.service`, after `poll-gate` and before the scan. Network
+`atlas-alerts.service`, after `poll-gate` and before the scan. The
+command runs under `/usr/bin/timeout 300`: the `-` prefix forgives a
+failed exit, but a hung command would hold the alert scan until the
+unit's 20-minute limit. Before the scan, so a failed scan cannot skip
+the pass. Network
 calls stay in `atlas_live.py` (`run_screener_pass`); row building, the
 cross-check, the table and the prune go in a new split module,
 `livedata/atlas_live_screener.py`, which imports no higher layer.
@@ -67,14 +73,27 @@ cross-check, the table and the prune go in a new split module,
   scan starts some seconds later.
 
 Kill-switch: `screener.enabled` in `livedata/config.json`. The same
-block holds the tolerances, the gap limit and the retention days.
+block holds the tolerances, the screener's own panel lag limit
+(`panel_max_lag_blocks`, 30), the gap limit and the retention days.
 
 ### D2. The chain is read at the finalized head; the panel is checked with a tolerance
 
 An exact check is not possible: the provider does not read all subnets
 at its stated block. Reading the chain at the panel's block gave no
-better match than the finalized head. The pass reuses `check_panel`
-(lag and row count) and then compares five items per subnet.
+better match than the finalized head. The pass calls `check_panel`
+with the `screener` block, so the lag limit is 30 blocks, not the gate's
+300. It then compares five items per subnet.
+
+The chain batch decides whether a pass is stored; the panel does not.
+
+| Panel | Rows stored |
+|---|---|
+| Current and complete | Full rows, cross-checked |
+| Call failed, or lagging | Every row `chain-only`: chain columns, provider columns absent |
+| Current but short | The unlisted subnets `chain-only`, the rest full |
+
+Each case but the first records a health event. A `chain-only` row is
+not cross-checked.
 
 | Item | Chain | Provider field | Tolerance (first value) |
 |---|---|---|---|
@@ -89,6 +108,11 @@ pass summary records the largest deviation per item, so the values can
 be tuned from that record. The chain value is stored (the Atlas rule:
 chain first, provider as the check).
 
+Rollout bar: 5% of the median pool is a 275 TAO trade, so the first
+values may blank small pools. When more than 5% of the rows of the
+first three passes are conflicting, the rollout stops and the
+tolerances are tuned before any web work.
+
 ### D3. One wide table of raw inputs
 
 `screener_snapshot` in `livedata.db`, one row per subnet per pass.
@@ -97,12 +121,15 @@ it.
 
 | Group | Columns |
 |---|---|
-| Pass | `observed_at`, `block_number`, `panel_block`, `netuid`, `name`, `status` (`ok`, `conflicting`), `conflict` |
+| Pass | `observed_at`, `block_number`, `panel_block` (absent when the panel was not used), `netuid`, `name`, `status` (`ok`, `conflicting`, `chain-only`), `conflict` |
 | Chain | `tao_reserve_rao`, `alpha_reserve_rao`, `alpha_out_rao`, `protocol_alpha_rao`, `alpha_burned_rao`, `moving_price`, `quote_weight`, `alpha_out_emission_rao`, `miner_burned`, `emission_enabled`, `registration_allowed`, `subtoken_enabled`, `first_emission_set`, `mechanism`, `transfers_enabled`, `consensus`, `registered_at_block`, `owner` |
 | Provider | `tao_in_emission`, `excess_tao_emission`, `weight_owner`, `weight_validator`, `weight_miner`, `gamma_share_total`, `root_proportion`, `locked_alpha`, `locked_perpetual_alpha`, `lock_block`, `king_is_owner`, `prune_rank`, `is_immune` |
 
 `owner` is stored to detect a change of owner. It is not in the
 allowlist, and the scrub refuses any address.
+
+One index, on (`netuid`, `observed_at`): the composer reads about
+97,000 rows (30 days of passes) each hour.
 
 Three reads are new in `CHAIN_READS`: `AlphaAssets.AlphaBurned`
 (Twox64Concat netuid), `SubtensorModule.SubnetMechanism` (Identity
@@ -128,16 +155,21 @@ core formulas:
 - Buy of `t` TAO, fee `f = 33/65535`: alpha out
   `x x (1 - (y / (y + t(1-f)))^(w2/w1))`; slippage is the paid price over
   the spot price, minus 1. Sell: the alpha worth `t` TAO at spot, with
-  the mirrored formula.
-- Net flow over a window: `y_now - y_then - sum((tao_in + excess) x
-  blocks between consecutive passes)`, over `y_now`. Absent when two
-  passes are more than `max_gap_blocks` (1,800) apart.
+  the mirrored formula. Absent (`pool-too-small`) when `t > y / 2`.
+- Net flow over a window: `y_now - y_then - sum(mean(e_a, e_b) x blocks
+  between a and b)`, over `y_then`, with `e = tao_in + excess` and the
+  sum over consecutive passes that hold `e`. A window end without a
+  sample uses the nearest one. Absent when two such passes are more
+  than `max_gap_blocks` (14,400, 48 hours) apart. It is an estimate:
+  the chain's emission moves each block. It includes gamma-diverted
+  sells and buys and miner registration buys; the method doc says so.
 - Liquid share of emission: `owner + miner x (1 - burned) + (validator -
   root) + gamma`, with `root = min(validator, 0.41 x root_proportion)`.
   Live check: `root_proportion` equals `0.18 x root TAO / (0.18 x root
   TAO + alpha issuance)` on six subnets, and the three weights plus the
   gamma shares sum to 1 less the burn and recycle slots.
-- Chain buys: `excess x 7200` TAO a day.
+- Chain buys: the mean of `excess` over the passes of the last 24
+  hours, times 7200, in TAO a day. An estimate, for the same reason.
 - Circulating alpha: `alpha_out - protocol_alpha - alpha_burned`.
 - Liquidation per alpha: `y / (alpha_out - alpha_burned)`, with the pool
   alpha added to the divisor when the subnet was registered after
@@ -163,9 +195,15 @@ latest row: owner share above 0.18; `gamma_share_total > 0`;
 `miner_burned > 0.5`; emission off; registration off; transfers off;
 consensus is Null; registered less than 648,000 blocks ago; `king_is_owner`
 is false. The change list is the difference of those predicates between
-the latest pass and the 24-hour reference pass, plus three entries that
-are not states: owner share rose, `owner` differs, and each confirmed
-row of `gate_events` in the window.
+the latest pass and the 24-hour reference pass, plus four entries that
+are not states: owner share rose (by 0.005 or more), `owner` differs,
+registered, and each confirmed row of `gate_events` in the window.
+
+Three guards keep noise out. A flag entry needs the flag present in
+both passes, so a conflicting or `chain-only` row gives none. A netuid
+with no older row, or whose `registered_at_block` differs, gives the
+one entry "registered" and no other: its older row is another subnet.
+An owner share step under 0.005 is provider float noise.
 
 "Ownership contested" uses `king_is_owner`, not the provider's
 `is_contested`: that field was true on 24 subnets where the owner holds
@@ -176,7 +214,8 @@ the top conviction, so it means only that a second holder exists.
 `screenerNetwork`, `screenerRow`, `screenerChange`, built with `pick`
 like every other board. Each absent figure group carries one reason
 field from a closed set: `conflicting`, `input-missing`,
-`history-short`, `history-gap`, `subnet-new`, `gate-inactive`. Source
+`history-short`, `history-gap`, `subnet-new`, `gate-inactive`,
+`pool-too-small`. Pool TAO is a row field. Source
 field names avoid the banned prefixes (`alpha_price`, `flow_7d_pct`,
 `gate_ratio`). Percentile ranks are computed on the site, from the
 column, so the board holds each figure once.
@@ -194,6 +233,16 @@ name check gains `screener`.
 - The table runs to the page gutter, past the 1,600px content width.
   `web/DESIGN.md` gets a "Screener" section; it stays the authority on
   look.
+- The table has 15 columns (owner, 2026-12-08): subnet, pool TAO,
+  price, 7d, 30d, drawdown, buy 100, sell 100, flow 7d, sell supply,
+  chain buys, gate ratio, liquidation ratio, locked share, flags. Every
+  other figure is in the detail panel only. The owner may reorder or
+  swap columns in the web session; the spec is then revised with
+  `/opsx:update`.
+- The panel states each figure's source, block or date, percentile and
+  the inputs the board already carries. The full input list is in
+  `docs/screener-metrics.md`, not on the board. Flow and chain buys are
+  labelled as estimates.
 - The detail panel is a row under its row (`aria-expanded`, one open at
   a time, `#sn-<netuid>`). Against a side drawer: no focus trap, no new
   dependency, the same markup on a phone.
@@ -210,7 +259,11 @@ name check gains `screener`.
 - [The provider changes or drops a field] → The field is stored absent,
   its figures show as unavailable, and a health event names the field.
 - [A tolerance is too tight and blanks good rows] → Each pass records
-  the largest deviation; the first week's record sets the final values.
+  the largest deviation. The rollout bar of D2 stops the work when over
+  5% of rows conflict; the first week's record sets the final values.
+- [The provider is down for days] → Rows are `chain-only`: price,
+  slippage, liquidation and the root regime keep their history; flow is
+  absent once the gap passes 48 hours.
 - [Lock, weight and prune figures are unchecked provider data] → The
   detail panel names the source of each figure. A chain read of locks
   is a later change.
@@ -232,11 +285,15 @@ name check gains `screener`.
    pull`. The operator installs the changed `atlas-alerts.service`.
 2. Run `poll-screener` once by hand on the Pi. Check the row count, the
    conflicting count and the deviations. Record them in
-   `docs/decisions.md`.
+   `docs/decisions.md`. Apply the rollout bar of D2 over the first three
+   passes.
 3. Apply `002_screener_board.sql` in Supabase (operator's yes first).
    The next publish uploads the board.
 4. Export the fixture from the Pi, finish the page, deploy through
    Vercel (operator's yes first).
+
+Steps 1 to 3 are apply session 4a (task groups 1 to 4). Step 4 is apply
+session 4b (groups 5 to 8), in a fresh context.
 
 Rollback: set `screener.enabled` to false and the pass stops. The
 board in the hosted store then ages and the page shows the stale label.
@@ -246,5 +303,7 @@ stay.
 ## Open Questions
 
 - The final tolerances and the gap limit, from the first week's record.
+  This closes after the change: task 8.3 records the first values and a
+  dated follow-up.
 - Whether the validator take on root dividends is worth a chain read
   for the sell supply figure.

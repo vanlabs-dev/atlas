@@ -1,6 +1,8 @@
 # Proposal
 
 Approved: 2026-12-08 (owner)
+Revised after review: 2026-12-08 (owner). Findings and their resolution:
+`docs/greenfield/subnet-screener/07-review.md`.
 
 ## Why
 
@@ -21,7 +23,8 @@ Brainstorm: `docs/greenfield/subnet-screener/01-brainstorm.md` (approved
 - A new hourly pass on the Pi reads the TaoSwap subnet panel and the
   chain at one finalized block, checks the two against each other, and
   stores one row per subnet. A row whose chain and provider values
-  disagree is stored as conflicting.
+  disagree is stored as conflicting. When the panel is unusable, the
+  pass stores the chain values alone, so history has no hole.
 - History: hourly rows for 90 days, and the first pass of each UTC day
   forever.
 - `sitedata` composes a fifth public board, `screener`: a network strip,
@@ -69,7 +72,8 @@ score, filters, search and price charts. No wallet address is published.
   `poll-screener` command, the `screener_snapshot` table, three declared
   chain reads with their expected defaults, a `screener` config block, a
   retention entry, tests.
-- `telegram/systemd/atlas-alerts.service`: one more `ExecStart` line.
+- `telegram/systemd/atlas-alerts.service`: one more `ExecStart` line,
+  with a 300-second limit.
   The operator installs the changed unit on the Pi.
 - `sitedata/`: a metrics module, the composer, the allowlist, the board
   list, a Supabase migration for the `boards` name check, tests.

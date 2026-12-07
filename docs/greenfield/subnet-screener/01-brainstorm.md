@@ -119,6 +119,10 @@ type them.
 | 4, before verify | `/emil:review-animations` (owner) | Strict review of any motion in the diff |
 | 4, end | `/emil:learn-taste` (owner) | Before the session is cleared: turns the owner's design corrections into rules in `web/DESIGN.md` |
 
+Session 4 is two sessions since the review (`07-review.md`, C4): 4a is
+the backend and the Pi rollout, 4b is the web page. Every Session 4
+skill above belongs to 4b.
+
 Not relevant here: `animate-expo`, `write-swift`, `ask-sonner`,
 `gestures`, `apple-design`, `animation-vocabulary`. If the plugin is
 not installed, say so and continue with the project's own design
