@@ -98,6 +98,32 @@ metrics are in the research folder kept outside the repo:
 `~/src/local/atlas-investor-dashboard/` (start with its `README.md`).
 Session 2 must read it.
 
+## Skills for the UI work
+
+The owner asked that the `emil` plugin (github.com/emilkowalski/skills,
+MIT, read at commit f2a50de on 2026-12-08) is used where it fits. It
+covers motion, polish and stress tests. `web/DESIGN.md` stays the
+authority on look; where a skill disagrees with it, `DESIGN.md` wins.
+Skills marked (owner) cannot be started by the agent: ask the owner to
+type them.
+
+| Session | Skill | Use |
+|---|---|---|
+| 2, design | `/emil:prototype` (owner) | Only if the table or detail panel layout cannot be settled in words |
+| 2, design | `/emil:pick-ui-library` (owner) | Before adding a dependency: sparklines, number display, the detail panel |
+| 4, build | `emil:emil-design-eng` | Hover, press and focus states, panel open and close |
+| 4, build | `emil:animate`, `emil:choreograph` | The change list entrance and the row detail panel only. A sorted data table is a high-frequency surface: do not animate re-sorts or value updates |
+| 4, before verify | `emil:break-ui` | Worst-case rows: long names, non-Latin symbols, missing and conflicting values, extreme percentages, zero flags, 160 rows |
+| 4, before verify | `emil:fix-layout-shift` | The board loads from Supabase after first paint. Needs `playwright-core`, Chrome and `ffmpeg` |
+| 4, before verify | `emil:mobile-native` | If the page must read well on a phone |
+| 4, before verify | `/emil:review-animations` (owner) | Strict review of any motion in the diff |
+| 4, end | `/emil:learn-taste` (owner) | Before the session is cleared: turns the owner's design corrections into rules in `web/DESIGN.md` |
+
+Not relevant here: `animate-expo`, `write-swift`, `ask-sonner`,
+`gestures`, `apple-design`, `animation-vocabulary`. If the plugin is
+not installed, say so and continue with the project's own design
+skills.
+
 ## Open questions
 
 - Is every v1 column public, including the lock profile? The owner
