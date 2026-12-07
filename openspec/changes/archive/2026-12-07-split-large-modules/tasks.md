@@ -30,5 +30,5 @@
 
 ## 6. Rollout (operator approval)
 
-- [ ] 6.1 Deploy to the Pi; one gate poll, one chain-head poll and one
+- [x] 6.1 Deploy to the Pi; one gate poll, one chain-head poll and one
       alerts pass end without a new failure

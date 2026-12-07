@@ -147,6 +147,7 @@ site code deploys to Vercel from `main`.
 | [`runtime-upgrade`](openspec/specs/runtime-upgrade/spec.md) | Brings Atlas up to date on the Pi, without an operator, when the live runtime spec changes, with every gate enforced in code rather than in a model prompt. |
 | [`signal-effectiveness-gate`](openspec/specs/signal-effectiveness-gate/spec.md) | Governs which alert classes are allowed to page the operator, by requiring every netuid-scoped class to be measured against the fleet baseline before it earns an instant tier and to keep being measured after it loses one. |
 | [`site-data-publish`](openspec/specs/site-data-publish/spec.md) | Composes the public subnt.dev boards from the Atlas stores on the Pi and publishes them to the hosted store the site reads, so that the site shows current Atlas data without a commit or a deploy. |
+| [`source-file-size`](openspec/specs/source-file-size/spec.md) | Defines the size limit on a source file (3,000 lines) and the rules a split of `atlas_live` or `atlas_telegram` follows. |
 | [`subnet-repo-fleet`](openspec/specs/subnet-repo-fleet/spec.md) | Maintain a chain-driven fleet of local subnet repository clones. |
 | [`subnt-dev-site`](openspec/specs/subnt-dev-site/spec.md) | Defines the subnt.dev site. |
 | [`subtensor-repo-tracking`](openspec/specs/subtensor-repo-tracking/spec.md) | Track the mainnet subtensor repository on the device. |
