@@ -93,9 +93,10 @@ Approved by the owner on 2026-12-08.
   metrics (dump impact, owner net flow). The snapshot layout in this
   change must be able to hold gated rows.
 
-Verified mechanisms, formulas and dropped metrics are in the research
-report kept outside the repo (see project memory
-`investor-dashboard-plan`). Session 2 must read it.
+Verified mechanisms, formulas, the TaoSwap field mapping and dropped
+metrics are in the research folder kept outside the repo:
+`~/src/local/atlas-investor-dashboard/` (start with its `README.md`).
+Session 2 must read it.
 
 ## Open questions
 
