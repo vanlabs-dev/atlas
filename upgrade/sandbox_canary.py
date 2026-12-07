@@ -24,7 +24,7 @@ SECRET_ENV = ("TELEGRAM", "ANTHROPIC", "HERMES", "GIT_SSH", "SSH_AUTH",
 def check(fn):
     try:
         return fn() is True
-    except Exception:  # noqa: BLE001 — a check that errors does not hold
+    except Exception:  # noqa: BLE001  (a check that errors does not hold)
         return False
 
 
