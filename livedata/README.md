@@ -19,15 +19,26 @@ discover_taoswap.py    contract discovery, keyless (budget 30 calls)
 discover_taostats.py   contract discovery, keyed (hard budget 40 calls,
                        paced through the ledger; run on the Pi)
 discovery_common.py    shared probe/report machinery (ATLAS-API-003/004/005)
-atlas_live.py          store, quota ledger, HTTP, pinned-schema validation,
-                       per-operation adapters, the fail-closed pipeline;
+atlas_live.py          HTTP and RPC calls, the fail-closed operation
+                       pipeline, the chain readers and the watch passes;
                        also the `poll-chain-head` CLI (scheduled live-spec
                        poll, keyless RPC first), `read-knobs` (read-only
-                       live knob read at one block), `CHAIN_READS` (every
-                       storage item read), live `spec_version` upgrade
-                       recording, and
+                       live knob read at one block), live `spec_version`
+                       upgrade recording, and
                        the `poll-gate` / `status` CLIs (emission-gate
-                       state + crossing events, change: gate-crossing-signal)
+                       state + crossing events, change: gate-crossing-signal).
+                       It imports every name of the four modules below
+                       back: use `atlas_live.<name>` (change:
+                       split-large-modules)
+atlas_live_base.py     errors, secrets, config, the store and its schema,
+                       audit and health records, the quota ledger
+atlas_live_postprocess.py  pinned-schema validation and the per-operation
+                       post-processors
+atlas_live_codec.py    `CHAIN_READS` (every storage item read),
+                       `EXPECTED_DEFAULTS`, storage-key derivation and the
+                       SCALE decoders
+atlas_live_gate.py     demand shares, the sides ledger and the panel
+                       snapshot, from values already read
 atlas_live_server.py   `atlas-live` stdio MCP server (twelve tools)
 atlas_probe.py         chain-read probe: `check` (upgrade preflight and
                        gate) and `watch` (hourly, pages probe-drift)

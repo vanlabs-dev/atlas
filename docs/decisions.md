@@ -1650,3 +1650,21 @@ not), a schema library (about 50 lines do it), and `global-error.tsx` in this
 change (it renders its own document without the site's stylesheet, so
 it is a design task of its own). Left open: `noUncheckedIndexedAccess` (93 errors, mostly in the
 home page's flight code) and a type check in the publisher.
+
+**2026-12-07, change `split-large-modules` (audit A2):** no source file
+is over 3,000 lines, and a test holds the limit. `livedata/atlas_live.py`
+went from 5,005 lines to 2,695: its plumbing, post-processors, codec and
+gate bookkeeping are now four modules. `telegram/atlas_telegram.py` went
+from 3,921 to 2,208: its plumbing, rendering and message text are now
+three. The code moved unchanged, checked line by line against the commit
+before, and the old module imports every moved name back by name, so no
+caller and no test changed. A split module never imports the file it
+came from: both files run as scripts, and an import back would load a
+second copy. A function stayed when a test sets a module global it reads
+(`http_get`, `_rpc_call`, the Telegram `resolve` and with it the
+adapters that open a store); for the adapters, the message builders
+moved instead. Rejected: a package with relative imports (every importer
+and unit path changes), a wildcard import back (it skips underscore
+names), and editing the tests to patch the new modules (the task was a
+move, and the tests are the proof that nothing changed). The fleet was
+not split: its largest file is 2,627 lines.

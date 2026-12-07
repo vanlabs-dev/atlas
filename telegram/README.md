@@ -5,10 +5,15 @@ Two halves with different owners:
 - **Inbound conversation** — the native NousResearch Hermes Telegram
   gateway, configured by the operator (`hermes gateway setup`). Atlas writes
   no gateway code; see [docs/operator-setup.md](docs/operator-setup.md).
-- **Outbound operational notifier** — [`atlas_telegram.py`](atlas_telegram.py),
-  the only code in this module. It turns events already produced by earlier
+- **Outbound operational notifier**: [`atlas_telegram.py`](atlas_telegram.py),
+  the file the units run. It turns events already produced by earlier
   phases into de-duplicated, secret-scrubbed alerts and records every
-  delivery.
+  delivery. Three modules hold its leaf code (change: split-large-modules):
+  `atlas_telegram_base.py` (store schema, constants, statuses, errors),
+  `atlas_telegram_render.py` (the `Message` type, layout, formats, links)
+  and `atlas_telegram_messages.py` (the text of each alert class).
+  `atlas_telegram` imports every name of the three back: use
+  `atlas_telegram.<name>`.
 
 Governing spec: PRD §12.11 (ATLAS-TG-001…006) and the accepted
 `telegram-integration` capability.

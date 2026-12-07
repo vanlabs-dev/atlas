@@ -20,10 +20,10 @@ All three are user units under `~/.config/systemd/user/` (linger is on).
   fails. Records upgrade events in `var/livedata/livedata.db` with their
   source. It no longer depends on the repotrack update.
 - **Probe.** Checks every storage item in `CHAIN_READS`
-  (`livedata/atlas_live.py`) against live runtime metadata at one
+  (`livedata/atlas_live_codec.py`) against live runtime metadata at one
   finalized block: the item exists, with the declared hashers and value
   type. For each item whose unset value Atlas substitutes, the runtime
-  default must equal `EXPECTED_DEFAULTS` in `livedata/atlas_live.py`
+  default must equal `EXPECTED_DEFAULTS` in `livedata/atlas_live_codec.py`
   (exact SCALE bytes). `watch` pages `probe-drift` once per new failing
   set and once when it clears. `check` is the upgrade preflight and gate.
 
