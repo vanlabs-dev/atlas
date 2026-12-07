@@ -172,15 +172,49 @@ class UnavailableTests(unittest.TestCase):
             self.assertTrue(os.path.exists(audit_path))
 
 
+class FileReadLimitTests(unittest.TestCase):
+    """The file tool reads a bounded part of a file (change:
+    mcp-server-base): a huge file in the clone cannot fill memory."""
+
+    def setUp(self):
+        import atlas_repo_server as srv
+        self.srv = srv
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.store = srv.RepoStore(
+            setup_tracking(self.tmp.name)["config_path"])
+
+    def limit(self, size):
+        saved = self.srv.atlas_mcp.MAX_FILE_BYTES
+        self.srv.atlas_mcp.MAX_FILE_BYTES = size
+        self.addCleanup(setattr, self.srv.atlas_mcp, "MAX_FILE_BYTES", saved)
+
+    def test_a_file_inside_the_limit_is_whole(self):
+        result = self.store.file("README.md", None, None)
+        self.assertEqual(result["status"], "ok")
+        self.assertFalse(result["truncated"])
+        self.assertEqual(result["total_lines"], 2)
+        self.assertNotIn("read limit", result["note"])
+
+    def test_a_file_over_the_limit_is_cut_at_a_line_and_says_so(self):
+        self.limit(30)  # the fixture README is two lines, 42 bytes
+        result = self.store.file("README.md", None, None)
+        self.assertEqual(result["status"], "ok")
+        self.assertTrue(result["truncated"])
+        self.assertEqual(result["content"], "# Fixture subtensor")
+        self.assertEqual((result["total_lines"], result["lines"]),
+                         (1, [1, 1]))
+        self.assertIn("read limit", result["note"])
+
+
 class ReadOnlySurfaceTests(unittest.TestCase):
     def setUp(self):
         with open(SERVER_SOURCE, "r", encoding="utf-8") as handle:
             self.source = handle.read()
 
     def test_import_allowlist(self):
-        allowed = {"datetime", "json", "os", "re", "sqlite3", "sys",
-                   "secrets", "typing", "__future__", "atlas_repo",
-                   "atlas_redact"}
+        allowed = {"json", "os", "re", "sqlite3", "sys", "typing",
+                   "__future__", "atlas_repo", "atlas_mcp"}
         imported = set()
         for node in ast.walk(ast.parse(self.source)):
             if isinstance(node, ast.Import):

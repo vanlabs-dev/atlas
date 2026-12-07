@@ -68,6 +68,52 @@ class ServerBase(td.DriverTestBase):
                            [call(1, name, arguments)])[1]
 
 
+class FileReadLimitTests(ServerBase):
+    """The file tool reads a bounded part of a file (change:
+    mcp-server-base): a huge file in a subnet repo cannot fill memory."""
+
+    def setUp(self):
+        super().setUp()
+        self.clone(1, "https://github.com/test/a")
+        import atlas_fleet_server as srv
+        self.srv = srv
+        self.store = srv.FleetStore(self.config_path)
+
+    def test_a_file_inside_the_limit_is_whole(self):
+        out = self.store.file(1, "README.md", None, None)
+        self.assertEqual(out["status"], "ok")
+        self.assertFalse(out["truncated"])
+        self.assertIn("fixture", out["content"])
+        self.assertNotIn("read limit", out["note"])
+
+    def test_a_file_over_the_limit_is_cut_and_says_so(self):
+        saved = self.srv.atlas_mcp.MAX_FILE_BYTES
+        self.srv.atlas_mcp.MAX_FILE_BYTES = 10  # the README is one longer line
+        self.addCleanup(setattr, self.srv.atlas_mcp, "MAX_FILE_BYTES", saved)
+        out = self.store.file(1, "README.md", None, None)
+        self.assertEqual(out["status"], "ok")
+        self.assertTrue(out["truncated"])
+        self.assertEqual((out["content"], out["total_lines"]), ("", 0))
+        self.assertIn("read limit", out["note"])
+
+
+class SurfaceTests(unittest.TestCase):
+    def test_the_server_imports_nothing_that_can_reach_out(self):
+        import ast
+        with open(SERVER, encoding="utf-8") as handle:
+            tree = ast.parse(handle.read())
+        imported = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imported.update(alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                imported.add(node.module or "")
+        self.assertEqual(imported, {
+            "__future__", "os", "sqlite3", "sys", "typing", "atlas_fleet",
+            "atlas_fleet_index", "atlas_fleet_mining", "atlas_repo",
+            "atlas_mcp"})
+
+
 class ToolListTests(ServerBase):
     def test_lists_the_read_only_tool_set(self):
         """Three code-search tools plus the three mining-triage tools added

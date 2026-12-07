@@ -10,6 +10,7 @@ nothing here knows a component's schema, config or credentials.
 | `atlas_secrets.py` | One list of registered secret values for the process (`register`), and `redact` / `redact_tree`: registered values, then the pattern rules of `inventory/atlas_redact.py`, one marker `[REDACTED]`. |
 | `atlas_time.py` | `utc_now()`: the ISO 8601 UTC timestamp every store row uses. |
 | `atlas_fs.py` | `atomic_write(path, text, private=False)`: replace a file whole. |
+| `atlas_mcp.py` | The base of the four MCP servers: JSON-RPC framing over stdio, the handshake, the error shape, the call log, and `read_text_lines` (a file tool reads at most 2 MiB). A server keeps its tool table and its `handle_tool_call`. |
 
 ## Use
 
@@ -38,8 +39,12 @@ def open_store(db_path):
 - **Register a secret, do not pass it around.** A value registered by one
   component is stripped by every component in the process, and the
   Telegram send check refuses it.
-- **Not used by** the four MCP servers (their import lists are pinned by
-  tests) and the inventory collector (it runs from its own directory).
+- **The MCP servers import `atlas_mcp` only.** Their import lists are
+  pinned by tests, and `atlas_mcp` itself is pinned to modules that
+  cannot start a process, open a connection or open a database. Do not
+  import `atlas_store` or `atlas_secrets` from it.
+- **Not used by** the inventory collector (it runs from its own
+  directory).
 
 ## Retention
 

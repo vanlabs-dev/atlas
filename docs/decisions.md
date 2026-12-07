@@ -1603,3 +1603,15 @@ and config keys; the policy file names them. Rejected: deduplicating
 limits into the shared step (some follow rules a plain age cannot
 express). Pruning stops the files from growing and does not shrink them;
 a `VACUUM` is a separate operator step.
+
+**2026-12-07, change `mcp-server-base` (audit Q1, P4):** the four MCP
+servers answer the protocol through one module, `common/atlas_mcp.py`:
+framing, handshake, error shape, call log. Each server keeps its tool
+table and its dispatch function, which is where its argument checks are.
+Functions, not a base class: the dispatch functions differ on purpose and
+were not to be rewritten. The base is pinned by a test to imports that
+cannot reach out, because every read-only server loads it. Two behaviour
+changes ride along: every server now redacts an error message (only the
+live-data server did), and `repo_file` and `fleet_file` read at most
+2 MiB of a file and mark a larger one as truncated. Rejected: refusing a
+large file (its first part is still evidence).

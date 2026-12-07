@@ -35,13 +35,11 @@ Hermes registration (stdio MCP server, alongside atlas-kb):
 
 from __future__ import annotations
 
-import datetime
 import json
 import os
 import re
 import sqlite3
 import sys
-import secrets as secretsmod
 from typing import Any, Dict, List, Optional
 
 _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -49,20 +47,12 @@ _REPO_ROOT = os.path.dirname(_MODULE_DIR)
 sys.path.insert(0, _MODULE_DIR)
 
 import atlas_repo as arp  # noqa: E402  (stdlib-pure at import time)
-sys.path.insert(0, os.path.join(_REPO_ROOT, "inventory"))
-import atlas_redact  # noqa: E402  (shared redaction rules; re/typing only)
+sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
+import atlas_mcp  # noqa: E402  (framing, call log, error shape; no I/O imports)
 
 SERVER_NAME = "atlas-repo"
 SERVER_VERSION = "0.1.0"
-PROTOCOL_VERSION = "2025-06-18"
-SUPPORTED_PROTOCOL_VERSIONS = ("2024-11-05", "2025-03-26", "2025-06-18")
 
-PARSE_ERROR = -32700
-METHOD_NOT_FOUND = -32601
-INVALID_PARAMS = -32602
-
-AUDIT_FILE_NAME = "tool-audit.jsonl"
-AUDIT_MAX_BYTES = 5 * 1024 * 1024
 DEFAULT_MAX_RESULTS = 3
 MAX_MAX_RESULTS = 10
 DEFAULT_CHANGES_LIMIT = 5
@@ -140,26 +130,11 @@ TOOLS: List[Dict[str, Any]] = [
 ]
 
 
-def _correlation_id() -> str:
-    return secretsmod.token_hex(6)
-
-
-def _utc_now() -> str:
-    return datetime.datetime.now(tz=datetime.timezone.utc).isoformat()
-
-
 def structured_error(category: str, message: str,
                      retry_safe: bool) -> Dict[str, Any]:
     """ATLAS-TOOL-002 error payload (returned as tool content)."""
-    return {
-        "error": {
-            "category": category,
-            "component": SERVER_NAME,
-            "retry_safe": retry_safe,
-            "message": message,
-            "correlation_id": _correlation_id(),
-        }
-    }
+    return atlas_mcp.structured_error(SERVER_NAME, category, message,
+                                      retry_safe)
 
 
 class RepoStore:
@@ -286,9 +261,7 @@ class RepoStore:
                 "not-found", "no file %r at the tracked commit — use a "
                 "path from a repo_search result" % rel, retry_safe=False)
         try:
-            with open(abs_path, "r", encoding="utf-8",
-                      errors="replace") as handle:
-                lines = handle.read().splitlines()
+            lines, truncated = atlas_mcp.read_text_lines(abs_path)
         except OSError as exc:
             return structured_error("store-error", str(exc),
                                     retry_safe=True)
@@ -303,8 +276,10 @@ class RepoStore:
             "total_lines": total,
             "lines": [start, end],
             "content": "\n".join(lines[start - 1:end]),
+            "truncated": truncated,
             "note": "Content at the local tracked commit — cite path and "
-                    "commit_sha.",
+                    "commit_sha."
+                    + (atlas_mcp.TRUNCATED_NOTE if truncated else ""),
         }
 
     def changes(self, limit: int) -> Dict[str, Any]:
@@ -393,36 +368,9 @@ class RepoStore:
         return info
 
 
-def audit_params(params: Optional[Dict[str, Any]]) -> Dict[str, str]:
-    """Tool arguments as the audit line stores them: redacted by the shared
-    oracle first, then capped, so a cap can never cut a secret in half and
-    hide it from the redactor (audit WP14, B10)."""
-    return {key: atlas_redact.redact(str(value))[:120]
-            for key, value in (params or {}).items()}
-
-
-class AuditLog:
-    """Append-only, size-capped, redacted call log (ATLAS-TOOL-004)."""
-
-    def __init__(self, path: str):
-        self.path = path
-
-    def record(self, tool: str, params: Dict[str, Any],
-               outcome: str) -> None:
-        try:
-            os.makedirs(os.path.dirname(self.path), exist_ok=True)
-            if (os.path.exists(self.path)
-                    and os.path.getsize(self.path) > AUDIT_MAX_BYTES):
-                os.replace(self.path, self.path + ".1")
-            with open(self.path, "a", encoding="utf-8") as handle:
-                handle.write(json.dumps({
-                    "timestamp": _utc_now(),
-                    "tool": tool,
-                    "params": audit_params(params),
-                    "outcome": outcome,
-                }) + "\n")
-        except OSError:
-            pass  # auditing must never break the tool path
+# The call log and its redaction live once, in common/atlas_mcp.py.
+audit_params = atlas_mcp.audit_params
+AuditLog = atlas_mcp.AuditLog
 
 
 def handle_tool_call(store: RepoStore, audit: AuditLog, name: str,
@@ -467,62 +415,17 @@ def handle_tool_call(store: RepoStore, audit: AuditLog, name: str,
             "invalid", "unknown tool: %r (available: %s)"
             % (name, ", ".join(tool["name"] for tool in TOOLS)),
             retry_safe=False)
-    audit.record(name, arguments,
-                 payload.get("status", "error")
-                 if "error" not in payload else
-                 payload["error"]["category"])
+    audit.record(name, arguments, atlas_mcp.outcome(payload))
     return payload
 
 
 def handle_message(store: RepoStore, audit: AuditLog,
                    message: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    method = message.get("method")
-    request_id = message.get("id")
-    if not isinstance(method, str):
-        return None
-    if method.startswith("notifications/"):
-        return None
-    if method == "initialize":
-        params = message.get("params") or {}
-        requested = params.get("protocolVersion")
-        version = (requested if requested in SUPPORTED_PROTOCOL_VERSIONS
-                   else PROTOCOL_VERSION)
-        return _result(request_id, {
-            "protocolVersion": version,
-            "capabilities": {"tools": {}},
-            "serverInfo": {"name": SERVER_NAME,
-                           "version": SERVER_VERSION},
-        })
-    if method == "ping":
-        return _result(request_id, {})
-    if method == "tools/list":
-        return _result(request_id, {"tools": TOOLS})
-    if method == "tools/call":
-        params = message.get("params") or {}
-        name = params.get("name")
-        arguments = params.get("arguments") or {}
-        if not isinstance(name, str) or not isinstance(arguments, dict):
-            return _error(request_id, INVALID_PARAMS,
-                          "tools/call needs a name and an arguments "
-                          "object")
-        payload = handle_tool_call(store, audit, name, arguments)
-        return _result(request_id, {
-            "content": [{"type": "text", "text": json.dumps(payload)}],
-            "isError": "error" in payload,
-        })
-    if request_id is not None:
-        return _error(request_id, METHOD_NOT_FOUND,
-                      "method not supported: %s" % method)
-    return None
-
-
-def _result(request_id: Any, result: Dict[str, Any]) -> Dict[str, Any]:
-    return {"jsonrpc": "2.0", "id": request_id, "result": result}
-
-
-def _error(request_id: Any, code: int, message: str) -> Dict[str, Any]:
-    return {"jsonrpc": "2.0", "id": request_id,
-            "error": {"code": code, "message": message}}
+    return atlas_mcp.handle_message(
+        SERVER_NAME, SERVER_VERSION, TOOLS,
+        lambda name, arguments: handle_tool_call(store, audit, name,
+                                                 arguments),
+        message)
 
 
 def _audit_path(config_path: str) -> str:
@@ -531,32 +434,15 @@ def _audit_path(config_path: str) -> str:
         base = os.path.dirname(arp._resolve(_REPO_ROOT, config["db"]))
     except arp.FatalRepoError:
         base = os.path.join(_REPO_ROOT, "var", "repotrack")
-    return os.path.join(base, AUDIT_FILE_NAME)
+    return os.path.join(base, atlas_mcp.AUDIT_FILE_NAME)
 
 
 def serve(config_path: str = arp.CONFIG_FILE, stdin: Any = None,
           stdout: Any = None) -> None:
-    stdin = stdin if stdin is not None else sys.stdin
-    stdout = stdout if stdout is not None else sys.stdout
     store = RepoStore(config_path)
     audit = AuditLog(_audit_path(config_path))
-    for line in stdin:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            message = json.loads(line)
-        except ValueError:
-            response: Optional[Dict[str, Any]] = _error(
-                None, PARSE_ERROR, "invalid JSON")
-        else:
-            response = (handle_message(store, audit, message)
-                        if isinstance(message, dict) else
-                        _error(None, PARSE_ERROR,
-                               "expected a JSON-RPC object"))
-        if response is not None:
-            stdout.write(json.dumps(response) + "\n")
-            stdout.flush()
+    atlas_mcp.serve(
+        lambda message: handle_message(store, audit, message), stdin, stdout)
 
 
 if __name__ == "__main__":
