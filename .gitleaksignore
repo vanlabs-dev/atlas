@@ -1,0 +1,21 @@
+# Old findings that are not secrets, one fingerprint each
+# (commit:file:rule:line). A fingerprint hides that one finding in that
+# one commit. A new finding, or the same line in a new commit, still
+# fails. The classes of public values are in .gitleaks.toml.
+
+# backup/tests/test_backup.py: a made-up restic password in a test
+30f4b48e3552244e45a4fd8aa3aa1aec5c84aa2f:backup/tests/test_backup.py:generic-api-key:26
+# hardening/tests/test_evidence.py: a planted key the evidence redaction must find
+9ce4842d80dbc1968ffd0f99331d3e6b6663249f:hardening/tests/test_evidence.py:generic-api-key:74
+# hermes/memory/tests/test_checks.py: a made-up key the memory check must find
+95c664d63ac19cdc935d4b5433490aa098d7a112:hermes/memory/tests/test_checks.py:generic-api-key:115
+# inventory/tests/test_redaction.py: a made-up key the redaction test must mask
+facfa92f51a5b0af27c1dd8bcdf3801ea4e5e74e:inventory/tests/test_redaction.py:generic-api-key:53
+# knowledge/corpus/SOURCES.md: a file name next to the word key, not a value
+a03e48323073a19e5798683c29b813392ec31924:knowledge/corpus/SOURCES.md:generic-api-key:24
+# knowledge/tests/test_import_surface.py: words in a docstring, not a value
+006688cbc30060b73b63c8df54747391af93a34c:knowledge/tests/test_import_surface.py:generic-api-key:1
+# telegram/tests/test_delivery_reliability.py: a made-up bot token in a test
+e5ca1768a710fdc64f3d2d85c64cba3ee43a2c44:telegram/tests/test_delivery_reliability.py:generic-api-key:294
+# telegram/tests/test_health.py: a made-up bot token in a test
+808dcc85032bd69b24784fc38be5b770baf3b0ae:telegram/tests/test_health.py:generic-api-key:293

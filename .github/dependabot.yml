@@ -3,8 +3,8 @@
 # author. The workflows pin each action to a commit; Dependabot proposes
 # the new commit and its version comment together.
 #
-# It cannot see the versions that workflow steps install by hand (ruff,
-# jsonschema, gitleaks in tests.yml). Update those by hand.
+# It cannot see the versions that workflow steps install by hand (ruff and
+# gitleaks in tests.yml). Update those by hand.
 version: 2
 updates:
   - package-ecosystem: "github-actions"

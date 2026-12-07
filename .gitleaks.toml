@@ -1,0 +1,31 @@
+# Secret scan rules for this repository. gitleaks reads this file by
+# itself: the commit hook (tools/git-hooks/gitleaks-staged), the two jobs'
+# push gates and the CI history scan all use it.
+#
+# The default rules stay on. Each entry below names one class of value
+# that is not a secret. A single old finding that fits no class goes in
+# .gitleaksignore by fingerprint, so a new finding of the same kind still
+# fails.
+title = "Atlas"
+
+[extend]
+useDefault = true
+
+# A Bittensor address (SS58, 48 characters) is a public key. Fixtures and
+# snapshots hold many.
+[[allowlists]]
+description = "SS58 address: a public key"
+regexes = ['''^5[1-9A-HJ-NP-Za-km-z]{47}$''']
+
+# livedata/config.json pins chain storage keys: public hex, in that file
+# only. Raw hex elsewhere still fails, because a seed looks the same.
+[[allowlists]]
+description = "Pinned chain storage keys"
+condition = "AND"
+paths = ['''^livedata/config\.json$''']
+regexes = ['''^0x[0-9a-f]{64,}$''']
+
+# Planted fake secrets that the inventory redaction tests must find.
+[[allowlists]]
+description = "Planted fakes for the redaction tests"
+paths = ['''^inventory/tests/fixtures/''']
