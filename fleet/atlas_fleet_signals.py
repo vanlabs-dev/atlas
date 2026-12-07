@@ -48,6 +48,7 @@ sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
 
 import atlas_bounds  # noqa: E402  (shared plumbing: standard library only)
 import atlas_secrets  # noqa: E402
+from atlas_chain import BLOCK_SECONDS_MEASURED  # noqa: E402
 import atlas_store  # noqa: E402
 from atlas_time import utc_now as _utc_now  # noqa: E402
 
@@ -1670,10 +1671,9 @@ RULES_VERSION = 2
 GRACE = datetime.timedelta(hours=LATE_GRACE_HOURS)
 # Margin around a registration time read off block anchors.
 REG_MARGIN = datetime.timedelta(hours=1)
-# Seconds per block, used only to extrapolate past the recorded anchors.
-# Measured at 12.015 s over 1,496 panel_snapshot anchors (2026-08-31 to
-# 2026-11-03). An assumption outside that range, not a chain fact.
-BLOCK_SECONDS_ASSUMED = 12.015
+# Seconds per block, used only to extrapolate past the recorded anchors:
+# the measured mean in common/atlas_chain.py.
+BLOCK_SECONDS_ASSUMED = BLOCK_SECONDS_MEASURED
 
 R_NO_VECTOR = "no-vector"
 R_NO_PRICE = "no-price"

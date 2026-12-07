@@ -64,6 +64,7 @@ _REPO_ROOT = os.path.dirname(_MODULE_DIR)
 sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
 
 import atlas_fs  # noqa: E402  (shared plumbing: standard library only)
+from atlas_chain import BLOCKS_PER_DAY  # noqa: E402
 import atlas_secrets  # noqa: E402
 from atlas_time import utc_now as _utc_now  # noqa: E402
 
@@ -77,7 +78,6 @@ MODEL_VERSION = 3
 # otherwise never re-run against clones that have not moved.
 SCAN_VERSION = "4"
 
-BLOCKS_PER_DAY = 7200  # 12s blocks
 DAYS_PER_MONTH = 30.0
 RAO = 1e9
 U16_MAX = 65535

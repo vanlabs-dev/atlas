@@ -7,7 +7,8 @@ export interface BlockAnchor {
   at: string;
 }
 
-// Bittensor seals a block every 12 seconds.
+// Bittensor seals a block every 12 seconds. The same figure as BLOCK_SECONDS
+// in common/atlas_chain.py; tools/tests/test_block_time.py compares the two.
 export const BLOCK_MS = 12_000;
 
 /**

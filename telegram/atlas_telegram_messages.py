@@ -18,6 +18,7 @@ from atlas_telegram_base import (
     _COMMIT_NOISE_PREFIXES, _COMMIT_HIGH_PREFIXES, _RELEASE_KEYWORDS,
     _PROTOCOL_KEYWORDS, redact,
 )
+from atlas_chain import BLOCKS_PER_DAY
 from atlas_time import utc_now as _utc_now
 
 from atlas_telegram_render import (
@@ -917,7 +918,6 @@ def _switch_body_line(base_item: str, new_value: str) -> Optional[str]:
             "subnets.")
 
 
-BLOCKS_PER_DAY = 7200
 U16_MAX = 65535
 
 

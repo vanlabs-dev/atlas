@@ -1680,3 +1680,18 @@ behaviour change), a row in the store (none of the four paths holds a connection
 fleet store), and an alert (a read that must page needs a
 health check of its own). The fifth handler the audit named went with
 `subnt/`.
+
+**2026-12-07, change `one-block-time` (audit A5):** the chain's block
+time is written once, in `common/atlas_chain.py`, as two named figures.
+The target (12 s, 7,200 blocks a day) turns a count of blocks into days
+and an amount per block into an amount per day; the chain's own
+parameters count days that way. The measured mean (12.015 s) only
+places a block on the clock away from a recorded block time. The audit
+read the two as one quantity with a 0.125% disagreement; they answer
+two questions, and one number for both would make one of them worse.
+No stored or shown figure changes. A test fails when another Python
+module writes a block time as a number, and when the site's `BLOCK_MS`
+differs from the target. Rejected: one figure for everything, and a
+generated file for the site (one constant does not justify a build
+step). Left open: whether the mining screen's emission per day should
+use the measured rate, which is a model decision.
