@@ -1,0 +1,113 @@
+# subnet-screener: brainstorm
+
+Date: 2026-12-08. Session 1 of the greenfield lifecycle.
+
+## Goal
+
+Add one full-width page at `/screener` on subnt.dev that a subnet
+investor or swing trader (holds for days to weeks) reviews daily. It
+shows per-subnet metrics that follow how dTAO works on mainnet now: pool
+depth, flows, emission sell supply, gate position, deregistration risk
+and locks. The home page and the four boards stay as they are; the home
+page links to the screener.
+
+This is the first of several changes. It ships the public table and
+starts the history that later metrics need.
+
+## Success signals
+
+- The owner opens `/screener` daily and finds changes worth reading.
+- Every number states its block or read time and traces to one formula.
+- A stale or conflicting input shows as unavailable, never as a number.
+- History accumulates from the first run, one row per subnet per pass.
+- The "new since yesterday" list shows real state changes, not noise.
+
+## Constraints and non-goals
+
+- Python standard library only on the Pi. The site is the existing
+  Next.js project in `web/` and follows `web/DESIGN.md`.
+- Data reaches the site only through `sitedata` (allowlist, scrub,
+  Supabase `boards` table). No wallet address is published.
+- Fail closed: a chain cross-check mismatch marks the row conflicting.
+- Not in this change: the daily scan of all stake, dump impact, owner
+  net flow, wallet clusters, coordination detection, the event ledger,
+  the Supporter section, payments.
+- Never in scope: portfolio views or anything tied to the owner's own
+  wallets. Analysis of other wallets comes in later changes.
+- No composite score. Metrics show raw values and percentile ranks
+  until history allows a test against later returns.
+- Two external analytics sites were read for ideas only. No data,
+  layout or copy is taken from them.
+
+## Options considered
+
+Data source:
+
+1. TaoSwap snapshot plus chain checks (chosen). One hourly call to
+   `/v2/subnets/`, already schema-pinned, carries nearly every input.
+   Pool reserves, moving price and protocol alpha are also read from
+   the chain at the same block as a cross-check. Smallest build; one
+   provider for the rest.
+2. Chain only. No provider dependence, but about a dozen new storage
+   decoders that must survive weekly runtime upgrades. Two to three
+   times the work.
+
+First slice:
+
+1. Table v1 plus history (chosen).
+2. Include the holder scan, so dump impact and owner flow ship at
+   once. Larger, and the scan size on the Pi is untested.
+3. Backend only, page later.
+
+Page shape:
+
+1. Network strip, change list, then one sortable table (chosen).
+2. Table only.
+3. Ranked shortlists above the table.
+
+Location: a new route (chosen) or replacing the home page.
+
+## Chosen direction
+
+Approved by the owner on 2026-12-08.
+
+- Route `/screener`. Layout: a network strip (root regime margin,
+  breadth, TAO price, gate bar), a "new since yesterday" list, then one
+  full-width sortable table with one row per subnet. A row opens a
+  detail panel.
+- Columns: price trend (7 and 30 days, drawdown, against the median),
+  slippage for 10, 100 and 1,000 TAO both ways, non-protocol net TAO
+  flow, structural sell supply against chain buys, gate margin,
+  deregistration rank with liquidation value against spot, lock profile
+  (locked share, perpetual or decaying, 30-day unlock), flags.
+- Flags: owner share raised, emission diverted to another subnet's
+  gamma, miner burn above 50%, emission or registration switched off,
+  netuid re-registered, gate crossing, ownership contested.
+- Backend: an hourly Pi job stores the per-subnet snapshot and runs
+  the chain cross-check. `sitedata` composes a fifth board, `screener`.
+- Later changes, in order: holder scan with dump impact and owner net
+  flow; the Supporter section; the event ledger; validation of metrics
+  against later returns.
+- Supporter (later): a login-backed section. Access is granted by hand
+  at first, with no payment code. It holds wallet-level detail and some
+  metrics (dump impact, owner net flow). The snapshot layout in this
+  change must be able to hold gated rows.
+
+Verified mechanisms, formulas and dropped metrics are in the research
+report kept outside the repo (see project memory
+`investor-dashboard-plan`). Session 2 must read it.
+
+## Open questions
+
+- Is every v1 column public, including the lock profile? The owner
+  chose "wallet detail plus some metrics" for Supporter; the assumed
+  split is that only dump impact and owner net flow are gated.
+- Which flags can v1 read without the event ledger? Transfers switched
+  off, owner coldkey swap and Null consensus mode need a chain read or
+  a filtered event call each.
+- The exact emitting set for the root regime sum (estimate today:
+  between 1.01 and 1.11).
+- Snapshot retention: hourly rows for 90 days and one daily row
+  forever is the proposed rule.
+- The `sitedata` rule "never list any address" must be reworded to
+  cover public boards only before the Supporter change, not in this one.
