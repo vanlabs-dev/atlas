@@ -19,7 +19,7 @@
 
 ## 4. Rollout (operator approval)
 
-- [ ] 4.1 Deploy to the Pi; `systemctl --user show` gives
+- [x] 4.1 Deploy to the Pi; `systemctl --user show` gives
       `NoNewPrivileges=yes` and `PrivateTmp=yes` for the three units
 - [ ] 4.2 One site publish, one chain-head poll and one alerts pass end
       with exit 0

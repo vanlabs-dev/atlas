@@ -18,4 +18,4 @@
 
 ## 4. Rollout
 
-- [ ] 4.1 After the Vercel deploy: `/robots.txt` and `/sitemap.xml` answer 200 on `www.subnt.dev`, and `/fleet` holds its canonical link
+- [x] 4.1 After the Vercel deploy: `/robots.txt` and `/sitemap.xml` answer 200 on `www.subnt.dev`, and `/fleet` holds its canonical link
