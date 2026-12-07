@@ -19,7 +19,7 @@ mining screen and does not define its metrics.
 
 The screen is specified in
 [`docs/design/2026-08-07-mining-triage-design.md`](design/2026-08-07-mining-triage-design.md)
-and `openspec/changes/mining-triage/`, and it is the authority on ranking,
+and `openspec/specs/mining-triage/spec.md`, and it is the authority on ranking,
 entrant income, concentration, and cut rules. It reads **chain storage
 directly** (`SubnetworkN`, `Incentive`, `MinerBurned`, `CollateralLockShare`
 via `livedata/atlas_live.py`), so several traps below — the empty
@@ -203,7 +203,7 @@ The correct entrant model is the spec's, not a share-of-pool filter: report an
 **entrant figure under a stated parity assumption** (pool shared among
 `earner_count + 1`), alongside what a current earner receives, plus the
 displacement rank. See
-`openspec/changes/mining-triage/specs/mining-triage/spec.md`.
+`openspec/specs/mining-triage/spec.md`.
 
 The lesson worth keeping: **a provider's role label is not a payment rule.**
 Verify what a field gates before filtering on it.

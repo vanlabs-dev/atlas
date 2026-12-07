@@ -159,10 +159,12 @@ text before it is stored.
 The rewrite SHALL be cached by a hash of the model input and the prompt
 version, so a repeat of the same content makes no second call. The pass SHALL
 use the local `claude` CLI with the subscription it is logged in with, the
-same login the runtime upgrade job uses. It SHALL introduce no API key,
-provider endpoint or model id into Atlas code or configuration; the CLI's
-default model is used. A `rewrite.enabled` switch of `false` SHALL restore
-template-only sending with no other change.
+same login the runtime upgrade job uses. It SHALL introduce no API key or
+provider endpoint into Atlas code or configuration, and SHALL name no model
+id in code. The model SHALL be passed as `--model` from
+`tools/claude-model.json`, because the locked-down call ignores the settings
+files (operator decision 2026-11-27: Opus 5.5). A `rewrite.enabled` switch
+of `false` SHALL restore template-only sending with no other change.
 
 #### Scenario: Same content, one call
 
@@ -173,6 +175,12 @@ template-only sending with no other change.
 
 - **WHEN** `rewrite.enabled` is set to `false`
 - **THEN** the next scan sends template alerts and makes no model call
+
+#### Scenario: Model is pinned
+
+- **WHEN** a rewrite call is built
+- **THEN** its argv carries `--model` with the value of
+  `tools/claude-model.json`
 
 ### Requirement: The pass is observable
 

@@ -84,15 +84,16 @@ flowchart LR
     REPO --> TG
     TG --> PHONE
     HERMES --> PHONE
-    FLEET -. fixture export .-> WEB
-    LIVE -. fixture export .-> WEB
+    FLEET -. hourly publish .-> WEB
+    LIVE -. hourly publish .-> WEB
 ```
 
 Each component writes its own SQLite store under the gitignored `var/` and
 exposes read-only MCP tools to Hermes: `atlas-kb`, `atlas-repo`, `atlas-live`
 and `atlas-fleet`. Scheduled work runs as user-level systemd timers. The
-subnt.dev site reads a scrubbed, read-only fixture export of the fleet and
-livedata stores, and deploys to Vercel from `main`.
+subnt.dev site reads scrubbed public boards that `sitedata/` builds from the
+stores and publishes to Supabase each hour. New data needs no deploy. The
+site code deploys to Vercel from `main`.
 
 ## Components
 
@@ -111,7 +112,7 @@ livedata stores, and deploys to Vercel from `main`.
 | [`inventory/`](inventory/README.md) | Read-only device inventory collector |
 | [`hardening/`](hardening/README.md) | Read-only security-posture assessor and the operator-approved apply scripts |
 | [`backup/`](backup/README.md) | Nightly encrypted restic backup of the stores and Hermes state to Google Drive |
-| [`tools/`](tools/) | Repository tooling: the test runner, the Pi deploy and this README generator |
+| [`tools/`](tools/README.md) | Repository tooling: the test runner, the Pi deploy and this README generator |
 | [`web/`](web/README.md) | The subnt.dev site: Next.js pages over a typed data layer |
 | [`sitedata/`](sitedata/README.md) | Builds the public subnt.dev boards from the stores and publishes them to Supabase hourly |
 <!-- END:components -->
@@ -123,6 +124,7 @@ livedata stores, and deploys to Vercel from `main`.
 |---|---|
 | [`agent-voice`](openspec/specs/agent-voice/spec.md) | One voice for every operator-facing surface. |
 | [`alert-plain-rewrite`](openspec/specs/alert-plain-rewrite/spec.md) | Rewrite paged Telegram alerts in plain language with a model pass whose output is checked by code, and fall back to the deterministic template whenever the check or the call fails. |
+| [`chain-grounding`](openspec/specs/chain-grounding/spec.md) | Defines the hourly grounding job that publishes `GROUNDING.md`. |
 | [`chain-read-probe`](openspec/specs/chain-read-probe/spec.md) | Proves that every storage item Atlas reads still exists on the live chain with the expected shape, so a runtime rename or removal is caught instead of read silently as a default. |
 | [`clone-file-containment`](openspec/specs/clone-file-containment/spec.md) | Defines how Atlas resolves and reads files inside the clones it does not control, the subnet fleet clones and the subtensor clone, so that a committed symlink can never make Atlas read, index or serve a file through a link or outside the clone. |
 | [`device-inventory`](openspec/specs/device-inventory/spec.md) | Collect a read-only inventory of the target device (hardware, OS, users, services, listening ports) as a redacted, schema-valid record. |
@@ -235,7 +237,8 @@ one. Secrets live only in `.env` and never in the repository, logs or output.
 
 | Read | For |
 |---|---|
-| [`prd.md`](prd.md) | Product requirements, the source of truth |
+| [`openspec/specs/`](openspec/specs/) | The accepted specs: what the system must do today |
+| [`prd.md`](prd.md) | The original product requirements (2026-07 to 2026-08), kept as history |
 | [`docs/decisions.md`](docs/decisions.md) | Decisions and acceptance records, dated |
 | [`docs/runtime-upgrade.md`](docs/runtime-upgrade.md) | How the unattended runtime upgrade works and what it may edit |
 | [`docs/emission-metrics.md`](docs/emission-metrics.md) | How to read TaoSwap emission fields, checked against live data |
@@ -262,7 +265,7 @@ one. Secrets live only in `.env` and never in the repository, logs or output.
 
 Phases 0 to 5 are complete and running on the device. Phase 6, an operator
 monitoring frontend, is blocked on open requirements questions. The public
-subnt.dev site (`web/`) is live from fixtures; it is separate from Phase 6. No
-OpenSpec change is active. This README states no live chain values on purpose: they go stale in
-hours. The current figures are in the knowledge corpus and the records in
-[`docs/decisions.md`](docs/decisions.md).
+subnt.dev site (`web/`) is live and separate from Phase 6. `openspec list`
+shows the changes in progress. This README states no live chain values on
+purpose: they go stale in hours. The current figures are in the knowledge
+corpus and the records in [`docs/decisions.md`](docs/decisions.md).

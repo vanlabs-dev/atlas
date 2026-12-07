@@ -42,7 +42,7 @@ config.json            operator-approved contract: endpoints, freshness
                        envelopes, budgets, tolerance (gates 2.3/4.3/5.3);
                        `gate_signal` block (kill-switch, pinned storage
                        keys, hysteresis policy)
-tests/                 fixture-provider suite (68 tests, off-device)
+tests/                 fixture-provider suite (off-device)
 ```
 
 ## The pipeline (every live call)

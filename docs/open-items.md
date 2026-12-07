@@ -9,9 +9,12 @@ acting on it.
 - **Hermes script cleanup.** After the first real runtime upgrade, delete
   `atlas_live_spec.py` from the Hermes scripts directory (task 7.4 of the
   runtime upgrade).
-- **Stale units.** Old disabled copies of the repotrack and fleet units remain
-  in `/etc/systemd/system/`. Cleanup is a planned separate change, together
-  with moving the reader wrapper back into the repository.
+- **Reader wrapper leftovers.** The Hermes MCP entries start the repo
+  servers directly since 2026-12-07 (change `pi-deploy-step`). The retired
+  wrapper's files are still on the Pi: move
+  `~/.local/lib/atlas-maintenance-control` aside and remove
+  `~/.config/atlas-maintenance/readers.json` and
+  `~/.local/state/atlas-readers/` (task 4.3 of that change).
 
 ## Before the next proposal
 

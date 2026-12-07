@@ -16,9 +16,10 @@ only Python and `git`.
   and kept current with `git pull`. This is the live working tree. No files
   are copied across.
 - Scheduled work runs as user-level systemd units in
-  `.config/systemd/user/` with linger on: `atlas-repotrack-update`,
-  `atlas-poll-chain-head`, `atlas-probe`, `atlas-upgrade`, `atlas-fleet`, and
-  the masked `atlas-subnt`. Only `atlas-dashboard.service` and the
+  `.config/systemd/user/` with linger on. The Schedule table in the
+  [README](../README.md#schedule) lists every timer; it is generated from
+  the unit files. `atlas-subnt` is masked on purpose. Only
+  `atlas-dashboard.service` and the
   `atlas-notify-failure-sys@.service` template are system units
   (`SYSTEM_UNITS` in `tools/atlas_deploy.py`). The unit files live in each
   component's `systemd/` directory. The README schedule table is generated

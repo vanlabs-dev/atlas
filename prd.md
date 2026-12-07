@@ -1,5 +1,12 @@
 # Atlas Product Requirements Document
 
+> **Status: historical.** This is the requirements draft of 2026-07-11, last
+> edited 2026-08-10. It is not kept current and it is not the source of
+> truth. The accepted specs in [`openspec/specs/`](openspec/specs/) state
+> what the system must do today, and [`docs/decisions.md`](docs/decisions.md)
+> records what changed and why. Read this document for the original intent
+> and for the open questions in section 21.
+
 **Document type:** Product Requirements Document (PRD)  
 **Product:** Atlas  
 **Status:** Draft for requirements review and OpenSpec decomposition  

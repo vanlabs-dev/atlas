@@ -2,7 +2,8 @@
 
 ## Purpose
 Defines the subnt.dev site: a public page set that explains Atlas and lets
-the owner glance at Atlas data, built on a typed data layer with fixtures.
+the owner glance at Atlas data, built on a typed data layer that reads the
+published boards and falls back to committed fixtures.
 
 ## Requirements
 
