@@ -110,7 +110,7 @@ site code deploys to Vercel from `main`.
 | [`inventory/`](inventory/README.md) | Read-only device inventory collector |
 | [`hardening/`](hardening/README.md) | Read-only security-posture assessor and the operator-approved apply scripts |
 | [`backup/`](backup/README.md) | Nightly encrypted restic backup of the stores and Hermes state to Google Drive |
-| [`common/`](common/README.md) | Shared plumbing: the one store opener, env reader, secret redaction, time and file helpers |
+| [`common/`](common/README.md) | Shared plumbing: the one store opener, env reader, secret redaction, bounded reads, block time, the MCP server base, time and file helpers |
 | [`tools/`](tools/README.md) | Repository tooling: the test runner, the Pi deploy and this README generator |
 | [`web/`](web/README.md) | The subnt.dev site: Next.js pages over a typed data layer |
 | [`sitedata/`](sitedata/README.md) | Builds the public subnt.dev boards from the stores and publishes them to Supabase hourly |

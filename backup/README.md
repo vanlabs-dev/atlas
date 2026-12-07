@@ -3,6 +3,10 @@
 Nightly encrypted backup of the Pi's Atlas stores, Hermes state and
 device secrets to Google Drive (change `pi-offsite-backup`, audit F1).
 
+**Status, 2026-12-08:** not running. The units are installed on the Pi,
+the timer is disabled and no backup has been taken. The rollout waits
+for a backup target (see [`docs/open-items.md`](../docs/open-items.md)).
+
 ## What a run does
 
 1. Copies every SQLite database under the include roots with the SQLite

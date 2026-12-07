@@ -81,7 +81,7 @@ rescanned only when its `local_sha` differs from the last scanned sha.
 When a slot's economic scan surface shows that burn/weight/emission values are
 loaded from a remote source at runtime (configured remote-config vocabulary
 co-occurring with economic vocabulary in the same file), the module SHALL set an
-`economics_opaque` flag on that subnet's metric state and SHALL NOT infer or
+`emission_opaque` flag on that subnet's metric state and SHALL NOT infer or
 fabricate the redirect values. Any statically parseable routes SHALL still be
 recorded alongside the flag.
 
@@ -89,7 +89,7 @@ recorded alongside the flag.
 
 - **WHEN** a slot loads burn or weight configuration from a remote URL at
   runtime
-- **THEN** its metric state carries `economics_opaque = true`, its dashboard row
+- **THEN** its metric state carries `emission_opaque = true`, its dashboard row
   is labelled opaque, and no numeric split is invented for the remote-driven
   portion
 

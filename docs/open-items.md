@@ -1,14 +1,11 @@
 # Open items
 
-Carried over from the old README when it was rewritten on 2026-10-30. These
-were last confirmed between 2026-09-24 and 2026-10-22. Check each before
-acting on it.
+Operator steps, decisions and debts that are still open. Last checked
+2026-12-08. The rollout checks of a change in progress are in its
+`tasks.md`; `openspec list` shows the changes.
 
 ## Operator steps
 
-- **Hermes script cleanup.** After the first real runtime upgrade, delete
-  `atlas_live_spec.py` from the Hermes scripts directory (task 7.4 of the
-  runtime upgrade).
 - **Reader wrapper leftovers.** The Hermes MCP entries start the repo
   servers directly since 2026-12-07 (change `pi-deploy-step`). The retired
   wrapper's files are still on the Pi: move
@@ -23,6 +20,24 @@ acting on it.
   `systemctl --user show <unit> -p MemoryPeak` gives the numbers to set
   `MemoryMax` from. Then remove the guard in
   `tools/tests/test_unit_sandbox.py`.
+- **Off-site backup.** The backup units are installed on the Pi, the
+  timer is disabled, and no backup has run (change `pi-offsite-backup`).
+  It waits for a backup target. Until then the restore test of
+  ATLAS-BACKUP-002 is open too.
+- **Fleet store size.** The retention pass deletes old rows since
+  2026-12-07 (change `store-retention`) and does not shrink the file. A
+  one-time `VACUUM` of `var/fleet/fleet.db` returns the space.
+
+## Decisions still open
+
+- **Legacy live-data tables.** `root_vectors`, `root_destination_map`
+  and `rotation_events` in `livedata.db` are no longer written (see
+  [`livedata/README.md`](../livedata/README.md)). Drop them or keep them
+  as history.
+- **Memory writes.** PRD section 21 Q19: writes stay approval-gated
+  until the operator decides otherwise.
+- **Link card image.** The subnt.dev link card is text only (see
+  [`web/README.md`](../web/README.md)).
 
 ## Before the next proposal
 
@@ -37,6 +52,5 @@ acting on it.
 
 ## Standing debts
 
-Recorded in [`decisions.md`](decisions.md): backup restore test, a dedicated
-service account, a service unit for boot persistence (which also gates the
-deferred service-failure alerts), and the PRD section 21 Q19 gating decision.
+- **A dedicated service account.** Hermes and the Atlas jobs run as the
+  `pi` user (recorded in [`decisions.md`](decisions.md)).

@@ -72,7 +72,7 @@ is a rumour.
 
 | Input | Where to get it live |
 |---|---|
-| TAO/USD | CoinGecko spot via `live_price` (`livedata/atlas_live.py`, Q30 — spends no TaoStats quota). Fallback: `emission_usd ÷ emission_tao` from any metagraph neuron, which self-refreshes with the payload. |
+| TAO/USD | CoinGecko spot via `live_price` (`livedata/atlas_live_server.py`, Q30 — spends no TaoStats quota). Fallback: `emission_usd ÷ emission_tao` from any metagraph neuron, which self-refreshes with the payload. |
 | Subnet alpha price | `price` in `/v2/subnets/`, or `subnet.price` in the metagraph payload |
 | `registration_cost` | `/v2/subnets/` — a **dynamic recycle price** that rises with demand |
 | `emission_percent`, pool depths, `active_miners` | `/v2/subnets/`, per call |

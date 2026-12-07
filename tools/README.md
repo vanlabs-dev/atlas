@@ -10,7 +10,7 @@ code. Nothing here runs on a schedule.
 | `atlas_deploy.py` | Deliberate deploy of `main` to the Pi. `plan` is read-only. `apply` pulls, syncs the user units and restarts the gateway when it is idle. See [`docs/device.md`](../docs/device.md). |
 | `claude-model.json` | The one model that every `claude -p` call passes. Code reads it; no model id is written in code. |
 | `git-hooks/` | `pre-commit` runs gitleaks on the staged changes (it fails closed when the scanner is missing), then rejects a commit that is not authored and committed as `vanlabs-dev`. |
-| `tests/` | Tests for the files above, plus three repo-wide checks: the model pin, audit-log redaction and the secret scan rules. |
+| `tests/` | Tests for the files above, plus the repo-wide checks: the model pin, audit-log redaction, the secret scan rules, the retention policies, the one block time, the source file size limit and the sandbox settings of the job units. |
 
 ## Use
 
