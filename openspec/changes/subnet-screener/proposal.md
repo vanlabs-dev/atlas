@@ -38,7 +38,8 @@ Brainstorm: `docs/greenfield/subnet-screener/01-brainstorm.md` (approved
   diverted to another subnet's gamma, miner burn above 50%, emission or
   registration off, transfers off, Null consensus, re-registered within
   90 days, top conviction holder is not the owner, owner changed, gate
-  crossing.
+  crossing. The change list also names a subnet that was renamed in a
+  significant way (added 2026-12-08).
 - A new page `/screener` on subnt.dev: the strip, the change list, one
   full-width sortable table, and a detail panel per row. The header, the
   phone bottom bar and the home page link to it.

@@ -219,9 +219,10 @@ latest row: owner share above 0.18; `gamma_share_total > 0`;
 `miner_burned > 0.5`; emission off; registration off; transfers off;
 consensus is Null; registered less than 648,000 blocks ago; `king_is_owner`
 is false. The change list is the difference of those predicates between
-the latest pass and the 24-hour reference pass, plus four entries that
+the latest pass and the 24-hour reference pass, plus five entries that
 are not states: owner share rose (by 0.005 or more), `owner` differs,
-registered, and each confirmed row of `gate_events` in the window.
+registered, renamed, and each confirmed row of `gate_events` in the
+window.
 
 Three guards keep noise out. A flag entry needs the flag present in
 both passes. A conflicting row has no flag, so it gives none. A
@@ -232,8 +233,36 @@ with no older row, or whose `registered_at_block` differs, gives the
 one entry "registered" and no other: its older row is another subnet.
 An owner share step under 0.005 is provider float noise.
 
+"Renamed" (added 2026-12-08, built in session 4b) is the cheapest
+visible sign that a team changed direction: the stored `name` differs
+between the two passes at the same registration block. The rule is a
+pure function in `sitedata/screener.py`, standard library only. Each
+name is folded to lower-case words of letters and digits. No entry
+when:
+
+- a name is absent in either pass;
+- the names are equal once spacing and punctuation are dropped
+  ("ComputeHorde", "Compute Horde");
+- both names are placeholders: a closed list ("unknown", "for sale",
+  "tbd", "none", "test", "reserved" and the like), a name of generic
+  words only, or "SN 12" and "Subnet 12" ("unknown" to "for sale");
+- the names share a word that is not generic; the generic words are a
+  closed list ("subnet", "sn", "ai", "network", "protocol", "labs",
+  version tags) ("Compute Horde" to "Horde", "Omega" to "Omega Labs");
+- one squashed name of three or more characters contains the other
+  ("Chutes" to "Chutes.ai", "Gradients" to "Gradient");
+- `difflib.SequenceMatcher` gives the squashed names a ratio of 0.6 or
+  more, a spelling fix ("Templar" to "Tempalr").
+
+A change between a placeholder and a real name gives an entry in both
+directions: a parked subnet got a project, or a project went up for
+sale. The entry carries the earlier name. Like "owner changed", it is a
+24-hour diff: it shows for about a day. The words in both lists are
+tuned from the names seen on the chain; a wrong call costs one missed
+or one extra line in the change list.
+
 `owner` is a chain value, so "owner changed" is reported even when a
-row is conflicting. A subnet with no lock (`king_is_owner` absent and
+row is conflicting. The same holds for the name. A subnet with no lock (`king_is_owner` absent and
 `locked_alpha` 0) is not contested.
 
 "Ownership contested" uses `king_is_owner`, not the provider's
@@ -250,6 +279,9 @@ field from a closed set: `conflicting`, `input-missing`,
 field names avoid the banned prefixes (`alpha_price`, `flow_7d_pct`,
 `gate_ratio`). Percentile ranks are computed on the site, from the
 column, so the board holds each figure once.
+
+`screenerChange` gains one text field, `previousName`, set on a
+`renamed` entry only.
 
 `changes` is null, not an empty list, when no comparison pass exists;
 `changesReason` says why. `perpetualPct` is perpetual locked alpha over

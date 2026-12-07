@@ -33,14 +33,15 @@ Session 4b: groups 5 to 8, in a fresh context.
 - [x] 4.1 On the operator's yes, apply `002_screener_board.sql` to the Supabase project first (one refused board fails the whole hourly upload). Push, then `python3 tools/atlas_deploy.py plan` and, on the operator's yes, `apply`; `systemctl --user cat atlas-alerts.service` on the Pi shows the `poll-screener` line
 - [x] 4.2 Run `poll-screener` once by hand on the Pi; the summary shows one row per registered non-root subnet; record the block, the row count, the conflicting count, the `chain-only` count and the deviations in `docs/decisions.md`
 - [ ] 4.3 After the next two timer runs, confirm three passes in `screener_snapshot` and no new `integration_health` event from the pass; rollout bar: at most 5% of the rows of the three passes are conflicting. Above the bar, stop: tune the tolerances with the owner, record the values, and repeat 4.2 and 4.3 before group 5
-- [ ] 4.4 Confirm the hosted store: a public-key write to `boards` is still refused and `atlas_sitedata.py publish` on the Pi reports `screener: uploaded`
+- [x] 4.4 Confirm the hosted store: a public-key write to `boards` is still refused and `atlas_sitedata.py publish` on the Pi reports `screener: uploaded`
 - [ ] 4.5 Session boundary: run `/lock-in`, commit and push, and tell the owner to start a fresh session for groups 5 to 8 (`/greenfield continue subnet-screener`)
 
 ## 5. Web data layer
 
-- [ ] 5.1 Add the screener types to `web/src/data/types.ts`, their field tags to `fields.ts`, the parser to `boards.ts` and `screener` to `BOARD_NAMES`; `npm run typecheck` passes and `tests/boards.test.ts` refuses a row with text in a number field and a reason outside the closed set
-- [ ] 5.2 Add `web/src/data/screener.ts` and export `web/src/data/fixtures/screener.json` from the Pi with `scripts/export-fixtures.ts` (rehearse with `--out` first); `npm test` passes the scrub and the allowlist parity
-- [ ] 5.3 Make the stale threshold a parameter of the data-age rule (6 hours for the screener, 48 elsewhere); `tests/freshness.test.ts` covers both
+- [ ] 5.1 Add the `renamed` change entry (design D5, added 2026-12-08): a pure, type-annotated rule in `sitedata/screener.py`, the `previousName` field in `sitedata/allowlist.json`, the entry in `docs/screener-metrics.md` and the golden files; `sitedata/tests/test_screener.py` covers the four spec scenarios, each "no entry" case of D5, an absent name, and a renamed entry on a re-registered netuid (none: `registered` only); `python3 tools/run_tests.py` passes; on the operator's yes, deploy to the Pi with `tools/atlas_deploy.py apply` before task 5.3 exports the fixture
+- [ ] 5.2 Add the screener types to `web/src/data/types.ts`, their field tags to `fields.ts`, the parser to `boards.ts` and `screener` to `BOARD_NAMES`; `npm run typecheck` passes and `tests/boards.test.ts` refuses a row with text in a number field and a reason outside the closed set
+- [ ] 5.3 Add `web/src/data/screener.ts` and export `web/src/data/fixtures/screener.json` from the Pi with `scripts/export-fixtures.ts` (rehearse with `--out` first); `npm test` passes the scrub and the allowlist parity
+- [ ] 5.4 Make the stale threshold a parameter of the data-age rule (6 hours for the screener, 48 elsewhere); `tests/freshness.test.ts` covers both
 
 ## 6. Web page
 

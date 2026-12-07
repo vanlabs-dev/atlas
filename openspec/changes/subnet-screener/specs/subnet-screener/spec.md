@@ -288,14 +288,23 @@ false.
 ### Requirement: Change list
 The board SHALL list what changed between the latest pass and the newest
 pass at least 24 hours older: each state flag that was set or cleared,
-each owner share that rose, each subnet whose owner changed, and each
-confirmed gate crossing in that time. When no such pass exists within 30
+each owner share that rose, each subnet whose owner changed, each
+subnet that was renamed in a significant way, and each confirmed gate
+crossing in that time. When no such pass exists within 30
 hours, the list SHALL be marked unavailable, not empty.
 
 An entry for a state flag SHALL need the flag present in both passes. A
 netuid that has no row in the older pass, or whose registration block
 differs between the two passes, SHALL give one entry, registered, and no
 other. An owner share that rose by less than 0.005 SHALL give no entry.
+
+A renamed entry SHALL state the earlier name. Names are compared without
+case, spacing or punctuation. A name change SHALL give no entry when a
+name is absent in either pass, when both names are placeholders (such
+as "unknown" or "for sale"), when the two names share a word that is
+not a generic word (such as "subnet" or "AI"), when one name contains
+the other, or when the names differ by a small spelling change. A change
+between a placeholder and a real name SHALL give an entry.
 
 #### Scenario: A flag is set
 - **WHEN** miner burn was 40% in the older pass and is 60% now
@@ -312,6 +321,22 @@ other. An owner share that rose by less than 0.005 SHALL give no entry.
 #### Scenario: A small owner share step
 - **WHEN** an owner share was 0.180 in the older pass and is 0.182 now
 - **THEN** the list holds no entry for it
+
+#### Scenario: A subnet is renamed
+- **WHEN** a subnet's name was "Alpha AI" in the older pass and is "Beta AI" now
+- **THEN** the list holds one entry for that subnet: renamed, with the earlier name "Alpha AI"
+
+#### Scenario: A placeholder is swapped for another
+- **WHEN** a subnet's name was "unknown" in the older pass and is "for sale" now
+- **THEN** the list holds no entry for the name
+
+#### Scenario: A name is shortened
+- **WHEN** a subnet's name was "Compute Horde" in the older pass and is "Horde" now
+- **THEN** the list holds no entry for the name
+
+#### Scenario: A real name becomes a placeholder
+- **WHEN** a subnet's name was "Nova Compute" in the older pass and is "for sale" now
+- **THEN** the list holds one entry for that subnet: renamed
 
 #### Scenario: Nothing changed
 - **WHEN** both passes exist and no state differs
