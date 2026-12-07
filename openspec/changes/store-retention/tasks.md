@@ -23,7 +23,8 @@
 
 ## 5. Rollout (operator approval)
 
-- [ ] 5.1 Deploy to the Pi
+- [x] 5.1 Deploy to the Pi (2026-12-07; first passes pruned 18,819
+      `chain_params` rows and 20,000 `metric_branch_tips` rows)
 - [ ] 5.2 After two passes: the pass summaries show `pruned`, and no row
       of `metric_branch_tips` is older than 30 days except the last one
       of a subnet

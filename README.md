@@ -136,6 +136,7 @@ site code deploys to Vercel from `main`.
 | [`hermes-baseline`](openspec/specs/hermes-baseline/spec.md) | Verify a manually installed Hermes agent (version, model, tool registration, approval gating) with a read-only check. |
 | [`knowledge-base`](openspec/specs/knowledge-base/spec.md) | Serve a validated, dated Bittensor corpus to Hermes through the read-only `atlas-kb` tools, measured against a fixed question battery. |
 | [`live-data`](openspec/specs/live-data/spec.md) | Serve current Bittensor data on the device, fail-closed. |
+| [`mcp-server-base`](openspec/specs/mcp-server-base/spec.md) | Defines what the four Atlas MCP servers (`atlas-kb`, `atlas-repo`, `atlas-live`, `atlas-fleet`) do the same way through one shared implementation. |
 | [`memory-session-recall`](openspec/specs/memory-session-recall/spec.md) | Verify that Hermes memory and session recall work with approval gating on and no secrets retained. |
 | [`mining-triage`](openspec/specs/mining-triage/spec.md) | Join what the fleet's clones say a subnet's code requires to what the chain says it pays, and rank subnets by what a NEW INDEPENDENT MINER could earn. |
 | [`model-validation`](openspec/specs/model-validation/spec.md) | Validate the agent's model against a scripted battery for tool use, context length, latency and honest refusal. |

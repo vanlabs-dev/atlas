@@ -19,4 +19,5 @@
 
 ## 4. Rollout (operator approval)
 
-- [ ] 4.1 Deploy to the Pi; the gateway restarts with four servers up
+- [x] 4.1 Deploy to the Pi; the gateway restarts with four servers up
+      (2026-12-07)
