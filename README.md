@@ -101,7 +101,7 @@ site code deploys to Vercel from `main`.
 |---|---|
 | [`knowledge/`](knowledge/README.md) | Validated Bittensor corpus, search store and the `atlas-kb` MCP server |
 | [`repotrack/`](repotrack/README.md) | Verified clone of the subtensor repository, change records, `atlas-repo` MCP server |
-| [`livedata/`](livedata/README.md) | Fail-closed TaoSwap, TaoStats, CoinGecko and chain-RPC readers, gate and parameter watches, `atlas-live` MCP server |
+| [`livedata/`](livedata/README.md) | Fail-closed TaoSwap, TaoStats, CoinGecko and chain-RPC readers, gate and parameter watches, the hourly screener snapshot, `atlas-live` MCP server |
 | [`fleet/`](fleet/README.md) | Clones every subnet's repository, indexes it, scores rotation and mining signals, serves the LAN board and `atlas-fleet` |
 | [`telegram/`](telegram/README.md) | Alert classes, tiers, delivery ledger, plain-English rewrite, daily briefing |
 | [`upgrade/`](upgrade/README.md) | Runtime upgrade job: detects a new spec, edits the corpus in a worktree, gates and pushes |

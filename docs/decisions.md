@@ -1738,3 +1738,33 @@ sitemap holds addresses only: the boards change with the data, so the
 site has no true change date to give. Rejected: a card in the root
 layout (every board would show the home page's address) and a card
 image (a design decision; one field when the owner has an image).
+
+## Subnet screener backend rollout (2026-12-07 UTC, change: subnet-screener)
+
+The hourly screener pass and the screener board are live on the Pi
+(commits `c6fe7b0`, `5ed6a0b`; deployed at `c5091b2`).
+
+**Order.** `sitedata/supabase/002_screener_board.sql` was applied to the
+hosted store before the deploy, not after the first passes as first
+planned. `publish` sends every changed board in one request, so a
+`screener` row refused by the old name check would have failed the
+whole hourly upload. After the migration a public-key `POST`, `PATCH`
+and `DELETE` on `boards` are each refused (HTTP 401, code 42501).
+
+**First pass, run by hand** (`poll-screener`, 43 seconds):
+
+| Item | Value |
+|---|---|
+| Time, chain block | 2026-12-07T22:58:17Z, 9673334 |
+| Panel block | 9673336 (2 blocks ahead) |
+| Rows | 135, one per registered non-root subnet (netuid 135 registered 67 blocks earlier) |
+| Conflicting, chain-only | 0, 0 |
+| Largest deviation: pool TAO, pool alpha | 0.68%, 0.68% (tolerance 5%) |
+| Largest deviation: moving price | 0.024% (tolerance 1%) |
+| Largest deviation: protocol alpha | 0.006% (tolerance 1%) |
+| Largest deviation: alpha emission | 0 (tolerance 0.1%) |
+
+The board composed from that pass passes the scrub (135 rows, 186 kB,
+3 seconds to compose). Price changes over 7 and 30 days come from the
+panel history until the screener's own history is that old; flow
+figures read "history too short" until then.
