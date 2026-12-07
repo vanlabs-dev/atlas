@@ -103,8 +103,9 @@ not cross-checked.
 | Protocol alpha | `SubnetProtocolAlpha` | `alpha_chain_owned` (rao) | 1% |
 | Alpha emission | `SubnetAlphaOutEmission` | `alpha_out_emission` | 0.1% |
 
-Each tolerance is about three times the largest deviation measured. The
-pass summary records the largest deviation per item, so the values can
+The deviation of an item is `abs(chain - provider)` over the larger of
+the two values, so it lies between 0 and 1. Each tolerance is about
+three times the largest deviation measured. The pass summary records the largest deviation per item, so the values can
 be tuned from that record. The chain value is stored (the Atlas rule:
 chain first, provider as the check).
 
@@ -122,11 +123,25 @@ it.
 | Group | Columns |
 |---|---|
 | Pass | `observed_at`, `block_number`, `panel_block` (absent when the panel was not used), `netuid`, `name`, `status` (`ok`, `conflicting`, `chain-only`), `conflict` |
-| Chain | `tao_reserve_rao`, `alpha_reserve_rao`, `alpha_out_rao`, `protocol_alpha_rao`, `alpha_burned_rao`, `moving_price`, `quote_weight`, `alpha_out_emission_rao`, `miner_burned`, `emission_enabled`, `registration_allowed`, `subtoken_enabled`, `first_emission_set`, `mechanism`, `transfers_enabled`, `consensus`, `registered_at_block`, `owner` |
+| Chain | `tao_reserve_rao`, `alpha_reserve_rao`, `alpha_out_rao`, `protocol_alpha_rao`, `alpha_burned_rao`, `moving_price`, `quote_weight`, `alpha_out_emission_rao`, `miner_burned`, `emission_enabled`, `registration_allowed`, `subtoken_enabled`, `first_emission_set`, `mechanism`, `transfers_enabled`, `consensus`, `registered_at_block`, `owner`, `refund_block` |
 | Provider | `tao_in_emission`, `excess_tao_emission`, `weight_owner`, `weight_validator`, `weight_miner`, `gamma_share_total`, `root_proportion`, `locked_alpha`, `locked_perpetual_alpha`, `lock_block`, `king_is_owner`, `prune_rank`, `is_immune` |
 
 `owner` is stored to detect a change of owner. It is not in the
 allowlist, and the scrub refuses any address.
+
+`refund_block` is `TaoInRefundDeploymentBlock`, a plain value read at
+the pass block and stored on every row, so the liquidation figure needs
+no second store. It is absent when that read fails. `name` is the chain
+identity name, else the panel name.
+
+The table's DDL and `ensure_screener_schema` live in
+`livedata/atlas_live_screener.py`, not in the base schema: the base
+module cannot import a higher layer. The pass and the retention test
+call it.
+
+The panel postprocessor carries four more fields for the pass:
+`emission_weights`, `gamma_emission_shares`,
+`conviction.total_locked_perpetual` and `alpha_chain_owned`.
 
 One index, on (`netuid`, `observed_at`): the composer reads about
 97,000 rows (30 days of passes) each hour.
@@ -136,7 +151,8 @@ Three reads are new in `CHAIN_READS`: `AlphaAssets.AlphaBurned`
 netuid, `u16`) and `SubtensorModule.TaoInRefundDeploymentBlock` (plain
 `u64`). Every sparse item whose unset value the pass substitutes gets
 an entry in `EXPECTED_DEFAULTS`, read from live metadata, so the hourly
-probe checks it.
+probe checks it. That includes `SubnetAlphaOutEmission`, which is unset
+on a subnet that has not started.
 
 Retention is an own rule in `retention.json`: the pass deletes rows
 older than `retention_days` (90) unless their pass is the first of its
@@ -147,7 +163,9 @@ UTC day.
 `compose.py` reads the rows; `screener.py` turns them into the board.
 No function there opens a store or a socket, so every formula has a
 unit test with hand-checked figures. The full list, with inputs and the
-subtensor v497 source lines, goes in `docs/screener-metrics.md`. The
+subtensor source lines, goes in `docs/screener-metrics.md`. Lines are
+stated at tag v498 (the live spec); the cited files are identical at
+v497. `BLOCKS_PER_DAY` comes from `common/atlas_chain.py`. The
 core formulas:
 
 - Price: `(w1 / w2) x (y / x)`, with `y` pool TAO, `x` pool alpha, `w2`
@@ -164,7 +182,8 @@ core formulas:
   the chain's emission moves each block. It includes gamma-diverted
   sells and buys and miner registration buys; the method doc says so.
 - Liquid share of emission: `owner + miner x (1 - burned) + (validator -
-  root) + gamma`, with `root = min(validator, 0.41 x root_proportion)`.
+  root) + gamma`, with `root = min(validator, V0 x root_proportion)` and
+  `V0 = (1 - 11796/65535) / 2`, the default validator share (0.41).
   Live check: `root_proportion` equals `0.18 x root TAO / (0.18 x root
   TAO + alpha issuance)` on six subnets, and the three weights plus the
   gamma shares sum to 1 less the burn and recycle slots.
@@ -173,7 +192,7 @@ core formulas:
 - Circulating alpha: `alpha_out - protocol_alpha - alpha_burned`.
 - Liquidation per alpha: `y / (alpha_out - alpha_burned)`, with the pool
   alpha added to the divisor when the subnet was registered after
-  `TaoInRefundDeploymentBlock` (`remove_stake.rs:735-745`).
+  `TaoInRefundDeploymentBlock` (`remove_stake.rs:731-743`).
 - 30-day unlock: `decaying x (1 - exp(-216000 / UnlockRate))`, with
   `UnlockRate` from the stored chain parameter watch.
 - Root regime margin: the sum of `moving_price` over the emit-to set
@@ -185,8 +204,13 @@ Reference passes: for a window of `d` days, the newest pass at least
 `d` days older than the latest. It is unusable when it is more than 6
 hours older than that (30 hours for the 24-hour change list). A past
 price comes from `screener_snapshot`, else from
-`panel_snapshot.alpha_price_tao`. The fallback stops being used on its
-own after 90 days.
+`panel_snapshot.alpha_price_tao`. The panel is used only while no
+screener pass is old enough, so the fallback stops being used on its
+own.
+
+Absent reasons at the edges: a zero divisor gives `input-missing`; a
+subnet with no row in the reference pass gives `history-gap`; a
+reference row with another registration block gives `subnet-new`.
 
 ### D5. Flags are state predicates; the change list is a diff
 
@@ -200,10 +224,17 @@ are not states: owner share rose (by 0.005 or more), `owner` differs,
 registered, and each confirmed row of `gate_events` in the window.
 
 Three guards keep noise out. A flag entry needs the flag present in
-both passes, so a conflicting or `chain-only` row gives none. A netuid
+both passes. A conflicting row has no flag, so it gives none. A
+`chain-only` row has its chain flags (miner burn, emission,
+registration, transfers, consensus, new) and no provider flag, so it
+can give entries for the chain flags only. A netuid
 with no older row, or whose `registered_at_block` differs, gives the
 one entry "registered" and no other: its older row is another subnet.
 An owner share step under 0.005 is provider float noise.
+
+`owner` is a chain value, so "owner changed" is reported even when a
+row is conflicting. A subnet with no lock (`king_is_owner` absent and
+`locked_alpha` 0) is not contested.
 
 "Ownership contested" uses `king_is_owner`, not the provider's
 `is_contested`: that field was true on 24 subnets where the owner holds
@@ -219,6 +250,11 @@ field from a closed set: `conflicting`, `input-missing`,
 field names avoid the banned prefixes (`alpha_price`, `flow_7d_pct`,
 `gate_ratio`). Percentile ranks are computed on the site, from the
 column, so the board holds each figure once.
+
+`changes` is null, not an empty list, when no comparison pass exists;
+`changesReason` says why. `perpetualPct` is perpetual locked alpha over
+circulating alpha. The strip carries `subnetLimitBlock`. A conflicting
+row publishes the reason `conflicting` and not the conflict detail.
 
 The hosted table needs `sitedata/supabase/002_screener_board.sql`: the
 name check gains `screener`.
@@ -281,14 +317,16 @@ name check gains `screener`.
 
 ## Migration Plan
 
-1. Merge the `livedata` and `sitedata` work. The Pi takes it by `git
+1. Apply `002_screener_board.sql` in Supabase (operator's yes first),
+   before any screener pass is stored. `publish` sends every changed
+   board in one request, so a `screener` row refused by the old name
+   check would fail the whole hourly upload.
+2. Merge the `livedata` and `sitedata` work. The Pi takes it by `git
    pull`. The operator installs the changed `atlas-alerts.service`.
-2. Run `poll-screener` once by hand on the Pi. Check the row count, the
+3. Run `poll-screener` once by hand on the Pi. Check the row count, the
    conflicting count and the deviations. Record them in
    `docs/decisions.md`. Apply the rollout bar of D2 over the first three
-   passes.
-3. Apply `002_screener_board.sql` in Supabase (operator's yes first).
-   The next publish uploads the board.
+   passes. The next publish uploads the board.
 4. Export the fixture from the Pi, finish the page, deploy through
    Vercel (operator's yes first).
 
