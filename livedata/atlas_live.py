@@ -44,7 +44,8 @@ _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
 sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
 
-import atlas_env  # noqa: E402  (shared plumbing: standard library only)
+import atlas_bounds  # noqa: E402  (shared plumbing: standard library only)
+import atlas_env  # noqa: E402
 import atlas_secrets  # noqa: E402
 import atlas_store  # noqa: E402
 from atlas_time import utc_now as _utc_now  # noqa: E402
@@ -54,6 +55,11 @@ CONFIG_FILE = os.path.join(_MODULE_DIR, "config.json")
 ENV_FILE = os.path.join(_REPO_ROOT, ".env")
 RETENTION_FILE = os.path.join(_MODULE_DIR, "retention.json")
 USER_AGENT = "atlas-livedata/" + LIVEDATA_VERSION
+# The most one provider or RPC reply may hold. A larger reply fails the
+# read; it is never parsed in part.
+MAX_BODY_BYTES = 32 * 1024 * 1024
+# An error reply is kept for diagnosis only, so it may be cut.
+MAX_ERROR_BODY_BYTES = 64 * 1024
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS calls (
@@ -672,7 +678,20 @@ def http_get(config: Dict[str, Any], provider: str, path: str,
             request = urllib.request.Request(url, headers=request_headers)
             with urllib.request.urlopen(request,
                                         timeout=timeout) as response:
-                body = response.read()
+                try:
+                    body = atlas_bounds.read_body(response, MAX_BODY_BYTES)
+                except atlas_bounds.TooLarge as exc:
+                    # The same request gets the same reply: no retry.
+                    elapsed = time.time() - started
+                    attempt_log.append({"attempt": attempt,
+                                        "status": response.status,
+                                        "elapsed_s": round(elapsed, 3)})
+                    return {"ok": False, "status": response.status,
+                            "headers": dict(response.headers),
+                            "body": b"", "elapsed_s": round(elapsed, 3),
+                            "attempts": attempt,
+                            "attempt_log": attempt_log,
+                            "error": redact("%s for %s" % (exc, path))}
                 elapsed = time.time() - started
                 return {"ok": True, "status": response.status,
                         "headers": dict(response.headers),
@@ -684,7 +703,7 @@ def http_get(config: Dict[str, Any], provider: str, path: str,
             status = exc.code
             body = b""
             try:
-                body = exc.read()
+                body = exc.read(MAX_ERROR_BODY_BYTES)
             except OSError:
                 pass
             entry = {"attempt": attempt, "status": status,
@@ -1829,13 +1848,18 @@ def _rpc_call(config: Dict[str, Any], method: str, params: List[Any],
                              "Accept": "application/json"})
                 with urllib.request.urlopen(request,
                                             timeout=timeout) as response:
-                    payload = json.loads(response.read().decode("utf-8"))
+                    payload = json.loads(atlas_bounds.read_body(
+                        response, MAX_BODY_BYTES).decode("utf-8"))
                 if "error" in payload and payload["error"] is not None:
                     last_error = "rpc error for %s: %s" % (
                         method, payload["error"])
                     break  # a structured RPC error will not improve on retry
                 return {"ok": True, "result": payload.get("result"),
                         "endpoint": url}
+            except atlas_bounds.TooLarge as exc:
+                last_error = "rpc failure for %s at %s: %s" % (
+                    method, url, exc)
+                break  # the same call gets the same reply: next endpoint
             except (urllib.error.URLError, TimeoutError, OSError,
                     ValueError) as exc:
                 last_error = "rpc failure for %s at %s: %s" % (

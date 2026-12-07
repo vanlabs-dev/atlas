@@ -59,6 +59,7 @@ _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
 sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
 
+import atlas_bounds  # noqa: E402  (shared plumbing: standard library only)
 from atlas_time import utc_now as _utc_now  # noqa: E402
 
 METRICS_VERSION = "0.1.0"
@@ -420,14 +421,11 @@ def scan_clone_emissions(clone_dir: str, cfg: Dict[str, Any],
         if abs_path is None:
             continue  # a link or an out-of-clone path is never read
         try:
-            size = os.path.getsize(abs_path)
-            if size > cfg["max_file_bytes"]:
-                continue
-            with open(abs_path, "r", encoding="utf-8",
-                      errors="replace") as handle:
-                text = handle.read()
+            text = atlas_bounds.read_text(abs_path, cfg["max_file_bytes"])
         except OSError:
             continue  # blobless miss / deleted locally: skip the file
+        except atlas_bounds.TooLarge:
+            continue  # over max_file_bytes: not an econ surface file
         if file_is_opaque(text, cfg):
             opaque = True
         routes.extend(extract_routes_from_lines(path, text.splitlines(), cfg))

@@ -8,6 +8,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -121,6 +122,37 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(json.dumps(store.rows, sort_keys=True), before)
         self.assertNotIn(KEY, err)
         self.assertIn("[REDACTED]", err)
+
+    def test_an_oversized_reply_fails_and_changes_nothing(self):
+        # change: bounded-reads
+        store = FakeStore()
+
+        def huge(method, url, headers, body):
+            raise s.atlas_bounds.TooLarge("response body", 100)
+        code, _, err = run(huge)
+        self.assertEqual(code, 1)
+        self.assertEqual(store.rows, {})
+        self.assertIn("over 100 bytes", err)
+
+    def test_the_transport_refuses_a_body_over_the_limit(self):
+        class Reply(io.BytesIO):
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+        with mock.patch.object(s, "MAX_BODY_BYTES", 100), \
+                mock.patch("urllib.request.urlopen",
+                           return_value=Reply(b"x" * 101)):
+            with self.assertRaises(s.atlas_bounds.TooLarge):
+                s.urllib_transport("GET", URL + "/rest/v1/x", {}, None)
+        with mock.patch("urllib.request.urlopen",
+                        return_value=Reply(b"[]")):
+            self.assertEqual(
+                s.urllib_transport("GET", URL + "/rest/v1/x", {}, None),
+                (200, b"[]"))
 
     def test_upload_error_fails_and_hides_the_key(self):
         store = FakeStore(post_status=500)

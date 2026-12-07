@@ -10,6 +10,7 @@ nothing here knows a component's schema, config or credentials.
 | `atlas_secrets.py` | One list of registered secret values for the process (`register`), and `redact` / `redact_tree`: registered values, then the pattern rules of `inventory/atlas_redact.py`, one marker `[REDACTED]`. |
 | `atlas_time.py` | `utc_now()`: the ISO 8601 UTC timestamp every store row uses. |
 | `atlas_fs.py` | `atomic_write(path, text, private=False)`: replace a file whole. |
+| `atlas_bounds.py` | Reads with a size limit: `read_body(response, max_bytes)`, `read_text(path, max_bytes)` and `run_capped(command, max_bytes=...)`. Each raises `TooLarge` when the source has more; none returns a cut result. |
 | `atlas_mcp.py` | The base of the four MCP servers: JSON-RPC framing over stdio, the handshake, the error shape, the call log, and `read_text_lines` (a file tool reads at most 2 MiB). A server keeps its tool table and its `handle_tool_call`. |
 
 ## Use
@@ -43,6 +44,10 @@ def open_store(db_path):
   pinned by tests, and `atlas_mcp` itself is pinned to modules that
   cannot start a process, open a connection or open a database. Do not
   import `atlas_store` or `atlas_secrets` from it.
+- **Read from outside through `atlas_bounds`.** An HTTP reply, a file
+  of a third-party clone and the output of a command on one have no
+  size you control. Give each read a limit and decide what a source
+  over it means (spec `bounded-reads`).
 - **Not used by** the inventory collector (it runs from its own
   directory).
 

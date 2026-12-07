@@ -31,8 +31,8 @@ class _Response:
         self.status = status
         self._body = body.encode("utf-8")
 
-    def read(self):
-        return self._body
+    def read(self, size=-1):
+        return self._body if size < 0 else self._body[:size]
 
     def __enter__(self):
         return self
@@ -74,6 +74,30 @@ class DoPostTests(unittest.TestCase):
             result = tg.send_message(config, "tok12345", "42", "hi")
         self.assertTrue(result["delivered"])
         self.assertEqual(result["message_id"], 777)
+
+    def test_a_long_reply_is_cut_and_the_status_kept(self):
+        # change: bounded-reads. A refused reply would post the alert twice.
+        long_body = json.dumps({"ok": True, "pad": "x" * 500})
+        with mock.patch.object(tg, "MAX_REPLY_BYTES", 40), \
+                mock.patch("urllib.request.urlopen",
+                           return_value=_Response(200, long_body)):
+            status, body = tg._do_post("https://api.telegram.invalid",
+                                       b"x", 5)
+            result = tg.send_message(make_config(tempfile.gettempdir()),
+                                     "tok12345", "42", "hi")
+        self.assertEqual((status, len(body)), (200, 40))
+        self.assertTrue(result["delivered"])
+        self.assertIsNone(result["message_id"])
+
+    def test_a_long_error_reply_is_cut(self):
+        error = urllib.error.HTTPError(
+            "https://api.telegram.invalid", 400, "Bad Request", {},
+            io.BytesIO(b"e" * 500))
+        with mock.patch.object(tg, "MAX_REPLY_BYTES", 40), \
+                mock.patch("urllib.request.urlopen", side_effect=error):
+            status, body = tg._do_post("https://api.telegram.invalid",
+                                       b"x", 5)
+        self.assertEqual((status, body), (400, "e" * 40))
 
 
 class LedgerTextTests(unittest.TestCase):

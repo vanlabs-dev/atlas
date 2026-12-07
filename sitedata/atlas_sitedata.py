@@ -30,7 +30,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "common"))
 
-import atlas_env  # noqa: E402  (shared plumbing: standard library only)
+import atlas_bounds  # noqa: E402  (shared plumbing: standard library only)
+import atlas_env  # noqa: E402
 import atlas_secrets  # noqa: E402
 
 BOARDS = ("mining", "fleet", "network", "upgrades")
@@ -174,6 +175,9 @@ def scrub(built: Dict[str, Dict[str, Any]]) -> Dict[str, List[str]]:
 ENV_FILE = os.path.expanduser("~/.hermes/.env")
 TABLE = "boards"
 HTTP_TIMEOUT = 30
+# The store answers with a short list of hashes or an empty body.
+MAX_BODY_BYTES = 8 * 1024 * 1024
+MAX_ERROR_BODY_BYTES = 64 * 1024
 
 # (method, url, headers, body) -> (status, response body)
 Transport = Callable[[str, str, Dict[str, str], Optional[bytes]],
@@ -222,9 +226,10 @@ def urllib_transport(method: str, url: str, headers: Dict[str, str],
                                      headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
-            return response.status, response.read()
+            return response.status, atlas_bounds.read_body(
+                response, MAX_BODY_BYTES)
     except urllib.error.HTTPError as exc:
-        return exc.code, exc.read()
+        return exc.code, exc.read(MAX_ERROR_BODY_BYTES)
 
 
 def publish(built: Dict[str, Dict[str, Any]], url: str, key: str,
@@ -241,7 +246,8 @@ def publish(built: Dict[str, Dict[str, Any]], url: str, key: str,
         merged = dict(headers, **(extra or {}))
         try:
             status, payload = transport(method, url + path, merged, body)
-        except (urllib.error.URLError, OSError) as exc:
+        except (urllib.error.URLError, OSError,
+                atlas_bounds.TooLarge) as exc:
             raise PublishError(redact("%s %s failed: %s" % (method, path, exc),
                                       key)) from None
         if not 200 <= status < 300:

@@ -54,7 +54,8 @@ _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
 sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
 
-import atlas_secrets  # noqa: E402  (shared plumbing: standard library only)
+import atlas_bounds  # noqa: E402  (shared plumbing: standard library only)
+import atlas_secrets  # noqa: E402
 import atlas_store  # noqa: E402
 from atlas_time import utc_now as _utc_now  # noqa: E402
 
@@ -69,6 +70,8 @@ SUMMARY_LABEL = "[machine summary — not verified effect]"
 
 GIT_TIMEOUT = 600
 API_TIMEOUT = 30
+# One repository record from the GitHub API is a few KiB.
+API_MAX_BODY_BYTES = 1024 * 1024
 MAX_COMMITS_RECORDED = 500
 MAX_FILES_RECORDED = 2000
 SNIFF_BYTES = 8192
@@ -276,11 +279,16 @@ def fetch_repo_metadata(owner: str, name: str,
                  "Accept": "application/vnd.github+json"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            body = json.loads(response.read().decode("utf-8"))
+            body = json.loads(atlas_bounds.read_body(
+                response, API_MAX_BODY_BYTES).decode("utf-8"))
     except urllib.error.HTTPError as exc:
         raise FatalRepoError("GitHub API returned HTTP %d for %s/%s — "
                              "identity cannot be validated"
                              % (exc.code, owner, name))
+    except atlas_bounds.TooLarge as exc:
+        raise FatalRepoError("GitHub API reply for %s/%s refused (%s): "
+                             "identity cannot be validated"
+                             % (owner, name, exc))
     except (urllib.error.URLError, TimeoutError, ValueError) as exc:
         raise FatalRepoError("GitHub API unreachable (%s) — identity "
                              "cannot be validated" % exc)

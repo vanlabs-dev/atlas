@@ -1615,3 +1615,21 @@ changes ride along: every server now redacts an error message (only the
 live-data server did), and `repo_file` and `fleet_file` read at most
 2 MiB of a file and mark a larger one as truncated. Rejected: refusing a
 large file (its first part is still evidence).
+
+**2026-12-07, change `bounded-reads` (audit P4):** every read of a
+source Atlas does not control has a size limit, in
+`common/atlas_bounds.py`. A git command on a fleet clone returns at most
+64 MiB (the largest real output is 0.8 MiB); past that, git is stopped
+and the call fails with exit code 125, so the callers' existing failure
+paths apply. The limit sits in the fleet's one git runner, so no caller
+can skip it. The epoch seed skips and counts a manifest over 1 MiB. A
+provider or RPC reply over 32 MiB, a GitHub repository record over 1 MiB
+and a site store reply over 8 MiB fail their read. The rule is refuse,
+not cut: a cut diff hides added lines and a cut JSON reply does not
+parse. One exception: the Telegram reply is cut at 1 MiB, because the
+HTTP status already decides delivery and a refused reply would post the
+alert twice. Rejected: limits in config (a limit that config can remove
+is not a bound), a temporary file for git output (moves the problem to
+the disk), and streaming `git log` (changes five callers for no gain
+over the limit). Not touched: the repository tracker's git calls (one
+trusted upstream) and the indexers (they check a file's size first).

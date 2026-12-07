@@ -68,6 +68,10 @@ from atlas_time import utc_now as _utc_now  # noqa: E402
 TELEGRAM_VERSION = "0.1.0"
 CONFIG_FILE = os.path.join(_MODULE_DIR, "config.json")
 USER_AGENT = "atlas-telegram/" + TELEGRAM_VERSION
+# A Bot API reply is under 4 KiB. The read is cut here, not refused:
+# the HTTP status already says if the message was accepted, and a
+# refused reply would make the sender post the message again.
+MAX_REPLY_BYTES = 1024 * 1024
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS events (
@@ -1039,14 +1043,14 @@ def _do_post(url: str, data: bytes, timeout: int) -> Tuple[int, str]:
                  "Content-Type": "application/x-www-form-urlencoded"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            return response.status, response.read().decode("utf-8",
-                                                            "replace")
+            return response.status, response.read(
+                MAX_REPLY_BYTES).decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         # The Bot API explains a rejection in the body: a 429 carries
         # parameters.retry_after there. Return it instead of raising, so
         # the caller can honour it (change: alert-delivery-reliability).
         try:
-            body = exc.read().decode("utf-8", "replace")
+            body = exc.read(MAX_REPLY_BYTES).decode("utf-8", "replace")
         except OSError:
             body = ""
         return exc.code, body

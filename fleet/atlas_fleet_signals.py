@@ -46,7 +46,8 @@ _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
 sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
 
-import atlas_store  # noqa: E402  (shared plumbing: standard library only)
+import atlas_bounds  # noqa: E402  (shared plumbing: standard library only)
+import atlas_store  # noqa: E402
 from atlas_time import utc_now as _utc_now  # noqa: E402
 
 sys.path.insert(0, _MODULE_DIR)
@@ -92,6 +93,9 @@ LATE_GRACE_HOURS = 7
 # Hard bound on diff lines processed per range (defense in depth beyond
 # the file/commit caps — a single pathological blob cannot stall a pass).
 MAX_ADDED_LINES_PER_RANGE = 50000
+# The most of one manifest the epoch seed reads. A larger manifest is
+# skipped and counted, never read in part.
+MAX_MANIFEST_BYTES = 1024 * 1024
 _DIFF_PATH_BATCH = 40
 
 SCHEMA_SQL = """
@@ -1295,17 +1299,20 @@ def seed_epoch(connection: sqlite3.Connection, cfg: Dict[str, Any],
     manifest_paths = [line.strip() for line in out.splitlines()
                       if line.strip() and is_manifest(line.strip(), cfg)]
     adopted = 0
+    oversize = 0
     events: Dict[str, int] = {}
     for path in manifest_paths:
         abs_path = _fleet()._repotrack().contained_file(clone_dir, path)
         if abs_path is None:
             continue  # a link or an out-of-clone path is never read
         try:
-            with open(abs_path, "r", encoding="utf-8",
-                      errors="replace") as handle:
-                lines = handle.read().splitlines()
+            lines = atlas_bounds.read_text(
+                abs_path, MAX_MANIFEST_BYTES).splitlines()
         except OSError:
             continue  # blobless miss / deleted locally: skip the file
+        except atlas_bounds.TooLarge:
+            oversize += 1
+            continue
         for term in dep_terms_for(path, lines, cfg):
             if record_adoption(connection, term, KIND_DEP, netuid, epoch,
                                opened_at, None, path, seeded=silent):
@@ -1317,7 +1324,7 @@ def seed_epoch(connection: sqlite3.Connection, cfg: Dict[str, Any],
                     for key, count in emitted.items():
                         events[key] = events.get(key, 0) + count
     return {"manifests": len(manifest_paths), "adoptions": adopted,
-            "events": events}
+            "oversize": oversize, "events": events}
 
 
 def seed_epochs(connection: sqlite3.Connection, config: Dict[str, Any],
@@ -1339,7 +1346,8 @@ def seed_epochs(connection: sqlite3.Connection, config: Dict[str, Any],
             "epoch IS NOT NULL").fetchall()
     except sqlite3.Error:
         return {"seeded": 0, "failed": 0}
-    summary = {"seeded": 0, "failed": 0, "events": {}}
+    summary = {"seeded": 0, "failed": 0, "oversize_manifests": 0,
+               "events": {}}
     for netuid, epoch in slots:
         seen = connection.execute(
             "SELECT 1 FROM signal_epoch_seeds WHERE netuid = ? AND epoch = ?",
@@ -1366,6 +1374,7 @@ def seed_epochs(connection: sqlite3.Connection, config: Dict[str, Any],
                 (netuid, epoch, now,
                  "silent" if silent else "seeded:%d" % outcome["adoptions"]))
             summary["seeded"] += 1
+            summary["oversize_manifests"] += outcome.get("oversize", 0)
             for key, count in outcome.get("events", {}).items():
                 summary["events"][key] = summary["events"].get(key, 0) + count
         connection.commit()

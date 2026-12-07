@@ -42,7 +42,8 @@ _MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_MODULE_DIR)
 sys.path.insert(0, os.path.join(_REPO_ROOT, "common"))
 
-import atlas_env  # noqa: E402  (shared plumbing: standard library only)
+import atlas_bounds  # noqa: E402  (shared plumbing: standard library only)
+import atlas_env  # noqa: E402
 import atlas_secrets  # noqa: E402
 import atlas_store  # noqa: E402
 from atlas_time import utc_now as _utc_now  # noqa: E402
@@ -50,6 +51,11 @@ from atlas_time import utc_now as _utc_now  # noqa: E402
 FLEET_VERSION = "0.1.0"
 RETENTION_FILE = os.path.join(_MODULE_DIR, "retention.json")
 GIT_TIMEOUT = 600
+# The most output one git call may return. The largest real output
+# (a full `git log` of the biggest clone) is under 1 MiB.
+GIT_MAX_OUTPUT_BYTES = 64 * 1024 * 1024
+GIT_EXIT_TIMEOUT = 124
+GIT_EXIT_OVERSIZE = 125
 PUSH_URL_DISABLED = "DISABLED"
 
 
@@ -509,9 +515,21 @@ def _auth_env(token: Optional[str]) -> Optional[Dict[str, str]]:
             "GIT_CONFIG_VALUE_0": header}
 
 
+def _git_text(data: bytes) -> str:
+    """Decode git output as `subprocess.run(text=True)` does."""
+    return (data.decode("utf-8", errors="replace")
+            .replace("\r\n", "\n").replace("\r", "\n"))
+
+
 def _run_git(cwd: Optional[str], args: List[str], token: Optional[str] = None,
              timeout: int = GIT_TIMEOUT,
-             stdin: Optional[str] = None) -> Tuple[int, str, str]:
+             stdin: Optional[str] = None,
+             max_output_bytes: int = GIT_MAX_OUTPUT_BYTES
+             ) -> Tuple[int, str, str]:
+    """Run one git command. The clone is third-party content, so the
+    output is bounded: past `max_output_bytes` git is killed and the call
+    fails with GIT_EXIT_OVERSIZE, as a timeout fails with
+    GIT_EXIT_TIMEOUT. A cut output is never returned."""
     env = dict(os.environ)
     env["GIT_TERMINAL_PROMPT"] = "0"  # never block waiting for credentials
     auth = _auth_env(token)
@@ -519,14 +537,17 @@ def _run_git(cwd: Optional[str], args: List[str], token: Optional[str] = None,
         env.update(auth)
     command = ["git"] + (["-C", cwd] if cwd else []) + list(args)
     try:
-        proc = subprocess.run(command, capture_output=True, text=True,
-                              timeout=timeout, encoding="utf-8",
-                              errors="replace", env=env, input=stdin)
+        code, out, err = atlas_bounds.run_capped(
+            command, max_bytes=max_output_bytes, timeout=timeout, env=env,
+            stdin=None if stdin is None else stdin.encode("utf-8"))
     except FileNotFoundError:
         raise FleetError("git executable not found")
     except subprocess.TimeoutExpired:
-        return 124, "", "timeout after %ds" % timeout
-    return proc.returncode, proc.stdout, proc.stderr
+        return GIT_EXIT_TIMEOUT, "", "timeout after %ds" % timeout
+    except atlas_bounds.TooLarge:
+        return (GIT_EXIT_OVERSIZE, "",
+                "output over %d bytes" % max_output_bytes)
+    return code, _git_text(out), _git_text(err)
 
 
 # ---------------------------------------------------------------------------
