@@ -15,7 +15,7 @@ npm run test:build # build, then check every served file for dropped fields
 npm run lint
 npm run typecheck  # generates the route types first
 npm run build
-npm run check:browser  # state and phone checks in a real Chromium; see the script's header
+npm run check:browser  # state, phone and security policy checks in a real Chromium; see the script's header
 ```
 
 Node 22 or newer. CI runs the lint, the typecheck, `npm test` and
@@ -120,6 +120,43 @@ boards are in a bottom bar, the top bar is one row, board tables are lists
 of rows, filters are one sticky row, and the home field's three statements
 are a strip that moves the camera. All of it is CSS on one markup, so a
 link to a row works at any width.
+
+## Security headers
+
+`src/lib/security-headers.ts` holds the headers every route is served with
+(`next.config.ts`): a Content Security Policy, HSTS, `nosniff`, a referrer
+policy, no framing, and a Permissions Policy for the device features the
+site does not use.
+
+The pages are prerendered and carry their data in inline scripts that
+change with the data, so the policy cannot use script hashes, and a nonce
+would need a fresh render for every request. Inline script elements stay
+allowed. Around them the policy allows this origin only: no outside
+script, no eval, no inline event handler, no request to another origin, no
+frame, no plugin, no base URL.
+
+Trusted Types closes the rest in a production build. The first inline
+script of every page sets one policy that passes script URLs of this
+origin and nothing else. The browser then refuses a string written to a
+markup sink, so markup that reaches the page cannot turn into code. A
+browser without Trusted Types keeps the other rules.
+
+Rules that follow:
+
+- Do not write markup strings, and do not add an inline event handler
+  attribute. Both are refused at run time. ESLint and
+  `tests/markup.test.ts` already ban them in `src/`.
+- A script, style, image, font or request from another origin needs a
+  line in the policy first. Add the origin to the one directive that
+  needs it.
+- After a Next.js or React upgrade, run `npm run check:browser` against a
+  local build. A framework change that writes markup at run time shows
+  there as a policy violation, not in `npm test`.
+
+`tests/headers.test.ts` checks the policy text and runs the policy
+script. `tests/served/headers.test.ts` starts the built site and reads the
+headers on every kind of route. `npm run check:browser` loads every page,
+uses every control, and then writes hostile markup to prove it stays inert.
 
 ## Deploy
 

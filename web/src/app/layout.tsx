@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SiteTabs } from "@/components/site-nav";
 import { FLIGHT_MODE_SCRIPT } from "@/state/flight-mode";
+import { TRUSTED_TYPES_SCRIPT } from "@/lib/security-headers";
 import "./globals.css";
 
 // One family. The width axis carries the condensed figures and the hovers that widen a name.
@@ -36,6 +37,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={archivo.variable} suppressHydrationWarning>
       <body className="flex min-h-svh flex-col">
+        {/* First: sets the Trusted Types policy before any other script runs (src/lib/security-headers.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: TRUSTED_TYPES_SCRIPT }} />
         {/* Before first paint: writes the home field's stage mode on <html> (src/state/flight-mode.ts). */}
         <script dangerouslySetInnerHTML={{ __html: FLIGHT_MODE_SCRIPT }} />
         <SiteHeader anchor={anchor} />

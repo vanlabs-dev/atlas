@@ -196,6 +196,64 @@ try {
     check(`phone ${path}: only the bars pass over large text, and the last line clears the bottom bar`, other.size === 0 && end.lastBottom <= end.barTop, `under the bars ${byBar}, other covers ${other.size}, last text ${end.lastBottom} <= bar ${end.barTop} ${[...other].slice(0, 5).join(" | ")}`);
     await cover.close();
   }
+
+  // ---- security policy (src/lib/security-headers.ts) ----
+  // The site's own pages must not trip the policy, and markup that reaches the
+  // page must not turn into code. `example.invalid` never resolves.
+  const sec = await browser.newPage({ width: 1280, height: 900 });
+  await sec.send("Page.addScriptToEvaluateOnNewDocument", { source: `window.__csp=[];document.addEventListener("securitypolicyviolation",(e)=>window.__csp.push(e.effectiveDirective+" "+(e.blockedURI||"inline")));` });
+  await sec.goto(base + "/", { settleMs: 2500 });
+  for (const path of ["/fleet", "/mining", "/network", "/upgrades", "/"]) {
+    await sec.eval((p) => [...document.querySelectorAll("a")].find((a) => a.getAttribute("href") === p)?.click(), path);
+    await sleep(1500);
+    await sec.eval(async () => { for (const b of document.querySelectorAll("[role=tab],[role=radio],button")) { b.click(); await new Promise((r) => setTimeout(r, 40)); } });
+  }
+  const own = await sec.eval(() => ({ at: location.pathname, v: window.__csp, flight: document.documentElement.dataset.flight, canvas: !!document.querySelector("canvas") }));
+  check("policy: every page by client navigation, every control, no violation", own.at === "/" && own.v.length === 0, JSON.stringify(own.v));
+  check("policy: the home field still draws", !!own.flight && own.canvas, JSON.stringify(own));
+
+  const hostile = await sec.eval(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const tried = (fn) => { try { fn(); return "written"; } catch (e) { return "refused: " + e.name; } };
+    window.__csp.length = 0;
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const markup = [
+      '<img src="/no-such.png" onerror="window.__ran_img=1">',
+      '<svg onload="window.__ran_svg=1"></svg>',
+      '<iframe srcdoc="<script>parent.__ran_srcdoc=1</scr' + 'ipt>"></iframe>',
+      '<iframe src="javascript:parent.__ran_frame=1"></iframe>',
+      '<a id="hostile-link" href="javascript:window.__ran_link=1">x</a>',
+    ].join("");
+    // The write a markup sink would make. Spelled this way because the lint rule bans the plain form.
+    const html = tried(() => { host["inner" + "HTML"] = markup; });
+    await wait(500);
+    document.getElementById("hostile-link")?.click();
+    const text = tried(() => { const s = document.createElement("script"); s.textContent = "window.__ran_text=1"; document.head.appendChild(s); });
+    const src = tried(() => { const s = document.createElement("script"); s.src = "https://example.invalid/x.js"; document.head.appendChild(s); });
+    const evaled = tried(() => (0, eval)("window.__ran_eval=1"));
+    let sent = "sent";
+    try { await fetch("https://example.invalid/x", { mode: "no-cors" }); } catch (e) { sent = "refused: " + e.name; }
+    new Image().src = "https://example.invalid/beacon.png";
+    await wait(700);
+    host.remove();
+    return {
+      trustedTypes: !!window.trustedTypes?.defaultPolicy,
+      ran: Object.keys(window).filter((k) => k.startsWith("__ran")),
+      html, text, src, evaled, sent,
+      blocked: [...new Set(window.__csp.map((v) => v.split(" ")[0]))],
+    };
+  });
+  const detail = JSON.stringify(hostile);
+  check("policy: no inline handler, script text, eval or outside script runs", hostile.ran.every((k) => !["__ran_img", "__ran_svg", "__ran_text", "__ran_eval"].includes(k)) && hostile.evaled.startsWith("refused"), detail);
+  check("policy: no request leaves for another origin", hostile.sent.startsWith("refused") && hostile.blocked.includes("img-src"), detail);
+  // Trusted Types closes the markup sink itself. A browser without it keeps the checks above.
+  if (hostile.trustedTypes) {
+    check("policy: a markup string, a script text and an outside script URL are refused at the sink", hostile.ran.length === 0 && [hostile.html, hostile.text, hostile.src].every((r) => r.startsWith("refused")), detail);
+  } else {
+    console.log("NOTE this browser has no Trusted Types: `javascript:` and inline-document frames in written markup are not covered " + detail);
+  }
+  await sec.close();
 } finally {
   await browser.close();
 }
