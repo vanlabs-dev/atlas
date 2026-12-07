@@ -4,7 +4,6 @@ invoker with a stub runner (no subprocess, no network)."""
 
 import os
 import shutil
-import sqlite3
 import subprocess
 import sys
 import tempfile

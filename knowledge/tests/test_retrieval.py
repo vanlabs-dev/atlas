@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from _helpers import CORPUS_DIR, akb, call_server, ingest_real_corpus, \
+from _helpers import akb, call_server, ingest_real_corpus, \
     tool_call
 
 import atlas_kb_server as srv

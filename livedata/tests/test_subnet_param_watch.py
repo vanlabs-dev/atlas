@@ -4,7 +4,6 @@ transition, the transition that fires when a subnet enables collateral, and
 per-subnet failure isolation."""
 
 import os
-import sqlite3
 import sys
 import tempfile
 import unittest

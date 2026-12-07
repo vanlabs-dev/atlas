@@ -8,7 +8,6 @@ Two of these are regressions for errors made during on-device verification on
 is the dangerous kind: a U96F32 read at 2^64 gave 0.0 for every subnet, and a
 twox64-concat key layout gave an empty map for every netuid."""
 
-import json
 import os
 import sys
 import unittest

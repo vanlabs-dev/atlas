@@ -10,7 +10,7 @@ _FLEET_DIR = os.path.dirname(_HERE)
 _REPO_ROOT = os.path.dirname(_FLEET_DIR)
 sys.path.insert(0, _FLEET_DIR)
 
-import atlas_fleet as fleet  # noqa: E402
+import atlas_fleet as fleet  # noqa: E402, F401  (the tests import it from here)
 import atlas_fleet_dashboard as _dashboard  # noqa: E402
 import atlas_fleet_mining as _mining  # noqa: E402
 

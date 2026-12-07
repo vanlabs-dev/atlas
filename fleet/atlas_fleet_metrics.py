@@ -484,7 +484,7 @@ def run_emissions(connection: sqlite3.Connection, config: Dict[str, Any],
         clone_dir = os.path.join(clone_root, str(nid))
         try:
             outcome = scan_clone_emissions(clone_dir, cfg, git=git)
-        except Exception as exc:  # noqa: BLE001 — per-slot fail-closed
+        except Exception:  # noqa: BLE001 — per-slot fail-closed
             connection.rollback()
             _store_emission_scan(connection, nid, epoch, sha, OUT_FAILED,
                                  False, False, 0, now)

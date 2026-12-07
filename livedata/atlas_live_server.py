@@ -972,7 +972,7 @@ def handle_tool_call(tools: LiveTools, audit: AuditLog, name: str,
     except al.FatalLiveError as exc:
         payload = structured_error("unavailable", str(exc),
                                    retry_safe=False)
-    except Exception as exc:  # never crash the tool path
+    except Exception as exc:  # noqa: BLE001 — never crash the tool path
         payload = structured_error("internal", "unexpected failure: %s"
                                    % exc, retry_safe=True)
     audit.record(name, arguments,

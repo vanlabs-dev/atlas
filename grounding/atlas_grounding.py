@@ -36,7 +36,6 @@ import datetime
 import fcntl
 import json
 import os
-import re
 import subprocess
 import sys
 import time
@@ -830,7 +829,6 @@ class Job:
             with open(snap, "r", encoding="utf-8") as handle:
                 pallets = json.load(handle)
 
-        checked: List[Tuple[Dict[str, Any], List[Dict[str, Any]]]] = []
         seen = set()
         if not fresh:
             # Only stale claims are re-checked. The worker sees the whole

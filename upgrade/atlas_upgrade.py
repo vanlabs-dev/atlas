@@ -37,7 +37,6 @@ from __future__ import annotations
 
 import argparse
 import collections
-import contextlib
 import datetime
 import difflib
 import fcntl
@@ -65,8 +64,8 @@ import allowed_paths  # noqa: E402
 import atlas_repo as arp  # noqa: E402
 import sandbox  # noqa: E402
 import atlas_live as al  # noqa: E402
-import atlas_probe  # noqa: E402
-import atlas_telegram as tg  # noqa: E402  (atlas_probe put it on the path)
+import atlas_probe  # noqa: E402, F401  (puts telegram/ on the path)
+import atlas_telegram as tg  # noqa: E402
 import run_tests  # noqa: E402
 import atlas_deploy  # noqa: E402  (read-only unit comparison)
 

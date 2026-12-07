@@ -471,7 +471,7 @@ def run_health(connection: sqlite3.Connection, config: Dict[str, Any],
     for name, check, threshold in checks:
         try:
             reason = check(readers, connection, hcfg)
-        except Exception as exc:  # one broken check never stops the rest
+        except Exception as exc:  # noqa: BLE001 — one broken check never stops the rest
             reason = None
             summary[name] = {"error": tg.redact(str(exc))[:200]}
             continue

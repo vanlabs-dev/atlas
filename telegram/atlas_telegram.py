@@ -1702,7 +1702,7 @@ def repository_update_events(source_db: str, watermark: Optional[str],
 
     events: List[Dict[str, Any]] = []
     high = wm_id
-    for (range_id, prev_sha, new_sha, retrieved_at, non_ff, commits_json,
+    for (range_id, prev_sha, new_sha, _retrieved_at, non_ff, commits_json,
          files_json, tags_json, prev_spec, new_spec) in rows:
         high = range_id if high is None else max(high, range_id)
         files_data = json.loads(files_json)
@@ -3649,7 +3649,7 @@ def notify_scan(config: Dict[str, Any], token: str, chat_id: str,
         ctx = {"config": config, "spec": spec, "connection": connection}
         try:
             events, new_wm = adapter(source_db, wm, ctx)
-        except Exception as exc:  # adapter is isolated from the scan
+        except Exception as exc:  # noqa: BLE001 — adapter is isolated from the scan
             summary["classes"][event_class] = {
                 "error": redact(str(exc))[:200]}
             continue
@@ -3711,7 +3711,7 @@ def notify_scan(config: Dict[str, Any], token: str, chat_id: str,
                         "DELETE FROM pending_signal WHERE event_row_id = ?",
                         [(rid,) for rid in event["digest_signal_ids"]])
                 connection.commit()
-            except Exception as exc:  # never let one event break the loop
+            except Exception as exc:  # noqa: BLE001 — never let one event break the loop
                 counts["error"] += 1
                 ledger_record(connection, event["event_id"],
                               event["event_class"], event["created_at"],
@@ -3752,7 +3752,7 @@ def _cmd_scan(config: Dict[str, Any]) -> int:
         try:
             flushed: Any = flush_pending_sends(connection, config, token,
                                                chat_id)
-        except Exception as exc:  # the queue never blocks the scan
+        except Exception as exc:  # noqa: BLE001 — the queue never blocks the scan
             flushed = {"error": redact(str(exc))[:200]}
         summary = notify_scan(config, token, chat_id, connection)
         summary["retry_queue"] = flushed
@@ -3764,7 +3764,7 @@ def _cmd_scan(config: Dict[str, Any]) -> int:
             import atlas_briefing
             summary["briefing"] = atlas_briefing.run_briefing(
                 config, token, chat_id, connection)
-        except Exception as exc:  # never let the briefing break the scan
+        except Exception as exc:  # noqa: BLE001 — never let the briefing break the scan
             summary["briefing"] = {"status": "error",
                                    "error": redact(str(exc))[:200]}
     finally:
@@ -3796,7 +3796,7 @@ def _cmd_health(config: Dict[str, Any]) -> int:
         try:
             flushed: Any = flush_pending_sends(connection, config, token,
                                                chat_id)
-        except Exception as exc:  # the queue never blocks the checks
+        except Exception as exc:  # noqa: BLE001 — the queue never blocks the checks
             flushed = {"error": redact(str(exc))[:200]}
         try:
             summary = atlas_health.run_health(connection, config,

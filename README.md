@@ -214,6 +214,13 @@ It finds every `tests` directory, nested ones and shell tests included, runs
 all of them even after a failure, and exits 1 if any fails. CI and the upgrade
 gate use the same discovery.
 
+Lint the Python code with [ruff](https://docs.astral.sh/ruff/), a development
+tool that CI also runs. The rules are in [`ruff.toml`](ruff.toml):
+
+```bash
+uvx ruff@0.17.6 check
+```
+
 The site in `web/` has its own checks: `npm --prefix web test` (see
 [`web/README.md`](web/README.md)).
 

@@ -1,0 +1,20 @@
+# Lint baseline for development and CI. Nothing on the Pi runs it, and it
+# adds no package to Atlas: the runtime stays standard library only.
+#
+#   uvx ruff@0.17.6 check          # the version CI installs
+#
+# F: unused and undefined names. E9: syntax errors. B: likely bugs.
+# BLE: a broad `except Exception` needs `# noqa: BLE001` and its reason.
+
+target-version = "py312"
+extend-exclude = ["triage", "web"]
+
+[lint]
+select = ["F", "E9", "B", "BLE"]
+ignore = [
+    # Domain errors carry the cause in their text; the chain adds nothing
+    # the operator reads.
+    "B904",
+    # zip() over lists built together in the same function.
+    "B905",
+]

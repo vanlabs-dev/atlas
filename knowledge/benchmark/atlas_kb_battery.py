@@ -25,7 +25,7 @@ Pure data + pure functions. No I/O, no device access.
 from __future__ import annotations
 
 import re
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 BATTERY_VERSION = "0.2.0"  # change: kb-battery-honesty (re-baselined at spec 486)
 

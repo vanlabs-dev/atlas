@@ -298,7 +298,7 @@ class HoveringSuppressionTests(unittest.TestCase):
                          [("gate-crossing:9:%d" % row, "suppressed")])
 
     def test_unflagged_crossing_still_pages(self):
-        row = add_crossing(self.live_db, 9)
+        add_crossing(self.live_db, 9)
         events, _ = tg.gate_crossing_events(self.live_db, None, self.ctx)
         self.assertEqual(len(events), 1)
         self.assertIn("subnet 9", events[0]["text"])

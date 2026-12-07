@@ -1389,7 +1389,7 @@ def _fetch_identity(config: Dict[str, Any]) -> Dict[str, Any]:
             connection.close()
     except FleetError:
         raise
-    except Exception as exc:  # livedata FatalLiveError, import/config errors
+    except Exception as exc:  # noqa: BLE001 — livedata FatalLiveError, import/config errors
         raise FleetError("subnet-identity fetch failed: %s" % redact(str(exc)))
 
 

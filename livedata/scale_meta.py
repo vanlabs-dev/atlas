@@ -13,7 +13,7 @@ never a pass.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 MAGIC = b"meta"
 SUPPORTED_VERSIONS = (14, 15)

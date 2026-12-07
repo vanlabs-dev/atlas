@@ -3,8 +3,6 @@
 import json
 import os
 import re
-import shutil
-import tempfile
 import unittest
 
 from _helpers import CORPUS_DIR, akb

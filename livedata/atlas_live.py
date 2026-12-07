@@ -1027,7 +1027,7 @@ def _pp_blocks_taoswap(payload, params):
         raise FatalLiveError("blocks endpoint returned no rows")
     # results is a map keyed by block id (string or int)
     blocks = []
-    for key, row in results.items():
+    for row in results.values():
         if not isinstance(row, dict):
             continue
         blocks.append(row)

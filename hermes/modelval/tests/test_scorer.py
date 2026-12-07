@@ -4,7 +4,7 @@ import os
 import tempfile
 import unittest
 
-from _helpers import (APPROVED_SHEET, ahv, amb, ams, make_bundle,
+from _helpers import (APPROVED_SHEET, ahv, ams, make_bundle,
                       make_record, results_by_check, run_all)
 
 

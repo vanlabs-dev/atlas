@@ -1,8 +1,6 @@
 """The rewrite hook in notify_scan (change: plain-english-alerts)."""
 
-import json
 import os
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,7 +12,7 @@ sys.path.insert(0, _HERE)
 
 import atlas_telegram as tg  # noqa: E402
 from test_notifier import make_config, ok_poster_factory, seed_livedata  # noqa: E402
-from test_plain_rewrite import Done, ok, runner_returning  # noqa: E402
+from test_plain_rewrite import ok, runner_returning  # noqa: E402
 
 REPLY = {
     "headline": "Bittensor has a new software version (452)",

@@ -242,7 +242,6 @@ def _dominant_route(emission: Dict[str, Any]) -> Optional[str]:
             best = route
     if not best:
         return None
-    dest = best.get("dest_hotkey")
     return ("%d%% routes to a %s wallet (%s:%s)"
             % (round(best["fraction"] * 100), best["kind"],
                best.get("file", "?"), best.get("line", "?")))
@@ -357,7 +356,6 @@ def _drawer_detail(row: Dict[str, Any], sc: Dict[str, Any],
     org = row.get("org")
     for group in concentration:
         if group["org"] == org:
-            others = [n for n in group["netuids"] if n != row.get("netuid")]
             team_note = ("%s runs %d subnets — SN%s"
                          % (org, group["count"],
                             ", SN".join(str(n) for n in group["netuids"])))
@@ -522,7 +520,7 @@ def _head_row(rank: int, item: Dict[str, Any]) -> str:
     row, sc = item["row"], item["sc"]
     cue_color, mark = _mark(sc)
     act_p, mom_p = _pct(row.get("activity_pct")), _pct(row.get("momentum_pct"))
-    b7 = None  # px bar color: red if negative momentum else green
+    # px bar color: red if negative momentum else green
     mom7 = row.get("momentum_7d")
     px_color = ("var(--up)" if (mom7 is not None and mom7 >= 0)
                 else "var(--dn)" if mom7 is not None else "var(--track)")

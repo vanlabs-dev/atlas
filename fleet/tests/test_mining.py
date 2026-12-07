@@ -5,7 +5,6 @@ recorded reasons, sha-gated feasibility that never cuts on absence, the
 stored ranking every surface reads, the board, and pass fail-isolation."""
 
 import datetime
-import json
 import os
 import shutil
 import sys

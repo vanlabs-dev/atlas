@@ -184,7 +184,8 @@ def sync(text: str) -> str:
             raise SystemExit("README.md has no BEGIN:%s / END:%s region"
                              % (name, name))
         body = render() + "\n"
-        text = pattern.sub(lambda m: m.group(1) + body + m.group(3), text)
+        text = pattern.sub(
+            lambda m, body=body: m.group(1) + body + m.group(3), text)
     return text
 
 

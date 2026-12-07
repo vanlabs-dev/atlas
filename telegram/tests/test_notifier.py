@@ -1290,7 +1290,7 @@ class FailClosedTests(unittest.TestCase):
                          "fail-closed:gate_state:%s" % failure)
 
 
-class TransportTests(unittest.TestCase):
+class TransportButtonTests(unittest.TestCase):
     """change: telegram-alert-redesign. Buttons, link previews, and the
     400 fallback chain."""
 

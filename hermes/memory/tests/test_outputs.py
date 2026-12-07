@@ -4,12 +4,10 @@ import json
 import os
 import re
 import stat
-import sys
 import tempfile
 import unittest
 
-from _helpers import (VERIFIER_SOURCE, WRITE_PATHS_CLOSED, amv, base_bundle, make_record,
-                      results_by_check)
+from _helpers import (VERIFIER_SOURCE, WRITE_PATHS_CLOSED, amv, base_bundle, make_record)
 
 ALL_ATTESTS = list(amv.ATTESTATION_ITEMS)
 

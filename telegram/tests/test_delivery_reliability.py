@@ -161,7 +161,7 @@ class QueueTests(unittest.TestCase):
     def test_permanent_errors_are_final(self):
         for code in (400, 401, 403, 404):
             event = _event("schema-drift:p%d" % code, html=None)
-            self.assertEqual(self.deliver(lambda u, d, t: (code, "no"),
+            self.assertEqual(self.deliver(lambda u, d, t, code=code: (code, "no"),
                                           event), tg.STATUS_FAILED)
         self.assertEqual(self.queued(), [])
 

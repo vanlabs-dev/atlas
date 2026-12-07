@@ -1110,7 +1110,7 @@ def compose(config: Dict[str, Any], state: Optional[sqlite3.Connection],
     try:
         try:
             fleet_config = _fleet().load_config()
-        except Exception:
+        except Exception:  # noqa: BLE001 — the fleet config is optional here
             fleet_config = {}
 
         try:
