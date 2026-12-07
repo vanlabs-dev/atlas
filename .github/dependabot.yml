@@ -1,6 +1,7 @@
-# Dependabot opens pull requests; nothing merges by itself. The workflows
-# pin each action to a commit, and Dependabot moves the pin and the version
-# comment together.
+# Dependabot opens pull requests; nothing merges by itself. Apply an update
+# as a normal commit and close the pull request, so the history keeps one
+# author. The workflows pin each action to a commit; Dependabot proposes
+# the new commit and its version comment together.
 #
 # It cannot see the versions that workflow steps install by hand (ruff,
 # jsonschema, gitleaks in tests.yml). Update those by hand.
@@ -30,5 +31,12 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # The site runs on Node 22 (engines in web/package.json).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # typescript-eslint does not support TypeScript 7 yet.
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
     commit-message:
       prefix: "chore(web)"
