@@ -6,7 +6,7 @@
 
 The audit named the site publisher, the notifier and live data.
 
-- `atlas-sitedata`: reads the stores, uploads four boards. No child
+- `atlas-sitedata`: reads the stores, uploads the boards. No child
   process.
 - `atlas-poll-chain-head`: one RPC read, one store write. No child
   process.
