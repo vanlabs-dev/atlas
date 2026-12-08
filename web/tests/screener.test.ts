@@ -14,6 +14,7 @@ import {
   SCREENER_STALE_HOURS,
   cellText,
   changeText,
+  subnetName,
   figureText,
   flagCount,
   ordinal,
@@ -131,4 +132,9 @@ test("percentile: the share of subnets with a smaller figure", () => {
 
 test("the screener is stale after 6 hours", () => {
   assert.equal(SCREENER_STALE_HOURS, 6);
+});
+
+test("a subnet with no usable name is labelled", () => {
+  for (const name of [null, "", "   ", "\n"]) assert.equal(subnetName(name), "unnamed");
+  assert.equal(subnetName(" Chutes "), "Chutes");
 });

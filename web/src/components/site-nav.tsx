@@ -42,11 +42,12 @@ export function SiteTabs() {
   const pathname = sitePath(usePathname());
   return (
     <nav aria-label="Pages" className="fixed inset-x-0 bottom-0 z-30 bg-s2 pb-[env(safe-area-inset-bottom)] md:hidden">
-      <ul className="mx-auto grid max-w-[560px] grid-cols-6 px-[max(10px,env(safe-area-inset-left))] text-[13px] font-semibold">
+      {/* Six labels do not fit six equal tabs below 390px: each tab takes its label's width and a share of the rest. */}
+      <ul className="mx-auto flex max-w-[560px] px-[max(10px,env(safe-area-inset-left))] text-[clamp(11.5px,3.6vw,13px)] font-semibold">
         {TABS.map((t) => {
           const on = pathname === t.href;
           return (
-            <li key={t.href}>
+            <li key={t.href} className="min-w-11 flex-auto">
               <Link
                 href={t.href}
                 aria-current={on ? "page" : undefined}

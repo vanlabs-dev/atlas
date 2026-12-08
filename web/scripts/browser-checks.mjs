@@ -304,6 +304,8 @@ try {
         conflicting: cells(1), conflictNote: row(1).querySelector(".row-note")?.textContent,
         chainOnly: cells(2), chainNote: row(2).querySelector(".row-note")?.textContent,
         reasons: cells(7), unnamed: row(8).querySelector(".row-name").textContent,
+        blank: [13, 14].map((n) => row(n).querySelector(".row-name").textContent),
+        markup: row(12).querySelectorAll(".row-name *").length, oneLine: row(18).getBoundingClientRect().height === row(10).getBoundingClientRect().height,
         longNameW: row(3).querySelector("td").getBoundingClientRect().width,
       };
     });
@@ -312,7 +314,11 @@ try {
     check("test board: a conflicting row shows no figure and says why", tb.conflicting.length === 14 && tb.conflicting.every((c) => c === "-") && /disagree/.test(tb.conflictNote ?? ""), JSON.stringify(tb.conflicting));
     check("test board: a chain-only row keeps its chain figures and marks the rest absent", /only/.test(tb.chainNote ?? "") && tb.chainOnly[0] !== "-" && tb.chainOnly.includes("-"), JSON.stringify(tb.chainOnly));
     check("test board: an absent figure is a dash, never a zero or an empty cell", tb.reasons.filter((c) => c === "-").length >= 8 && tb.reasons.every((c) => c !== ""), JSON.stringify(tb.reasons));
-    check("test board: a subnet with no name is labelled, and a long name does not widen its column", tb.unnamed === "unnamed" && tb.longNameW < 320, `${tb.unnamed}, ${Math.round(tb.longNameW)}px`);
+    check("test board: a subnet with no name or a blank one is labelled, and a long name does not widen its column", tb.unnamed === "unnamed" && tb.blank.join() === "unnamed,unnamed" && tb.longNameW < 320, `${tb.unnamed}, ${tb.blank}, ${Math.round(tb.longNameW)}px`);
+    check("test board: a name from the chain is text on one line, never markup", tb.markup === 0 && tb.oneLine, `${tb.markup} elements, one line ${tb.oneLine}`);
+    await press(sc, 'table.screener [data-sn="3"] td:nth-child(3)');
+    const whole = await sc.eval(() => { const n = document.querySelector('table.screener [data-sn="3"] .row-name'); return { cut: n.scrollWidth > n.clientWidth + 1, title: n.title.length, w: Math.round(n.closest("td").getBoundingClientRect().width) }; });
+    check("test board: the open row shows a long name whole, in the same column width", !whole.cut && whole.title > 90 && whole.w < 320, JSON.stringify(whole));
     await press(sc, 'table.screener [data-sn="1"] td:nth-child(3)');
     const conflictPanel = await sc.eval(() => { const p = document.querySelector('[data-panel="1"]'); return { figures: p.querySelectorAll("[data-figure]").length, text: p.textContent.trim() }; });
     check("test board: the conflicting row's panel holds the reason and no figure", conflictPanel.figures === 0 && /disagree/.test(conflictPanel.text), JSON.stringify(conflictPanel));
@@ -356,12 +362,25 @@ try {
   t = await table(sp);
   const panel = await sp.eval(() => { const p = document.querySelector("[data-panel]"); const b = p.getBoundingClientRect(); const wide = [...p.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().right > innerWidth + 1).length; return { left: Math.round(b.left), right: Math.round(b.right), wide, figures: p.querySelectorAll("[data-figure]").length }; });
   check("screener 390px: a tapped row opens its panel inside the screen", t.open === tapped && panel.left >= 0 && panel.right <= 390 && panel.wide === 0 && t.overflowX <= 0, JSON.stringify({ ...t, panel }));
-  const bar = await sp.eval(() => [...document.querySelectorAll('nav[aria-label="Pages"] a')].map((x) => {
-    const b = x.getBoundingClientRect();
-    const r = document.createRange(); r.selectNodeContents(x); const tx = r.getBoundingClientRect();
-    return { label: x.textContent.trim(), h: Math.round(b.height), clipped: x.scrollWidth > x.clientWidth || tx.left < b.left - 0.5 || tx.right > b.right + 0.5, lines: Math.round(tx.height / parseFloat(getComputedStyle(x).lineHeight || "20")) };
-  }));
-  check("phone bottom bar: six pages, every label whole on one line, 44px targets", bar.map((x) => x.label).join() === "Home,Screener,Mining,Fleet,Network,Upgrades" && bar.every((x) => !x.clipped && x.h >= 44), JSON.stringify(bar));
+  // Six labels in one bar: whole, on one line, apart from each other, at every phone width.
+  const readBar = (p) => p.eval(() => {
+    const tabs = [...document.querySelectorAll('nav[aria-label="Pages"] a')].map((x) => {
+      const b = x.getBoundingClientRect();
+      const r = document.createRange(); r.selectNode(x.querySelector("span").firstChild); const tx = r.getBoundingClientRect();
+      return { label: x.textContent.trim(), w: Math.round(b.width), h: Math.round(b.height), left: tx.left, right: tx.right, whole: tx.left >= b.left - 0.5 && tx.right <= b.right + 0.5 && tx.height < 24 };
+    });
+    return { labels: tabs.map((x) => x.label).join(), whole: tabs.every((x) => x.whole), gap: Math.round(Math.min(...tabs.slice(1).map((x, i) => x.left - tabs[i].right))), minW: Math.min(...tabs.map((x) => x.w)), minH: Math.min(...tabs.map((x) => x.h)), font: getComputedStyle(tabs[0] ? document.querySelector('nav[aria-label="Pages"] a') : document.body).fontSize };
+  });
+  const barOk = (b) => b.labels === "Home,Screener,Mining,Fleet,Network,Upgrades" && b.whole && b.gap >= 4 && b.minW >= 44 && b.minH >= 44;
+  let bar = await readBar(sp);
+  check("phone bottom bar, 390px: six pages, every label whole and apart, 44px targets", barOk(bar), JSON.stringify(bar));
+  for (const width of [360, 320]) {
+    await sp.setViewport({ width, height: 740, dsf: 2, mobile: true });
+    await sleep(300);
+    bar = await readBar(sp);
+    const fit = await sp.eval(() => document.documentElement.scrollWidth - innerWidth);
+    check(`phone bottom bar, ${width}px: every label whole and apart, 44px targets, no sideways page scroll`, barOk(bar) && fit <= 0, JSON.stringify({ ...bar, overflowX: fit }));
+  }
   check("screener 390px: no page errors", sp.consoleErrors.length === 0, JSON.stringify(sp.consoleErrors));
   await sp.close();
 

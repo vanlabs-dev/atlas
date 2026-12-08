@@ -56,7 +56,7 @@ Session 4b: groups 5 to 8, in a fresh context.
 
 ## 7. UI review before verify
 
-- [ ] 7.1 Run `emil:break-ui` on the page: long names, non-Latin symbols, a conflicting row, every reason, extreme percentages, zero flags, 160 rows; fix what breaks and list the fixes in the commit
+- [x] 7.1 Run `emil:break-ui` on the page: long names, non-Latin symbols, a conflicting row, every reason, extreme percentages, zero flags, 160 rows; fix what breaks and list the fixes in the commit
 - [ ] 7.2 Run `emil:fix-layout-shift` on `/screener` at phone and desktop widths; no shift remains after first paint
 - [ ] 7.3 Run `emil:mobile-native` on the page at 390px; fix each finding or record why it stays
 - [ ] 7.4 Ask the owner to run `/emil:review-animations` on the diff; resolve each finding

@@ -10,8 +10,9 @@
 // The test board is the committed fixture padded to 160 rows, with the worst cases planted in
 // the first rows: a conflicting row, a chain-only row, long and non-Latin names, extreme
 // figures, every absent reason, no name, zero flags, nine flags, and one change entry of every
-// kind. Its pass is 7 hours old, so the page shows the stale label. Test tooling only: nothing
-// in src/ reads this file.
+// kind. Its pass is 7 hours old, so the page shows the stale label. MOCK_STORE_BOARD picks
+// another board: `empty` (no subnet, no change) or `one` (one subnet, one change, every count
+// at 1). Test tooling only: nothing in src/ reads this file.
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -30,6 +31,8 @@ export const TEST_NAMES = {
   nonLatin: "分散型推論ネットワーク τ∑ مرحبا 🚀",
   unbroken: "Supercalifragilisticexpialidocious_no_spaces_at_all_in_this_subnet_name_whatsoever",
 };
+// Names an owner can set on chain: the page must show each as literal text on one line.
+const ODD_NAMES = ["J", "<script>alert(1)</script> &amp; **bold**", "   ", "", "Đặng Thị Ngọc Hân", "🦊 Fox", "نور الهدى عبد الرحمن", "Line one\nLine two", "Twin", "Twin"];
 
 /** The test board, built from the fixture's own rows so it always has the board's current fields. */
 export function testBoard(now = Date.now()) {
@@ -73,6 +76,7 @@ export function testBoard(now = Date.now()) {
   });
   set(7, { name: null, ...Object.fromEntries(flags.map((k) => [k, false])) });
   set(8, { name: "Nine flags", ...Object.fromEntries(flags.map((k) => [k, true])) });
+  ODD_NAMES.forEach((name, i) => set(10 + i, { name }));
   set(9, { name: "Zero", poolTao: 0, change7dPct: 0, change30dPct: 0, drawdownPct: 0, sellSupplyPct: 0, chainBuysPct: 0, gateRatio: 0, gateReason: null, liquidationRatio: 0, lockedPct: 0 });
 
   const generatedAt = new Date(now - 7 * 3_600_000).toISOString();
@@ -92,12 +96,22 @@ export function testBoard(now = Date.now()) {
   return { generatedAt, data: { network, rows, changes } };
 }
 
+/** A board with no subnet, or with one subnet and one change, from the same fixture. */
+export function smallBoard(count, now = Date.now()) {
+  const worst = testBoard(now);
+  const rows = worst.data.rows.filter((r) => r.netuid === 3).slice(0, count);
+  const changes = worst.data.changes.filter((c) => c.kind === "renamed").slice(0, count).map((c) => ({ ...c, netuid: 3, name: rows[0]?.name ?? null }));
+  const network = { ...worst.data.network, subnetCount: count, conflictingCount: count, chainOnlyCount: count };
+  return { generatedAt: new Date(now).toISOString(), data: { network, rows, changes } };
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   createServer((req, res) => {
     const name = new URL(req.url ?? "/", "http://x").searchParams.get("name");
     res.setHeader("Content-Type", "application/json");
     if (name !== "eq.screener") return res.end("[]");
-    const board = testBoard();
+    const which = process.env.MOCK_STORE_BOARD ?? "worst";
+    const board = which === "empty" ? smallBoard(0) : which === "one" ? smallBoard(1) : testBoard();
     res.end(JSON.stringify([{ generated_at: board.generatedAt, data: board.data }]));
   }).listen(PORT, "127.0.0.1", () => console.log(`mock store on http://127.0.0.1:${PORT}`));
 }

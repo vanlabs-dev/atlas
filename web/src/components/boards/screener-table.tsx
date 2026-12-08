@@ -21,6 +21,7 @@ import {
   sortAttr,
   sortRows,
   sortStep,
+  subnetName,
   toggleRow,
   type Column,
   type ColumnId,
@@ -225,7 +226,10 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
                       {/* The row's control for the keyboard and assistive technology; its click reaches the row's handler. */}
                       <button type="button" aria-expanded={isOpen} aria-controls={`sn-${r.netuid}-panel`} className="row-open">
                         <span className="num text-ink-3">{r.netuid}</span>
-                        <span className="row-name">{r.name ?? "unnamed"}</span>
+                        {/* dir: a right-to-left name keeps its own order beside the netuid. title: the whole name, when the column cuts it. */}
+                        <span className="row-name" dir="auto" title={subnetName(r.name)}>
+                          {subnetName(r.name)}
+                        </span>
                       </button>
                       {note ? <small className="row-note">{note}</small> : null}
                     </td>

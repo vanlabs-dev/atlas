@@ -4,7 +4,7 @@ import { ScreenerTable } from "@/components/boards/screener-table";
 import { getScreener } from "@/data/screener";
 import { day, num, signed } from "@/lib/format";
 import { BAR_MODE, usd } from "@/lib/network";
-import { SCREENER_STALE_HOURS, changeText, reasonText } from "@/lib/screener";
+import { SCREENER_STALE_HOURS, changeText, reasonText, subnetName } from "@/lib/screener";
 import { boardMetadata } from "@/lib/site";
 
 export const metadata: Metadata = boardMetadata("/screener");
@@ -55,7 +55,7 @@ export default async function ScreenerPage() {
     },
     {
       value: num(n.subnetCount),
-      label: n.subnetLimit === null ? "subnets registered" : `subnets registered, of ${num(n.subnetLimit)} slots`,
+      label: `${n.subnetCount === 1 ? "subnet" : "subnets"} registered${n.subnetLimit === null ? "" : `, of ${num(n.subnetLimit)} slots`}`,
       note: n.subnetLimitBlock === null ? `chain, block ${num(n.blockNumber)}` : `limit read at block ${num(n.subnetLimitBlock)}`,
     },
   ];
@@ -103,7 +103,9 @@ export default async function ScreenerPage() {
                   <a href={`#sn-${c.netuid}`}>
                     <span className="num text-ink-3">{c.netuid}</span>
                     <span className="min-w-0">
-                      <span className="font-semibold">{c.name ?? "unnamed"}</span>
+                      <span className="font-semibold" dir="auto">
+                        {subnetName(c.name)}
+                      </span>
                       <span className="block text-ink-2">{changeText(c)}</span>
                     </span>
                   </a>
@@ -118,11 +120,19 @@ export default async function ScreenerPage() {
         <h2 id="table-title" className="font-display text-sub leading-none">
           All subnets
         </h2>
-        <p className="mb-6 mt-4 max-w-[64ch] text-ink-2">
-          A row opens every figure of that subnet, with its source, its block and its percentile among subnets. A dash is a figure that could not
-          be given; the panel says why. Flow and chain buys are estimates from hourly samples.
-        </p>
-        <ScreenerTable rows={rows} network={n} />
+        {rows.length ? (
+          <>
+            <p className="mb-6 mt-4 max-w-[64ch] text-ink-2">
+              A row opens every figure of that subnet, with its source, its block and its percentile among subnets. A dash is a figure that could
+              not be given; the panel says why. Flow and chain buys are estimates from hourly samples.
+            </p>
+            <ScreenerTable rows={rows} network={n} />
+          </>
+        ) : (
+          <p className="mt-4 max-w-[64ch] text-ink-2" data-rows="none">
+            This pass stored no subnet. The next hourly pass replaces it.
+          </p>
+        )}
       </section>
     </>
   );

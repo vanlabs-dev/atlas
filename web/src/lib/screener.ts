@@ -158,6 +158,9 @@ export function flagCount(row: ScreenerRow): number | null {
 
 const FLAG_BY_KIND = new Map(FLAGS.map((f) => [f.kind, f.label]));
 
+/** The name on show. An owner can leave it unset, empty or blank on chain. */
+export const subnetName = (name: string | null): string => name?.trim() || "unnamed";
+
 /** One change entry in words. No address, and no direction cue. */
 export function changeText(c: ScreenerChange): string {
   const flag = FLAG_BY_KIND.get(c.kind);

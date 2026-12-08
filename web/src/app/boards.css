@@ -114,6 +114,8 @@
 .screener-row[data-row-open] { background: var(--s1); }
 .screener .row-open { display: inline-flex; align-items: baseline; gap: 10px; max-width: 100%; text-align: left; }
 .screener .row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch; }
+/* The open row shows its name whole, on as many lines as it needs. */
+.screener-row[data-row-open] .row-name { white-space: normal; overflow-wrap: anywhere; }
 .screener .row-note { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-2); }
 /* The panel and its row are one surface. */
 .screener-panel > td { padding: 12px 10px 44px; background: var(--s1); white-space: normal; }

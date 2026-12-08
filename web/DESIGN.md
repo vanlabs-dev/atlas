@@ -249,8 +249,10 @@ sway and the flight.
 Below md the site is its own composition, not the desktop squeezed.
 
 - The pages (Home, the screener and the four boards) are a bottom bar
-  in thumb reach, six equal tabs with the short labels of
-  `src/components/boards.ts`:
+  in thumb reach, six tabs with the short labels of
+  `src/components/boards.ts`. Each tab is as wide as its label plus an
+  equal share of the room left, never under 44px, and the type steps
+  down to 11.5px at 320px, so no label meets its neighbour:
   a plain bar one tone above the page (s2), text only, 56px plus the
   home-bar inset, the 2px accent line over the page on show. No icons,
   no glass, no pill. The page keeps the same room free at its end.
@@ -294,7 +296,8 @@ open one. It follows the board rules above, with these additions.
   scroll, so the table runs past the 1,600px measure to the page
   gutter. Below that width it scrolls inside itself and the subnet
   column sticks. A name longer than its column ends in an ellipsis; the
-  panel and the change list show it whole.
+  open row and the change list show it whole. A subnet with no name, or
+  a blank one, reads "unnamed".
 - Figures: tabular numerals, right-aligned, fixed decimals per column
   so the points line up (`0.10%`, never `0.1%`). A header label ends
   where its figures end; the sort mark sits before it and keeps its
