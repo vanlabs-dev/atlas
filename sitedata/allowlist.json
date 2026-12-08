@@ -221,7 +221,8 @@
       "state": "state",
       "fromValue": "from_value",
       "toValue": "to_value",
-      "at": "at"
+      "at": "at",
+      "previousName": "previous_name"
     }
   }
 }

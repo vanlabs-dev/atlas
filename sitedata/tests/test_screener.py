@@ -381,6 +381,58 @@ class ChangeListTest(unittest.TestCase):
         self.assertEqual(self.kinds(latest, [row(hours=24)]),
                          [(1, "owner-changed", None)])
 
+    def renamed(self, old, new, **over):
+        return [(e["kind"], e["previous_name"]) for e in sc.changes(
+            [row(name=new, **over)], [row(hours=24, name=old)], [])
+            if e["kind"] == "renamed"]
+
+    def test_a_subnet_is_renamed(self):
+        self.assertEqual(self.renamed("Alpha AI", "Beta AI"),
+                         [("renamed", "Alpha AI")])
+        self.assertEqual(self.renamed("Foo Network", "Bar Network"),
+                         [("renamed", "Foo Network")])
+
+    def test_a_placeholder_swapped_for_another_gives_no_entry(self):
+        for old, new in (("unknown", "for sale"), ("SN 12", "Subnet 12"),
+                         ("OnSale", "TBD"), ("Subnet", "Network v2")):
+            self.assertEqual(self.renamed(old, new), [], (old, new))
+
+    def test_a_shortened_name_gives_no_entry(self):
+        for old, new in (("Compute Horde", "Horde"), ("Omega", "Omega Labs"),
+                         ("Chutes", "Chutes.ai"), ("Gradients", "Gradient")):
+            self.assertEqual(self.renamed(old, new), [], (old, new))
+
+    def test_a_placeholder_and_a_real_name_give_an_entry(self):
+        self.assertEqual(self.renamed("Nova Compute", "for sale"),
+                         [("renamed", "Nova Compute")])
+        self.assertEqual(self.renamed("unknown", "Nova Compute"),
+                         [("renamed", "unknown")])
+
+    def test_spacing_case_and_spelling_give_no_entry(self):
+        for old, new in (("ComputeHorde", "Compute Horde"),
+                         ("404-GEN", "404 gen"), ("Templar", "Tempalr")):
+            self.assertEqual(self.renamed(old, new), [], (old, new))
+
+    def test_an_absent_name_gives_no_entry(self):
+        for old, new in ((None, "Chutes"), ("Chutes", None), ("", "Chutes"),
+                         ("---", "Chutes")):
+            self.assertEqual(self.renamed(old, new), [], (old, new))
+
+    def test_renamed_is_seen_on_a_conflicting_row(self):
+        self.assertEqual(self.renamed("Apex", "Targon", status="conflicting"),
+                         [("renamed", "Apex")])
+
+    def test_a_renamed_netuid_registered_again_is_registered_only(self):
+        latest = [row(name="Targon", registered_at_block=BLOCK - 100)]
+        self.assertEqual(self.kinds(latest, [row(hours=24, name="Apex")]),
+                         [(1, "registered", None)])
+
+    def test_only_a_renamed_entry_carries_the_earlier_name(self):
+        found = sc.changes([row(name="Targon", miner_burned=0.6)],
+                           [row(hours=24, name="Apex")], [])
+        self.assertEqual([(e["kind"], e["previous_name"]) for e in found],
+                         [("miner-burn-high", None), ("renamed", "Apex")])
+
     def test_gate_crossings_are_listed(self):
         events = [{"netuid": 1, "direction": "fell-below",
                    "observed_at": at(2)},
@@ -392,7 +444,7 @@ class ChangeListTest(unittest.TestCase):
 
     def test_every_kind_is_declared(self):
         latest = [row(miner_burned=0.6, owner="0x" + "cd" * 32,
-                      weight_owner=0.3), row(2)]
+                      weight_owner=0.3, name="Targon"), row(2)]
         events = [{"netuid": 1, "direction": "rose-above",
                    "observed_at": at(2)}]
         for entry in sc.changes(latest, [row(hours=24)], events):

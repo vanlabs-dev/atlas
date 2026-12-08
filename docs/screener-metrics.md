@@ -201,6 +201,7 @@ an empty list means nothing changed.
 | `owner-share-rose` | The owner share rose by 0.005 or more. `fromValue`, `toValue` in percent |
 | `owner-changed` | `SubnetOwner` differs. The entry holds no address |
 | `registered` | The netuid has no row in the older pass, or its registration block differs |
+| `renamed` | The stored name differs in a significant way (rule below). `previousName` is the earlier name |
 | `gate-rose-above`, `gate-fell-below` | A confirmed gate crossing after the reference pass, with its time |
 
 Guards:
@@ -208,6 +209,34 @@ Guards:
 - A flag entry needs the flag present in both passes.
 - A netuid that gives `registered` gives no other entry.
 - An owner share step under 0.005 is provider float noise.
+
+### Renamed
+
+A rename is the cheapest visible sign that a team changed direction. The
+rule is `renamed` in `sitedata/screener.py`. Each name is folded to
+lower-case words of letters and digits. No entry when:
+
+- a name is absent in either pass;
+- the names are equal once spacing and punctuation are dropped
+  ("ComputeHorde", "Compute Horde");
+- both names are placeholders ("unknown" to "for sale"). A placeholder is
+  a name on a closed list (`PLACEHOLDER_NAMES`) or a name of generic
+  words only ("SN 12", "Subnet 12");
+- the names share a word that is not generic ("Compute Horde" to
+  "Horde"). The generic words are a closed list (`GENERIC_WORDS`:
+  "subnet", "ai", "network", "labs" and the like) plus numbers and
+  version tags;
+- with the generic words dropped, one name of three or more characters
+  contains the other ("Gradients" to "Gradient");
+- with the generic words dropped, `difflib.SequenceMatcher` gives a
+  ratio of 0.6 or more: a spelling fix ("Templar" to "Tempalr").
+
+A change between a placeholder and a real name gives an entry in both
+directions: a parked subnet got a project, or a project went up for
+sale. Like `owner-changed`, the entry is a 24-hour diff, so it shows for
+about a day, and it is reported on a conflicting row. Both word lists
+were set from the 135 names on the chain on 2026-12-08. A wrong call
+costs one missed or one extra entry.
 
 ## What the board never holds
 

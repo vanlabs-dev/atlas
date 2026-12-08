@@ -10,8 +10,10 @@ A figure that cannot be given is None and carries one reason from
 """
 
 import datetime
+import difflib
 import math
 import os
+import re
 import statistics
 import sys
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -58,8 +60,19 @@ FLAG_KINDS = {
     "flag_contested": "contested",
 }
 CHANGE_KINDS = tuple(FLAG_KINDS.values()) + (
-    "owner-share-rose", "owner-changed", "registered", "gate-rose-above",
-    "gate-fell-below")
+    "owner-share-rose", "owner-changed", "registered", "renamed",
+    "gate-rose-above", "gate-fell-below")
+
+# The rename rule (design D5). Both lists are tuned from the names seen on
+# the chain; a wrong call costs one missed or one extra change entry.
+PLACEHOLDER_NAMES = frozenset((
+    "unknown", "forsale", "onsale", "sale", "tbd", "tba", "none", "null",
+    "na", "test", "testing", "reserved", "unnamed", "untitled",
+    "placeholder", "available", "empty", "default", "parked"))
+GENERIC_WORDS = frozenset((
+    "subnet", "sn", "ai", "network", "protocol", "labs", "lab", "the",
+    "io", "tao", "bittensor"))
+RENAME_RATIO = 0.6               # at or above: a spelling fix, not a rename
 
 # Columns of the narrow history rows compose.py reads, in order.
 HISTORY_COLUMNS = ("observed_at", "block_number", "netuid", "status",
@@ -261,6 +274,42 @@ def flags(row: Dict[str, Any]) -> Dict[str, Optional[bool]]:
     }
 
 
+def _name_words(name: Optional[str]) -> List[str]:
+    """A name as lower-case words of letters and digits."""
+    return re.findall(r"[^\W_]+", (name or "").lower())
+
+
+def _generic(word: str) -> bool:
+    return word in GENERIC_WORDS or re.fullmatch(r"v?\d+", word) is not None
+
+
+def renamed(old: Optional[str], new: Optional[str]) -> bool:
+    """True when a subnet's name changed in a significant way.
+
+    Not a rename: an absent name, a change of case, spacing or punctuation,
+    one placeholder for another, a shared word that is not generic, one
+    name inside the other, or a spelling fix. A change between a
+    placeholder and a real name is a rename in both directions."""
+    old_words, new_words = _name_words(old), _name_words(new)
+    old_flat, new_flat = "".join(old_words), "".join(new_words)
+    if not old_flat or not new_flat or old_flat == new_flat:
+        return False
+    old_core = [w for w in old_words if not _generic(w)]
+    new_core = [w for w in new_words if not _generic(w)]
+    old_parked = not old_core or old_flat in PLACEHOLDER_NAMES
+    new_parked = not new_core or new_flat in PLACEHOLDER_NAMES
+    if old_parked or new_parked:
+        return old_parked != new_parked
+    if set(old_core) & set(new_core):
+        return False
+    # Generic words are left out of the two tests below: "Foo Network" to
+    # "Bar Network" must not pass as a spelling fix.
+    short, long = sorted(("".join(old_core), "".join(new_core)), key=len)
+    if len(short) >= 3 and short in long:
+        return False
+    return difflib.SequenceMatcher(None, short, long).ratio() < RENAME_RATIO
+
+
 def changes(latest: Sequence[Dict[str, Any]],
             older: Sequence[Dict[str, Any]],
             gate_events: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -269,7 +318,8 @@ def changes(latest: Sequence[Dict[str, Any]],
     A flag entry needs the flag present in both passes. A netuid with no
     older row, or with another registration block, gives the one entry
     `registered`: its older row is another subnet. An owner share rise
-    under `OWNER_SHARE_STEP` gives no entry. No entry holds an address."""
+    under `OWNER_SHARE_STEP` gives no entry. A `renamed` entry carries the
+    earlier name. No entry holds an address."""
     before = {row["netuid"]: row for row in older}
     out: List[Dict[str, Any]] = []
     same_subnet = set()
@@ -277,7 +327,8 @@ def changes(latest: Sequence[Dict[str, Any]],
     def entry(row: Dict[str, Any], kind: str, **fields: Any) -> None:
         out.append(dict({"netuid": row["netuid"], "name": row.get("name"),
                          "kind": kind, "state": None, "from_value": None,
-                         "to_value": None, "at": None}, **fields))
+                         "to_value": None, "at": None,
+                         "previous_name": None}, **fields))
 
     for row in latest:
         old = before.get(row["netuid"])
@@ -296,10 +347,13 @@ def changes(latest: Sequence[Dict[str, Any]],
             if None not in (now_flags[flag], old_flags[flag]) \
                     and now_flags[flag] != old_flags[flag]:
                 entry(row, kind, state="set" if now_flags[flag] else "cleared")
-        # The owner is a chain value, so a conflicting row still has it.
+        # The owner and the name are stored on every row, a conflicting
+        # one included.
         if None not in (row.get("owner"), old.get("owner")) \
                 and row["owner"] != old["owner"]:
             entry(row, "owner-changed")
+        if renamed(old.get("name"), row.get("name")):
+            entry(row, "renamed", previous_name=old["name"])
         if CONFLICTING in (row.get("status"), old.get("status")):
             continue
         share, old_share = row.get("weight_owner"), old.get("weight_owner")

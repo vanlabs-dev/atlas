@@ -523,10 +523,11 @@
     {"netuid": 4, "name": "Delta", "status": "ok", "poolTao": 1500, "alphaPrice": 0.05, "alphaPriceReason": null, "change7dPct": null, "change7dSource": null, "change7dReason": "subnet-new", "change30dPct": null, "change30dSource": null, "change30dReason": "subnet-new", "vsMedian7dPct": null, "drawdownPct": null, "drawdownReason": "history-short", "buy10Pct": 0.717, "sell10Pct": 0.7119, "slip10Reason": null, "buy100Pct": 6.717, "sell100Pct": 6.294, "slip100Reason": null, "buy1000Pct": null, "sell1000Pct": null, "slip1000Reason": "pool-too-small", "flow7dPct": null, "flow7dReason": "subnet-new", "flow30dPct": null, "flow30dReason": "subnet-new", "sellSupplyTao": 280.4, "sellSupplyPct": 18.7, "liquidSharePct": 77.9, "rootSharePct": 4.1, "sellSupplyReason": null, "chainBuysTao": 144, "chainBuysPct": 9.6, "chainBuysReason": null, "gateRatio": null, "gateReason": "input-missing", "pruneRank": null, "immune": true, "deregReason": null, "liquidationRatio": 0.375, "liquidationReason": null, "lockedPct": 20, "perpetualPct": 0, "unlock30dPct": 4.126, "lockBlock": 9679980, "lockReason": null, "ownerSharePct": 30, "minerBurnPct": 60, "gammaSharePct": 5, "flagOwnerShare": true, "flagGamma": true, "flagMinerBurn": true, "flagEmissionOff": false, "flagRegistrationOff": false, "flagTransfersOff": false, "flagNullConsensus": true, "flagNew": true, "flagContested": true}
    ],
    "changes": [
-    {"netuid": 1, "name": "Alpha", "kind": "owner-share-rose", "state": null, "fromValue": 15, "toValue": 18, "at": null},
-    {"netuid": 1, "name": "Alpha", "kind": "transfers-off", "state": "cleared", "fromValue": null, "toValue": null, "at": null},
-    {"netuid": 3, "name": "Gamma", "kind": "gate-fell-below", "state": null, "fromValue": null, "toValue": null, "at": "2026-11-09T20:00:00+00:00"},
-    {"netuid": 4, "name": "Delta", "kind": "registered", "state": null, "fromValue": null, "toValue": null, "at": null}
+    {"netuid": 1, "name": "Alpha", "kind": "owner-share-rose", "state": null, "fromValue": 15, "toValue": 18, "at": null, "previousName": null},
+    {"netuid": 1, "name": "Alpha", "kind": "transfers-off", "state": "cleared", "fromValue": null, "toValue": null, "at": null, "previousName": null},
+    {"netuid": 3, "name": "Gamma", "kind": "gate-fell-below", "state": null, "fromValue": null, "toValue": null, "at": "2026-11-09T20:00:00+00:00", "previousName": null},
+    {"netuid": 3, "name": "Gamma", "kind": "renamed", "state": null, "fromValue": null, "toValue": null, "at": null, "previousName": "Kappa"},
+    {"netuid": 4, "name": "Delta", "kind": "registered", "state": null, "fromValue": null, "toValue": null, "at": null, "previousName": null}
    ]
   }
  }
