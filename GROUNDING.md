@@ -4,8 +4,8 @@ subtensor_tag: "v499"
 subtensor_commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
 newest_tag: "v499"
 newest_tag_live: true
-last_updated: "2026-12-08T02:46:35Z"
-content_changed: "2026-12-05T01:46:26Z"
+last_updated: "2026-12-08T21:55:54Z"
+content_changed: "2026-12-08T21:55:54Z"
 pending_on_main: []
 ---
 
@@ -33,25 +33,25 @@ with it, and code checked that every number in it appears in those lines.
 ## 1. Emission
 
 - `get_shares` starts from `get_shares_price_ema`, which divides each subnet's EMA price `get_moving_alpha_price` (not spot) by their sum, then applies the miner-burn reweight and the gate; it never calls `get_shares_flow`. [v497 st/coinbase/subnet_emissions.rs:255-361,511-538]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-03: `apply_emission_gate` multiplies each share by 1 / (1 + (theta/s)^h), where h is `EmissionGateExponent` (default 3), then renormalizes; a zero `EmissionGateBar` turns the gate off. [v498 st/coinbase/subnet_emissions.rs:459-509; st/lib.rs:2510-2525]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-03: When its update runs on the emission shares, `EmissionGateBar` is recomputed only if the block number is a multiple of `EMISSION_BAR_UPDATE_INTERVAL` (360) or the bar is zero; with `EmissionBarRank` 32 (default) the candidate bar is the 32nd-largest positive share when that many positive shares exist, and with 0 it is the `EmissionBarQuantile` (default 0.61) crossing. [v498 st/coinbase/subnet_emissions.rs:354-457; st/lib.rs:2482-2508; st/coinbase/subnet_emissions.rs:34-41]
+- `apply_emission_gate` multiplies each share by 1 / (1 + (theta/s)^h), where h is `EmissionGateExponent` (default 3), then renormalizes; a zero `EmissionGateBar` turns the gate off. [v499 st/coinbase/subnet_emissions.rs:459-509; st/lib.rs:2510-2525]
+- When its update runs on the emission shares, `EmissionGateBar` is recomputed only if the block number is a multiple of `EMISSION_BAR_UPDATE_INTERVAL` (360) or the bar is zero; with `EmissionBarRank` 32 (default) the candidate bar is the 32nd-largest positive share when that many positive shares exist, and with 0 it is the `EmissionBarQuantile` (default 0.61) crossing. [v499 st/coinbase/subnet_emissions.rs:396-457; st/lib.rs:2482-2508]
 - `get_subnets_to_emit_to` admits only non-root subnets that have `FirstEmissionBlockNumber` set, have `SubtokenEnabled` true and pass `get_network_registration_allowed`. [v497 st/coinbase/subnet_emissions.rs:21-32]
 - Before the gate, each price share is multiplied by (1 - `MinerBurned`) and renormalized; if every weight comes out zero, the unscaled price shares are used. [v497 st/coinbase/subnet_emissions.rs:350-394]
 - At each epoch `MinerBurned` is set to the fraction of miner incentive that went to owner-owned hotkeys; that incentive is recycled or burned per `RecycleOrBurn`, and burned when it is unset. [v497 st/coinbase/run_coinbase.rs:817-892]
 - `get_subnet_terms` sets `alpha_in` to the TAO share divided by spot `current_alpha_price`, capped at `root_proportion` times the alpha emission; the TAO the cap leaves over becomes `excess_tao`. [v497 st/coinbase/run_coinbase.rs:241-287; st/coinbase/block_step.rs:81-97]
 - `inject_and_maybe_swap` spends `excess_tao` on a chain buy via `swap_tao_for_alpha` (its TAO enters the pool, bought alpha goes to `SubnetProtocolAlpha`); `tao_in` and `alpha_in` reach reserves only as the price-active part from `adjust_protocol_liquidity`. [v497 st/coinbase/run_coinbase.rs:94-142,143-192,193-231]
 - **UNVERIFIED (pending review)** (after one citation retry: critic: The cited lines show disabled subnets getting a zero, renormalised share while staying in the map, and alpha_out being comp...). never verified, proposed: A subnet with `SubnetEmissionEnabled` false gets a zero TAO share (redistributed to enabled subnets) but stays in the map, so `emit_to_subnets` still mints its `alpha_out` from `get_block_emission_for_issuance`. [v497 st/coinbase/subnet_emissions.rs:34-76]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: A subnet's `alpha_out` comes from `get_block_emission_for_issuance` on its own alpha issuance, not from its TAO share, and is split by the vector `[burn, recycle, owner, validator, miner]`. [v497 st/coinbase/run_coinbase.rs:248-263,313-342]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-03: `init_new_network` seeds the canonical `default_emission_weights` `[0, 0, owner, validator, miner]`: owner is `InitialSubnetOwnerCut`, validator half the remainder, miner the rest. [v498 st/subnets/subnet.rs:541-556; st/subnets/emission_weights.rs:236-263,405-419]
+- A subnet's alpha_out comes from `get_block_emission_for_issuance` on its own alpha issuance, not its TAO share, and is split by the `[burn, recycle, owner, validator, miner]` slots plus any `SubnetGammaEmission` shares. [v499 st/coinbase/run_coinbase.rs:248-297,313-392]
+- `init_new_network` seeds the canonical `default_emission_weights` `[0, 0, owner, validator, miner]`: owner is `InitialSubnetOwnerCut`, validator half the remainder, miner the rest. [v499 st/subnets/subnet.rs:541-556; st/subnets/emission_weights.rs:236-263,405-419]
 
 ## 2. Yuma consensus, weights, bonds and dividends
 
 - In the sparse epoch, without `Yuma3On` bonds use `compute_ema_bonds_normal_sparse` with fixed alpha = 1 − `get_bonds_moving_average`/1_000_000, ignoring `LiquidAlphaOn`; liquid alpha runs only via `compute_bonds_sparse` under Yuma3. [v497 st/epoch/run_epoch.rs:1043-1134,1477-1495,1586-1613]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: Each block `run_coinbase` calls `emit_to_subnets`, which splits each subnet's `alpha_out` by `get_subnet_emission_weights` `[burn, recycle, owner, validator, miner]`; owner accrues to `PendingOwnerCut`, miner to `PendingServerEmission`. [v497 st/coinbase/run_coinbase.rs:24-67,289-381]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-03: `default_emission_weights` is `[0, 0, owner, validator, miner]`: owner is `InitialSubnetOwnerCut` (`SubtensorInitialSubnetOwnerCut` = 11_796 of `u16::MAX`) scaled, validator half the remainder, miner the rest. [v498 st/subnets/emission_weights.rs:229-263; runtime/src/lib.rs:1057-1138]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: Root is paid off the top of the validator slot: `alpha_out` × `get_root_emission_share` (baseline at default validator share and global `TaoWeight`, capped at the slot); without `root_sell_flag` it is recycled. [v497 st/coinbase/run_coinbase.rs:364-406; st/subnets/emission_weights.rs:369-392]
+- Each block `run_coinbase` calls `emit_to_subnets`, which splits `alpha_out` by `get_subnet_emission_weights` `[burn, recycle, owner, validator, miner]`; burn and recycle act at once, owner accrues to `PendingOwnerCut`, miner to `PendingServerEmission`. [v499 st/coinbase/run_coinbase.rs:24-77,289-381]
+- `default_emission_weights` is `[0, 0, owner, validator, miner]`: owner is `InitialSubnetOwnerCut` (`SubtensorInitialSubnetOwnerCut` = 11_796 of `u16::MAX`) scaled, validator half the remainder, miner the rest. [v499 st/subnets/emission_weights.rs:229-263; runtime/src/lib.rs:1057-1138]
+- Root is paid off the top of the validator slot: `alpha_out` × `get_root_emission_share` (baseline at default validator share and global `TaoWeight`, capped at the slot); without `root_sell_flag` it is recycled. [v499 st/coinbase/run_coinbase.rs:364-406; st/subnets/emission_weights.rs:369-392]
 - Consensus is the `active_stake`-weighted column median of weights at `get_float_kappa` (`get_kappa`/`u16::MAX`); weights are clipped to it and incentive is normalized clipped weights × `active_stake`. [v497 st/epoch/run_epoch.rs:999-1027,1319-1322; st/utils/misc.rs:609-611]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: Owner vectors are bounded: `MAX_OWNER_EMISSION` and `MAX_BURN_RECYCLE_EMISSION` are `emission_fraction(33, 100)`, `MAX_VALIDATOR_EMISSION` (50, 100), `MIN_MINER_EMISSION` (33, 100). [v497 st/subnets/emission_weights.rs:70-79]
+- Owner vectors are bounded: `MAX_OWNER_EMISSION` and `MAX_BURN_RECYCLE_EMISSION` are `emission_fraction(33, 100)`, `MAX_VALIDATOR_EMISSION` (50, 100), `MIN_MINER_EMISSION` (33, 100). [v499 st/subnets/emission_weights.rs:70-79]
 - With commit-reveal on, weights to a UID registered after the validator's earliest unexpired commit (`WeightCommits` or `TimelockedWeightCommits`) are masked; self-weights are masked except the owner UID. [v497 st/epoch/run_epoch.rs:865-922]
 
 ## 3. dTAO pools, swaps, fees, slippage
@@ -60,11 +60,11 @@ with it, and code checked that every number in it appears in those lines.
 - Swap `price_limit` is RAO per alpha, divided by 1_000_000_000 into a price; if the current price is already past the limit the swap fails `PriceLimitExceeded`, otherwise it fills only up to the limit and recomputes the fee. [v497 sw/pallet/impls.rs:460-478,319-340; sw/pallet/swap_step.rs:88-124]
 - `FeeRate` defaults to 33 parts of `u16::MAX`, taken from the input before the swap; `drop_fees` makes it zero and non-dynamic mechanisms pay none. [v497 sw/pallet/impls.rs:368-387; sw/pallet/mod.rs:89-97; sw/pallet/swap_step.rs:49-57]
 - All swap fees go to the block author (`fee_to_block_author`); alpha fees are swapped fee-free for TAO in `settle_alpha_fee_to_author`, and burned if no author is known. [v497 sw/pallet/swap_step.rs:126-151; st/staking/stake_utils.rs:1135-1162]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-03: Net input above `MAX_SWAP_INPUT_RESERVE_MULTIPLIER` (1_000) times the input reserve fails `SwapInputTooLarge`; an output reserve below `MinimumReserve` (`SwapMinimumReserve` 1_000_000) fails `ReservesTooLow`. [v498 sw/pallet/swap_step.rs:10-10; sw/pallet/impls.rs:245-332; runtime/src/lib.rs:1172-1186]
+- Net input above `MAX_SWAP_INPUT_RESERVE_MULTIPLIER` (1_000) times the input reserve fails `SwapInputTooLarge`; an output reserve below `MinimumReserve` (`SwapMinimumReserve` 1_000_000) fails `ReservesTooLow`. [v499 sw/pallet/swap_step.rs:10-10; sw/pallet/impls.rs:245-332; runtime/src/lib.rs:1172-1186]
 - User liquidity is permanently disabled: `add_liquidity`, `remove_liquidity`, `modify_position`, `toggle_user_liquidity` and `disable_lp` all return `Deprecated`. [v497 sw/pallet/mod.rs:213-270]
 - On a buy only the TAO that enters the reserve is added to `SubnetTAO` and `TotalStake`; the swap fee leaves the subnet account for the block author and is not counted. [v497 st/staking/stake_utils.rs:1021-1031]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-03: `set_fee_rate` is root-only and capped by `MaxFeeRate`, which the runtime sets to `SwapMaxFeeRate` 10000. [v498 sw/pallet/mod.rs:189-211; runtime/src/lib.rs:1172-1186]
-- **UNVERIFIED (pending review)** (after one citation retry: critic: The EMA formula and both mode branches are shown, but the cited lines omit the caller that runs update_moving_price for sub...). last verified 2026-11-26: `SubnetFastMovingPrice` is an unclamped spot EMA with half-life `BASKET_FAST_EMA_HALF_LIFE_BLOCKS` 600, updated even before start_call; it anchors `swap_basket` price bounds. [v497 st/staking/stake_utils.rs:53-121; st/lib.rs:266-266]
+- `set_fee_rate` is root-only and capped by `MaxFeeRate`, which the runtime sets to `SwapMaxFeeRate` 10000. [v499 sw/pallet/mod.rs:189-211; runtime/src/lib.rs:1172-1186]
+- `SubnetFastMovingPrice` is an unclamped spot EMA, half-life `BASKET_FAST_EMA_HALF_LIFE_BLOCKS` 600, that `update_moving_prices` advances for each mechanism 1 subnet even before start_call. [v499 st/staking/stake_utils.rs:53-121; st/coinbase/block_step.rs:55-68; st/lib.rs:261-266]
 
 ## 4. Staking
 

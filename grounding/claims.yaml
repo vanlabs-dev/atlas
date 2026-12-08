@@ -8,9 +8,9 @@ meta:
   subtensor_commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
   newest_tag: "v499"
   newest_tag_live: true
-  last_updated: "2026-12-08T02:46:35Z"
-  content_changed: "2026-12-05T01:46:26Z"
-  content_hash: "5b1d8ddf29bbfe6619262916d51f508ad68cdd357115a538e8c7ee7265fa6b69"
+  last_updated: "2026-12-08T21:55:54Z"
+  content_changed: "2026-12-08T21:55:54Z"
+  content_hash: "8038e413dd64e6c17e37bf3c0e49dc3e400af80f634ddc44156680b5ebffad68"
   pending_on_main: []
   verified_through: null
   queued_items:
@@ -204,55 +204,49 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
         lines: "459-509"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "7e20eb76c0a9d1068d7d6e536c73a6eedcc06e90"
         pr: 2990
       - path: "pallets/subtensor/src/lib.rs"
         lines: "2510-2525"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "8b9d55c723e00d0d713eed799de627e94603dfd4"
         pr: 2968
     live_since_spec: 441
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-03T03:52:26Z"
+    last_verified: "2026-12-08T21:52:24Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "emission-003"
     section: "emission"
     statement: "When its update runs on the emission shares, `EmissionGateBar` is recomputed only if the block number is a multiple of `EMISSION_BAR_UPDATE_INTERVAL` (360) or the bar is zero; with `EmissionBarRank` 32 (default) the candidate bar is the 32nd-largest positive share when that many positive shares exist, and with 0 it is the `EmissionBarQuantile` (default 0.61) crossing."
     evidence:
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "354-457"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
-        changed_in: "d3f40e44bda9019c606aeb0c907bb52ba7fe386c"
-        pr: 3071
-      - path: "pallets/subtensor/src/lib.rs"
-        lines: "2482-2508"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        lines: "396-457"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "8b9d55c723e00d0d713eed799de627e94603dfd4"
         pr: 2968
-      - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "34-41"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
-        changed_in: "bb3591e715a4e283e4d3996b8c12058e0c7d8f3a"
-        pr: 2800
-    live_since_spec: 445
+      - path: "pallets/subtensor/src/lib.rs"
+        lines: "2482-2508"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        changed_in: "8b9d55c723e00d0d713eed799de627e94603dfd4"
+        pr: 2968
+    live_since_spec: 441
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-03T03:52:34Z"
+    last_verified: "2026-12-08T21:52:26Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "emission-004"
     section: "emission"
@@ -392,28 +386,28 @@ claims:
       at: "2026-11-26T23:22:30Z"
   - id: "emission-010"
     section: "emission"
-    statement: "A subnet's `alpha_out` comes from `get_block_emission_for_issuance` on its own alpha issuance, not from its TAO share, and is split by the vector `[burn, recycle, owner, validator, miner]`."
+    statement: "A subnet's alpha_out comes from `get_block_emission_for_issuance` on its own alpha issuance, not its TAO share, and is split by the `[burn, recycle, owner, validator, miner]` slots plus any `SubnetGammaEmission` shares."
     evidence:
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "248-263"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-        changed_in: "211007c596bbdb0908d45bbfa44d17979684f5ae"
-        pr: 2505
+        lines: "248-297"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        changed_in: "c3841130c9d22aff0018c113e25559156a1fdfd0"
+        pr: 2779
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "313-342"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-        changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
-        pr: 3294
-    live_since_spec: 488
+        lines: "313-392"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        changed_in: "0b9d7403b12847a1807be0d328617517114aae6d"
+        pr: 3308
+    live_since_spec: 489
     live_since_floor: false
     status: "live"
-    last_verified: "2026-11-26T21:44:44Z"
+    last_verified: "2026-12-08T21:52:33Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: true
+    stale: false
     review: null
   - id: "emission-012"
     section: "emission"
@@ -421,31 +415,31 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/subnets/subnet.rs"
         lines: "541-556"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "1f958113af444b772b3a0da4d53fc86adf5ad719"
         pr: 3101
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
         lines: "236-263"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "73d831ced14b716965f915d955c84c940c601ad5"
         pr: 3264
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
         lines: "405-419"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "bb845ca1b975065be587630f5d529440ba132703"
         pr: 3264
     live_since_spec: 484
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-03T03:52:27Z"
+    last_verified: "2026-12-08T21:52:27Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "yuma-001"
     section: "yuma"
@@ -479,27 +473,27 @@ claims:
     live_since_floor: false
   - id: "yuma-002"
     section: "yuma"
-    statement: "Each block `run_coinbase` calls `emit_to_subnets`, which splits each subnet's `alpha_out` by `get_subnet_emission_weights` `[burn, recycle, owner, validator, miner]`; owner accrues to `PendingOwnerCut`, miner to `PendingServerEmission`."
+    statement: "Each block `run_coinbase` calls `emit_to_subnets`, which splits `alpha_out` by `get_subnet_emission_weights` `[burn, recycle, owner, validator, miner]`; burn and recycle act at once, owner accrues to `PendingOwnerCut`, miner to `PendingServerEmission`."
     evidence:
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "24-67"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "24-77"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "62306601f64406ed5e9642d9abd97a705e7e04fe"
         pr: 3359
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
         lines: "289-381"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
     live_since_spec: 495
     status: "live"
-    last_verified: "2026-11-26T23:25:19Z"
+    last_verified: "2026-12-08T21:53:37Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "yuma-003"
@@ -508,23 +502,23 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
         lines: "229-263"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "ea7f6d163117915ed8cb27d8866a93d8f6f9a34c"
         pr: 3264
       - path: "runtime/src/lib.rs"
         lines: "1057-1138"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
     live_since_spec: 488
     status: "live"
-    last_verified: "2026-12-03T03:53:40Z"
+    last_verified: "2026-12-08T21:53:38Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "yuma-004"
@@ -533,24 +527,24 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
         lines: "364-406"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "0b9d7403b12847a1807be0d328617517114aae6d"
         pr: 3308
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
         lines: "369-392"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "bb845ca1b975065be587630f5d529440ba132703"
         pr: 3264
     live_since_spec: 489
     live_since_floor: false
     status: "live"
-    last_verified: "2026-11-26T21:47:09Z"
+    last_verified: "2026-12-08T21:53:38Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: true
+    stale: false
     review: null
   - id: "yuma-005"
     section: "yuma"
@@ -590,17 +584,17 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
         lines: "70-79"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "0b9d7403b12847a1807be0d328617517114aae6d"
         pr: 3308
     live_since_spec: 489
     live_since_floor: false
     status: "live"
-    last_verified: "2026-11-26T21:47:09Z"
+    last_verified: "2026-12-08T21:53:38Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: true
+    stale: false
     review: null
   - id: "yuma-013"
     section: "yuma"
@@ -745,31 +739,31 @@ claims:
     evidence:
       - path: "pallets/swap/src/pallet/swap_step.rs"
         lines: "10-10"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "d005de37e16fda9d4f2dac6d55604511ad4820de"
         pr: 2803
       - path: "pallets/swap/src/pallet/impls.rs"
         lines: "245-332"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "8b9d55c723e00d0d713eed799de627e94603dfd4"
         pr: 2968
       - path: "runtime/src/lib.rs"
         lines: "1172-1186"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "9d280a52900b7a6fb33e12790a8a6284a0703dd3"
         pr: 2752
     live_since_spec: 441
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-03T03:55:36Z"
+    last_verified: "2026-12-08T21:55:53Z"
     watched_paths:
       - "pallets/swap/src/pallet/impls.rs"
       - "pallets/swap/src/pallet/swap_step.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "dtao-009"
     section: "dtao"
@@ -813,66 +807,57 @@ claims:
     evidence:
       - path: "pallets/swap/src/pallet/mod.rs"
         lines: "189-211"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "32fde3ce309d277f6cb630d362b280d1fbf17eb2"
         pr: 2370
       - path: "runtime/src/lib.rs"
         lines: "1172-1186"
-        ref: "v498"
-        commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "9d280a52900b7a6fb33e12790a8a6284a0703dd3"
         pr: 2752
     live_since_spec: 423
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-03T03:55:24Z"
+    last_verified: "2026-12-08T21:55:41Z"
     watched_paths:
       - "pallets/swap/src/pallet/mod.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "dtao-013"
     section: "dtao"
-    statement: "`SubnetFastMovingPrice` is an unclamped spot EMA with half-life `BASKET_FAST_EMA_HALF_LIFE_BLOCKS` 600, updated even before start_call; it anchors `swap_basket` price bounds."
+    statement: "`SubnetFastMovingPrice` is an unclamped spot EMA, half-life `BASKET_FAST_EMA_HALF_LIFE_BLOCKS` 600, that `update_moving_prices` advances for each mechanism 1 subnet even before start_call."
     evidence:
       - path: "pallets/subtensor/src/staking/stake_utils.rs"
         lines: "53-121"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
+        pr: 3294
+      - path: "pallets/subtensor/src/coinbase/block_step.rs"
+        lines: "55-68"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "266-266"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "261-266"
+        ref: "v499"
+        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
         changed_in: "173f72b09a8f67df0d6a26191e572e320bd12080"
         pr: 3155
     live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-11-26T21:49:21Z"
+    last_verified: "2026-12-08T21:55:54Z"
     watched_paths:
+      - "pallets/subtensor/src/coinbase/block_step.rs"
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/staking/stake_utils.rs"
-    stale: true
-    review:
-      reason: "after one citation retry: critic: The EMA formula and both mode branches are shown, but the cited lines omit the caller that runs update_moving_price for subnets before start_call, the code that fills state.price_reference from BasketTradePriceReferenceMode, and the swap_basket path to the leg funct"
-      proposed: "`SubnetFastMovingPrice` is an unclamped spot EMA with half-life `BASKET_FAST_EMA_HALF_LIFE_BLOCKS`, updated even before start_call; `swap_basket` non-root leg price bounds require it in default `StrictestEmaAndSpot` mode, not in spot-only mode."
-      proposed_evidence:
-        - path: "pallets/subtensor/src/staking/stake_utils.rs"
-          lines: "53-121"
-          ref: "v498"
-          commit: "24df82f16984c684f0380344c27c3715995cb1dd"
-        - path: "pallets/subtensor/src/staking/basket_trade.rs"
-          lines: "646-760"
-          ref: "v498"
-          commit: "24df82f16984c684f0380344c27c3715995cb1dd"
-        - path: "pallets/subtensor/src/lib.rs"
-          lines: "3559-3570"
-          ref: "v498"
-          commit: "24df82f16984c684f0380344c27c3715995cb1dd"
-      at: "2026-12-03T03:55:36Z"
+    stale: false
+    review: null
   - id: "staking-001"
     section: "staking"
     statement: "`do_set_perpetual_lock` stores `DecayingLock` = false, which `is_perpetual_lock` reads, so that lock's mass stops decaying while conviction still matures; a lock on the `SubnetOwnerHotkey` has conviction equal to its locked mass."
