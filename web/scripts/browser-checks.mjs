@@ -384,6 +384,13 @@ try {
   check("screener 390px: no page errors", sp.consoleErrors.length === 0, JSON.stringify(sp.consoleErrors));
   await sp.close();
 
+  // the narrowest width with the top nav: five links and the block readout share one row
+  const st = await browser.newPage({ width: 768, height: 900 });
+  await st.goto(base + "/screener", { settleMs: 1500 });
+  const head = await st.eval(() => ({ clockH: Math.round(document.querySelector("header [data-clock]").getBoundingClientRect().height), nav: getComputedStyle(document.querySelector('nav[aria-label="Main"]')).display, overflowX: document.documentElement.scrollWidth - innerWidth }));
+  check("tablet 768px: the header is one row with the top nav, no sideways page scroll", head.clockH < 30 && head.nav !== "none" && head.overflowX <= 0, JSON.stringify(head));
+  await st.close();
+
   // reduced motion: the finished state at once
   const sr = await browser.newPage({ width: 1280, height: 900, reducedMotion: true });
   await sr.goto(base + "/screener", { settleMs: 1500 });
