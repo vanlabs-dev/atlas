@@ -48,15 +48,30 @@ during apply:
   ingestion are **removed**, not disabled. Their tables and rows stay. The
   `root-rotation` promotion item due 2026-11-04 is void.
 
-## Live chain (2026-12-04)
+## Live chain (2026-12-09)
 
-Finney `spec_version` **498**, transaction version 2 (knob and
-emission-switch read and chain-read probe both clean at finalized block
-9647494). No knob value changed since the 2026-11-26 read:
+Finney `spec_version` **499**, transaction version 2 (knob and
+emission-switch read at finalized block 9680403; chain-read probe clean at
+finalized block 9680402). No knob value changed since the 2026-12-04 read:
 `EmissionBarRank` is explicit at **48** (code default 32),
 `NetworkRateLimit` is **10,800** blocks (1.5 days), `SubnetLimit` is
-explicit at **160** (code default 128), and `SubnetEmissionEnabled` holds
-132 keys for 132 subnets, off for netuids **82 and 110**. Spec 498 lets a
+explicit at **160** (code default 128). `SubnetEmissionEnabled` holds
+135 keys for 135 subnets with **none off**: root switched netuids 82 and
+110 back on, outside any runtime upgrade. Spec 499 adds
+`disassociate_hotkey` (call 178, `Any` proxy only): a coldkey releases a
+hotkey it owns once nothing refers to it (`HotkeyStillInUse` otherwise),
+and a pending child-key change naming the released hotkey is dropped
+(`HotkeyDisassociatedAt`). Stored subnet `Emission` on multi-mechanism
+Yuma subnets is now the plain per-mechanism sum (payouts unchanged; UID
+pruning ranks by it). Removing a gamma whitelist target returns its part
+of the pending gamma emission to miners. `set_mech_weight_delegate` is
+direct or `Any` proxy only, with the hotkey-owner policy enforced. Limit
+orders debit makers keep-alive. Hashed and post-quantum transactions are
+checked for length, weight, switch and account state before signature
+verification. No storage migration. No item Atlas reads changed name,
+shape or default; `OwnedHotkeys` can now shrink through a release, which
+does not affect the owner-UID lookup (a released hotkey holds no UID).
+None of the new items is read. Spec 498 lets a
 coldkey hold gamma outside a deposit (`GammaBalances`, not spendable) and
 send it to other coldkeys: `deposit_gamma` (175), `withdraw_gamma` (176)
 and `transfer_gamma` (177, also allowed to a `Transfer` proxy). A deposit
@@ -179,7 +194,7 @@ no per-subnet TAO weight: the multiplier and spec 480's `SubnetTaoWeight`
 were dropped before 481 shipped. The legacy owner-cut setters return
 `Deprecated`; `SubnetOwnerCut` and `OwnerCutEnabled` stay in metadata but
 drive no emission. Atlas does not read the vectors.
-`SubnetEmissionEnabled` off netuids **82 and 110**. Emission bar
+`SubnetEmissionEnabled` off for **no netuid** (135 of 135 on). Emission bar
 is rank-pinned (N explicit at 48, code default 32; q 0.75 explicit and
 inert; h unset, default 3). `set_root_weights` is retired (`Weights[ROOT]` cleared, the
 curation switch removed). `BasketTradingEnabled` is **true** (explicit).
@@ -210,10 +225,10 @@ leaves a delegator's stake on the old hotkey when it cannot follow without
 growing that list (`HotkeySwapStakeRetained`, root credits in
 `HotkeySwapBasketCredits`). EIP-7702 authorization lists are capped at 255
 entries before signature recovery, and EVM nonces survive balance-account
-reaping (`EVM.AccountNonces`). Registration rules at block 9647494:
+reaping (`EVM.AccountNonces`). Registration rules at block 9680403:
 immunity 432,000, lock reduction 28,800, rate limit 10,800, all explicit.
 Still open: `livedata/config.json` describes `SubnetLimit` as "still 128
-at spec 494"; the default is unchanged at 498, but the text needs a
+at spec 494"; the default is unchanged at 499, but the text needs a
 `livedata/` edit. Also still open: the mining screen's miner share
 (`fleet/atlas_fleet_mining.py`) still comes from `SubnetOwnerCut` and
 `OwnerCutEnabled`. That is correct only for subnets still on their seeded

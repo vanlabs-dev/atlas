@@ -207,6 +207,13 @@ or a delegate are checked and stored as the validator's. They are not
 evidence that the validator is inactive, shared its hotkey or has handed
 over its stake.
 
+A coldkey can release a hotkey it owns (`disassociate_hotkey`) once nothing
+refers to it: no stake, registration, child or parent link, take, root or
+basket state, lock, gamma deposit or service. A team's hotkey that no
+longer appears under its coldkey is not evidence of a takeover, a lost key
+or abandonment; the release is a deliberate, chain-checked cleanup of an
+unused key.
+
 A coldkey swap moves the source's own locks even onto a destination that
 rejects locked alpha: that opt-out governs stake transfers, not swaps. Do
 not describe such a swap as bypassing or overriding the destination's

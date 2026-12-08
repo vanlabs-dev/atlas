@@ -6,14 +6,98 @@ The three grounding files Atlas retrieves from. Machine-readable hashes in
 | field | value |
 |---|---|
 | Source of truth | this directory, `knowledge/corpus/` in `vanlabs-dev/atlas` (the IntoOps copy is closed and never synced from) |
-| Sync date | 2026-12-04 |
-| Coverage date | 2026-12-04 |
-| Grounded at | Finney `spec_version` **498** |
+| Sync date | 2026-12-09 |
+| Coverage date | 2026-12-09 |
+| Grounded at | Finney `spec_version` **499** |
 | Files | `ground-truth.md`, `fact-patterns.md`, `negative-claim-rules.md` |
 
 ## Live facts this snapshot states
 
-Verified 2026-12-04 against Finney RPC by the runtime upgrade job:
+Verified 2026-12-09 against Finney RPC by the runtime upgrade job:
+
+- Spec **499** (transaction version 2). Knobs and the emission-switch map
+  read together at finalized block 9680403
+  (`0xd41ec975a2b20a906311f44396645ef71a75fdd658aaeb0a6869609ac916612d`).
+  Chain-read probe clean at finalized block 9680402
+  (`0xb36979e795888ee02caecb59b40d1f59698698f2bd473c512382eec739ae38ee`;
+  no failures: every item Atlas reads keeps its name, shape and default).
+  Source: the subtensor `v499` tag (`3efc1d78cd9f`, `runtime/src/lib.rs`
+  `spec_version: 499`); `spec-499.diff` runs from the 498 release to the
+  499 release merge (`3efc1d78c`, PR #3381). Finney moved from 498 to 499.
+- Knob values: none changed since the 2026-12-04 read. `EmissionBarRank`
+  **48** (explicit; code default 32), `EmissionBarQuantile` 0.75 explicit
+  and inert, `EmissionGateExponent` unset (default 3),
+  `BasketConcentrationCap` 7865, `BasketTradingEnabled` true,
+  `MaturityRate` 311622 (explicit), `UnlockRate` unset,
+  `PendingChildKeyCooldown` 7200, `StakeThreshold` 1000 TAO, `CKBurn` 0,
+  `NetworkImmunityPeriod` 432000, `NetworkLockReductionInterval` 28800,
+  `NetworkRateLimit` 10800, `SubnetLimit` **160** (all explicit; the
+  `SubnetLimit` code default is still 128 at spec 499); `MaxChildkeyTake`,
+  `MinChildkeyTake`, `TxChildkeyTakeRateLimit`,
+  `CommitRevealWeightsVersion` and the three claim dust floors unset.
+- `SubnetEmissionEnabled`: **135 keys for 135 subnets, none off** (three
+  new subnets since the 2026-12-04 read, 25 of 160 slots free). SN82 and
+  SN110, off at the 2026-12-04 read, are on; root switched them, and no
+  mechanic in the 499 diff touches the switch.
+- Spec 499 shipped (no storage migration, no parameter change):
+  - `disassociate_hotkey` (call 178): the owning coldkey releases a
+    hotkey (`Owner` and its `OwnedHotkeys` entry removed, staking-list
+    entry and auto-parent flag cleared), refused with `HotkeyStillInUse`
+    while stake, shares, a registration, children, parents, pending
+    children, take, root or basket state, an auto-stake route, lineage,
+    voting power, a lease payout, an owner-hotkey role, a gamma deposit,
+    a service, collateral or a lock refers to it on a live or dissolving
+    subnet. Event `HotkeyDisassociated`; new item `HotkeyDisassociatedAt`
+    drops a pending child-key change naming the released hotkey that was
+    scheduled at or before the release, also across hotkey swaps (which
+    now carry the `SetChildren` schedule block to the new hotkey). Only
+    the `Any` proxy admits the call (`OwnerKeyCalls`).
+  - Stored subnet `Emission` on a multi-mechanism Yuma subnet is the plain
+    sum of per-mechanism emission (as on Null), no longer weighted by the
+    mechanism split a second time. Payouts are unchanged; UID replacement
+    and trimming rank by the stored value.
+  - Gamma whitelist removal (and dissolution of a target) moves the
+    target's pro-rata part of `PendingGammaEmission` to the pending miner
+    emission with its unconverted alpha; the other shares are untouched.
+    Adding a target no longer charges the removal weight.
+  - `set_mech_weight_delegate` is admitted only by direct hotkey signing
+    or an `Any` proxy, and the hotkey-owner policy
+    (`HotkeyOwnerPolicyViolation`) is enforced on the grant and every
+    delegated call.
+  - Limit orders debit makers with keep-alive transfers (fixed buys need
+    existential-deposit headroom; linked buys are trimmed by at most the
+    existential deposit only when fully funded, otherwise they fail).
+  - Hashed and post-quantum transactions check block length, the
+    authorization weight ceiling, the `HashedAccountsEnabled` switch and
+    account state before signature verification; fixed-key proofs are
+    verified once per check.
+- Not live at 499: the pre-admission post-quantum checks and pre-auth
+  `get_dispatch_info` calls (removed in `d0290d6a9`); the unmetered subnet
+  delegate scan in hashed-account registration (removed in `464cde220`);
+  the per-mechanism registration weight increase (reverted in
+  `74abcacc0`); and the pq-wallet RT-3, RT-6 and RT-10 changes (reverted in
+  `61948b864`). Carrying a weight-delegate grant across a hotkey swap is
+  still not live (`queue_mech_weight_delegate_move` has no caller outside
+  tests). `disassociate_hotkey` and the fixed-key ML-DSA authorization
+  dispatch with aliased weights, not benchmarked ones.
+- Off chain or node-only in the diff: the node's
+  `SubtensorAccountStorageOverride` for `eth_call` / `eth_estimateGas`
+  balance overrides; Python SDK 11.3.9 and `bittensor-core` 0.1.16
+  (`DisassociateHotkey` intent, Gamma service API keys and
+  `btcli service key`, `verify_message` rejecting post-quantum schemes,
+  Ed25519 key zeroizing, secret-free error messages); docs, release pages
+  and CI.
+- Not read, so not stated as live: `HotkeyDisassociatedAt`,
+  `MechWeightDelegate`, `PendingGammaEmission`, `Emission`.
+- Items Atlas reads whose meaning changed in a way the probe cannot see:
+  `OwnedHotkeys` can now lose a hotkey through `disassociate_hotkey`, not
+  only through swaps. The release requires the hotkey to hold no UID, so
+  the owner-UID lookup that reads `OwnedHotkeys` is unaffected. The 495
+  note below still applies.
+
+Verified 2026-12-04 against Finney RPC by the runtime upgrade job. The
+knob values above supersede this read (none changed); its mechanics are
+still live at 499:
 
 - Spec **498** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9647494
@@ -94,7 +178,7 @@ Verified 2026-12-04 against Finney RPC by the runtime upgrade job:
 
 Verified 2026-11-26 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 498:
+still live at 499:
 
 - Spec **497** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9587117
@@ -151,7 +235,7 @@ still live at 498:
 
 Verified 2026-11-25 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 498 except where the 498 section above replaces them:
+still live at 499 except where the 498 and 499 sections above replace them:
 
 - Spec **495** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9578564
@@ -227,7 +311,7 @@ still live at 498 except where the 498 section above replaces them:
 
 Verified 2026-11-24 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-498 except where the 495 and 498 sections above replace them:
+499 except where the 495, 498 and 499 sections above replace them:
 
 - Spec **494** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9573918
@@ -340,7 +424,7 @@ knob values above supersede this read; its mechanics are still live at
 
 Verified 2026-11-11 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-498 except where the 494, 495 and 498 sections above replace them:
+499 except where the 494, 495, 498 and 499 sections above replace them:
 
 - Spec **490**. Knobs and the emission-switch map read together at
   finalized block 9478248
@@ -400,7 +484,7 @@ knob values above supersede this read; its mechanics are still live at
 
 Verified 2026-11-07 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-498 except where the 490, 494, 495 and 498 sections above replace them:
+499 except where the 490, 494, 495, 498 and 499 sections above replace them:
 
 - Spec **488**. Knobs and the emission-switch map read together at
   finalized block 9451247
@@ -493,7 +577,7 @@ Verified 2026-11-05 against Finney RPC, workstation reads (audit WP13):
 
 Verified 2026-10-27 against Finney RPC (`https://entrypoint-finney.opentensor.ai`).
 The knob values above supersede this read; the mechanics below are still
-live at 498 (the 488, 490, 494, 495, 497 and 498 diffs leave them as stated
+live at 499 (the 488, 490, 494, 495, 497, 498 and 499 diffs leave them as stated
 unless noted above):
 
 - Spec **486**. Knobs, emission-switch map, dust-floor storage and the
@@ -609,8 +693,8 @@ unless noted above):
   - Resolved outside the corpus: `livedata/atlas_live.py`
     `SUBNET_PARAM_DEFAULTS` now records an absent `SubnetEmissionEnabled`
     key as `true`, matching the runtime's `DefaultTrue` (unchanged at
-    498). Every live subnet has an explicit key (132 of 132 at finalized
-    block 9647494).
+    499). Every live subnet has an explicit key (135 of 135 at finalized
+    block 9680403).
 - Carried from spec 482 and still live (not touched by the 483, 484 or
   486 diffs):
   - Yuma miner payouts apportion the accumulated miner budget in full by
@@ -735,14 +819,14 @@ unless noted above):
   the TAO paid; EIP-2537 BLS12-381 precompiles at `0x0b` to `0x11`;
   `StakingHotkeys` entries are kept until a pair's last alpha key and
   basket watermark are gone (`migrate_cleanup_staking_hotkeys_v3`).
-- `SubnetLimit` is **160** (explicit) at finalized block 9647494; root
+- `SubnetLimit` is **160** (explicit) at finalized block 9680403; root
   set it from 128 by sudo at block 9570424 (2026-11-23), and the code
   default is 128.
 - Emission bar is **rank-pinned**: `EmissionBarRank` explicit at **48**
   (code default 32), `EmissionBarQuantile` 0.75 explicit and inert,
-  `EmissionGateExponent` unset (default 3), at finalized block 9647494.
-- `SubnetEmissionEnabled` is live. 132 keys for 132 subnets at finalized
-  block 9647494; **82 and 110 off** (103 on).
+  `EmissionGateExponent` unset (default 3), at finalized block 9680403.
+- `SubnetEmissionEnabled` is live. 135 keys for 135 subnets at finalized
+  block 9680403; **none off** (82, 103 and 110 all on).
 - `set_root_weights` is **retired** (`migrate_remove_root_weights`, spec
   469): `Weights[ROOT]` cleared, `RootWeightSettingEnabled` and
   `RootWeightsCap` removed. Dividends accumulate in place.
@@ -764,7 +848,7 @@ unless noted above):
   items are gone from metadata (`migrate_alpha_v2_and_unstake_dust_v1`);
   stake shares live in `AlphaV2` / `TotalHotkeySharesV2`, the only items
   the runtime reads since 490.
-- Subnet registration rules at finalized block 9647494:
+- Subnet registration rules at finalized block 9680403:
   `NetworkImmunityPeriod` **432,000** (60 days),
   `NetworkLockReductionInterval` **28,800** (4 days), `NetworkRateLimit`
   **10,800** (1.5 days), all explicit. Root set the first two on
@@ -775,18 +859,20 @@ unless noted above):
   2026-11-24 reads. `NetworkMinLockCost` (1 TAO) and
   `NetworkLastLockCost` (884.38 TAO) are not in the knob read; those values
   are from a one-off read at finalized block 9,278,789 on 2026-10-14.
-- Claim dust floors are unset on chain at finalized block 9647494. Code
+- Claim dust floors are unset on chain at finalized block 9680403. Code
   defaults apply: row floor min(1 TAO, 10 bps of anchored NAV); slice
   floor 0.0001 TAO. Cash-first claims are not live.
 
 [../supersession-markers.json](../supersession-markers.json) is empty,
-reviewed at the spec 498 re-sync. The 498 diff made three corpus claims
-stale: gamma moving between coldkeys only through a coldkey swap,
-`GammaRuntimeApi` at version 2, and a coldkey swap's 64-per-subnet gamma
-check applying to the destination alone. This re-sync rewrote each
-claim in place, and the knob read changed no value, so no stale unit
-remains and no marker is needed. Add a marker if a corpus claim goes
-stale before the next re-sync.
+reviewed at the spec 499 re-sync. One corpus claim went stale: the
+emission-switch off set (SN82 and SN110 off; the 9680403 read has none
+off). Three more needed completing or narrowing: what happens to a
+removed gamma target's accrued pending emission (499 returns its part to
+miners), who may sign `set_mech_weight_delegate` (now direct or `Any`
+only) and the stored `Emission` behind UID pruning. This re-sync rewrote each claim in place
+and added the new `disassociate_hotkey` facts, so no stale unit remains
+and no marker is needed. Add a marker if a corpus claim goes stale before
+the next re-sync.
 
 ## Re-sync procedure
 
