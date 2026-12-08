@@ -4,7 +4,7 @@ import { HeaderClock } from "./block-clock";
 import { SiteNav } from "./site-nav";
 
 // Slim top bar, one row at every width: the subnt.dev wordmark, the block readout, and from md up
-// the four boards. On a phone the boards are in the bottom bar (SiteTabs). The height is
+// the screener and the four boards. On a phone the pages are in the bottom bar (SiteTabs). The height is
 // --header-h, so the home page can lift its field under it.
 export function SiteHeader({ anchor }: { anchor: BlockAnchor | null }) {
   return (

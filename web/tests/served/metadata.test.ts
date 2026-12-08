@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BOARDS } from "../../src/components/boards.ts";
+import { NAV } from "../../src/components/boards.ts";
 import { PAGE_PATHS, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, pageUrl } from "../../src/lib/site.ts";
 
 const APP = join(import.meta.dirname, "../../.next/server/app");
@@ -21,7 +21,7 @@ function meta(html: string, key: string): string | undefined {
 test("every page names its own address, title and description in its head", () => {
   for (const path of PAGE_PATHS) {
     const html = built(path === "/" ? "index.html" : `${path.slice(1)}.html`);
-    const board = BOARDS.find((b) => b.href === path);
+    const board = NAV.find((b) => b.href === path);
     const title = board ? board.label : SITE_TITLE;
     const description = board ? board.question : SITE_DESCRIPTION;
     const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];

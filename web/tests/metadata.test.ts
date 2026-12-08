@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import robots from "../src/app/robots.ts";
 import sitemap from "../src/app/sitemap.ts";
-import { BOARDS } from "../src/components/boards.ts";
+import { BOARDS, NAV, SCREENER } from "../src/components/boards.ts";
 import { PAGE_PATHS, SITE_DESCRIPTION, SITE_TITLE, SITE_URL, boardMetadata, pageMetadata, pageUrl } from "../src/lib/site.ts";
 
 const APP = join(import.meta.dirname, "../src/app");
@@ -31,7 +31,10 @@ test("the site address is one https origin with no path", () => {
 
 test("the sitemap lists every page once, by its full address", () => {
   const routes = pageRoutes().sort();
-  assert.ok(routes.length >= 5, "home and the four boards");
+  assert.ok(routes.length >= 6, "home, the screener and the four boards");
+  assert.ok(PAGE_PATHS.includes("/screener"));
+  assert.deepEqual(NAV, [SCREENER, ...BOARDS]);
+  assert.equal(BOARDS.length, 4);
   assert.deepEqual([...PAGE_PATHS].sort(), routes);
   const urls = sitemap().map((entry) => entry.url);
   assert.deepEqual(urls, PAGE_PATHS.map(pageUrl));
@@ -59,7 +62,7 @@ test("a page's card carries its own address, title and description", () => {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   });
-  for (const board of BOARDS) {
+  for (const board of NAV) {
     const meta = boardMetadata(board.href);
     assert.equal(meta.title, board.label);
     assert.equal(meta.description, board.question);

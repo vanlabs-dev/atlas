@@ -13,4 +13,15 @@ export const BOARDS: BoardLink[] = [
   { href: "/upgrades", label: "Runtime upgrades", short: "Upgrades", question: "How often does the chain runtime change?" },
 ];
 
+/** The subnet screener: a page of its own, not one of the four boards. */
+export const SCREENER: BoardLink = {
+  href: "/screener",
+  label: "Subnet screener",
+  short: "Screener",
+  question: "What does each subnet's pool, emission and lock state look like today?",
+};
+
+/** Every page but home, in reading order. The header, the bottom bar, the footer, the page list and the sitemap read this list. */
+export const NAV: BoardLink[] = [SCREENER, ...BOARDS];
+
 export const SOURCE = "https://github.com/vanlabs-dev/atlas";

@@ -1,0 +1,331 @@
+// The screener page's rules and words (change: subnet-screener): the table
+// columns, the sort, the percentile rank, the open row, and the text for
+// each figure, absent reason, flag and change entry. Pure logic, import-free
+// of aliases, so the node tests can load it. The figures themselves are
+// defined in docs/screener-metrics.md.
+
+import type { ScreenerChange, ScreenerChangeKind, ScreenerReason, ScreenerRow } from "../data/types.ts";
+import { day, num } from "./format.ts";
+
+/** Hours after which the screener's data is stale. Its pass is hourly; the other boards use 48. */
+export const SCREENER_STALE_HOURS = 6;
+
+// ---------- figures ----------
+
+type KeysOf<T, V> = { [K in keyof T]-?: T[K] extends V ? K : never }[keyof T];
+export type FigureKey = Exclude<KeysOf<ScreenerRow, number | null>, "netuid">;
+export type ReasonKey = KeysOf<ScreenerRow, ScreenerReason | null>;
+export type FlagKey = KeysOf<ScreenerRow, boolean | null> & `flag${string}`;
+
+export type FigureGroup = "price" | "slippage" | "flow" | "supply" | "gate" | "dereg" | "locks";
+
+export interface Figure {
+  key: FigureKey;
+  label: string;
+  group: FigureGroup;
+  /** The row field that says why the figure is absent. */
+  reason: ReasonKey;
+  /** The figure's window in days, for the "history too short" wording. */
+  days?: number;
+  /** Where the inputs come from; a function when the row decides. */
+  source: string | ((row: ScreenerRow) => string);
+  text: (v: number) => string;
+  /** Up in green, down in red. For price changes only. */
+  polar?: true;
+}
+
+// Fixed decimals: a column of figures lines up, and 0.10% does not read as less exact than 0.26%.
+const fixed = (v: number, digits: number) => v.toLocaleString("en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+/** A change with its sign in the text. A value that rounds to zero carries no sign. */
+function signedFixed(v: number, digits: number, unit = ""): string {
+  const text = fixed(Math.abs(v), digits);
+  const sign = Number(text.replace(/,/g, "")) === 0 ? "" : v > 0 ? "+" : "−";
+  return `${sign}${text}${unit}`;
+}
+const pct2 = (v: number) => `${fixed(v, 2)}%`;
+const pct1 = (v: number) => `${fixed(v, 1)}%`;
+const change = (v: number) => signedFixed(v, 1, "%");
+const ratio = (v: number) => fixed(v, 2);
+const tao = (v: number) => `${num(v, v < 100 ? 1 : 0)} TAO`;
+/** A price in TAO to four significant digits: 0.05804, 0.0001234. */
+export const price = (v: number) => v.toLocaleString("en-GB", { maximumSignificantDigits: 4 });
+
+const priceSource = (source: "chain" | "provider" | null) => (source === "provider" ? "provider price history" : "chain");
+const slip = (side: "buy" | "sell", size: 10 | 100 | 1000): Figure => ({
+  key: `${side}${size}Pct`,
+  label: `${side === "buy" ? "Buy" : "Sell"} ${num(size)} TAO`,
+  group: "slippage",
+  reason: `slip${size}Reason`,
+  source: "chain",
+  text: pct2,
+});
+
+/** Every figure of a row, in panel order. The table shows 14 of them; the panel shows all. */
+export const FIGURES: Figure[] = [
+  { key: "poolTao", label: "Pool TAO", group: "price", reason: "alphaPriceReason", source: "chain", text: (v) => num(v) },
+  { key: "alphaPrice", label: "Price in TAO", group: "price", reason: "alphaPriceReason", source: "chain", text: price },
+  { key: "change7dPct", label: "Price change, 7 days", group: "price", reason: "change7dReason", days: 7, source: (r) => priceSource(r.change7dSource), text: change, polar: true },
+  { key: "change30dPct", label: "Price change, 30 days", group: "price", reason: "change30dReason", days: 30, source: (r) => priceSource(r.change30dSource), text: change, polar: true },
+  { key: "vsMedian7dPct", label: "7 days against the median subnet, points", group: "price", reason: "change7dReason", days: 7, source: (r) => priceSource(r.change7dSource), text: (v) => signedFixed(v, 1) },
+  { key: "drawdownPct", label: "Below the 90-day high", group: "price", reason: "drawdownReason", days: 90, source: "chain, provider price history before the first pass", text: change },
+  slip("buy", 10),
+  slip("sell", 10),
+  slip("buy", 100),
+  slip("sell", 100),
+  slip("buy", 1000),
+  slip("sell", 1000),
+  { key: "flow7dPct", label: "Net flow, 7 days, of the pool", group: "flow", reason: "flow7dReason", days: 7, source: "chain pool, provider emission", text: change },
+  { key: "flow30dPct", label: "Net flow, 30 days, of the pool", group: "flow", reason: "flow30dReason", days: 30, source: "chain pool, provider emission", text: change },
+  { key: "sellSupplyPct", label: "Sell supply a day, of the pool", group: "supply", reason: "sellSupplyReason", source: "chain emission and price, provider weights", text: pct2 },
+  { key: "sellSupplyTao", label: "Sell supply a day", group: "supply", reason: "sellSupplyReason", source: "chain emission and price, provider weights", text: tao },
+  { key: "liquidSharePct", label: "Emission to liquid classes", group: "supply", reason: "sellSupplyReason", source: "provider weights, chain miner burn", text: pct1 },
+  { key: "rootSharePct", label: "Emission to root", group: "supply", reason: "sellSupplyReason", source: "provider", text: pct1 },
+  { key: "ownerSharePct", label: "Owner share of emission", group: "supply", reason: "sellSupplyReason", source: "provider", text: pct1 },
+  { key: "minerBurnPct", label: "Miner emission burned", group: "supply", reason: "sellSupplyReason", source: "chain", text: pct1 },
+  { key: "gammaSharePct", label: "Emission diverted to another subnet", group: "supply", reason: "sellSupplyReason", source: "provider", text: pct1 },
+  { key: "chainBuysPct", label: "Chain buys a day, of the pool", group: "supply", reason: "chainBuysReason", source: "provider", text: pct2 },
+  { key: "chainBuysTao", label: "Chain buys a day", group: "supply", reason: "chainBuysReason", source: "provider", text: tao },
+  { key: "gateRatio", label: "Demand share over the gate bar", group: "gate", reason: "gateReason", source: "provider share, chain bar", text: ratio },
+  { key: "liquidationRatio", label: "Dissolution payout over the price", group: "dereg", reason: "liquidationReason", source: "chain", text: ratio },
+  { key: "pruneRank", label: "Prune rank", group: "dereg", reason: "deregReason", source: "provider", text: (v) => num(v) },
+  { key: "lockedPct", label: "Locked, of circulating alpha", group: "locks", reason: "lockReason", source: "provider locks, chain supply", text: pct1 },
+  { key: "perpetualPct", label: "Locked for good, of circulating alpha", group: "locks", reason: "lockReason", source: "provider locks, chain supply", text: pct1 },
+  { key: "unlock30dPct", label: "Unlocks in 30 days, of circulating alpha", group: "locks", reason: "lockReason", source: "provider locks, chain supply", text: pct2 },
+];
+
+const FIGURE = new Map(FIGURES.map((f) => [f.key, f]));
+export const figure = (key: FigureKey): Figure => FIGURE.get(key)!;
+
+export const GROUPS: { id: FigureGroup; title: string; note?: string }[] = [
+  { id: "price", title: "Price trend" },
+  { id: "slippage", title: "Price impact of one trade" },
+  { id: "flow", title: "Net flow", note: "An estimate: pool TAO change less what the chain added, sampled hourly. It includes trades that convert diverted emission and miner registration buys." },
+  { id: "supply", title: "Sell supply against chain buys", note: "Supply that can be sold, not realised sells. Chain buys are an estimate from hourly samples." },
+  { id: "gate", title: "Emission gate" },
+  { id: "dereg", title: "Deregistration" },
+  { id: "locks", title: "Locks" },
+];
+
+/** A figure's text: the value, or a dash when it is absent. Never zero, a default or an older value. */
+export function figureText(row: ScreenerRow, key: FigureKey): string {
+  const v = row[key];
+  return v === null ? "-" : figure(key).text(v);
+}
+
+// ---------- absent reasons ----------
+
+/** Why a figure is absent, in words. `days` is the figure's window. */
+export function reasonText(reason: ScreenerReason, days?: number): string {
+  switch (reason) {
+    case "conflicting":
+      return "Chain and provider disagree on this subnet's pool in this pass, so no figure is shown.";
+    case "input-missing":
+      return "An input was not read in this pass.";
+    case "history-short":
+      return days ? `${days} days of history do not exist yet.` : "The history this figure needs does not exist yet.";
+    case "history-gap":
+      return "The stored passes have a gap too long for this figure.";
+    case "subnet-new":
+      return days ? `The subnet was registered inside these ${days} days.` : "The subnet is too new for this figure.";
+    case "gate-inactive":
+      return "The emission gate has no bar.";
+    case "pool-too-small":
+      return "The trade is larger than half the pool.";
+  }
+}
+
+// ---------- flags ----------
+
+export const FLAGS: { key: FlagKey; kind: ScreenerChangeKind; label: string; source: "chain" | "provider" }[] = [
+  { key: "flagOwnerShare", kind: "owner-share-high", label: "Owner share above 18%", source: "provider" },
+  { key: "flagGamma", kind: "gamma-diverted", label: "Emission diverted to another subnet", source: "provider" },
+  { key: "flagMinerBurn", kind: "miner-burn-high", label: "Miner burn above 50%", source: "chain" },
+  { key: "flagEmissionOff", kind: "emission-off", label: "TAO injection off", source: "chain" },
+  { key: "flagRegistrationOff", kind: "registration-off", label: "Registration off", source: "chain" },
+  { key: "flagTransfersOff", kind: "transfers-off", label: "Transfers off", source: "chain" },
+  { key: "flagNullConsensus", kind: "null-consensus", label: "Null consensus", source: "chain" },
+  { key: "flagNew", kind: "new-subnet", label: "Registered in the last 90 days", source: "chain" },
+  { key: "flagContested", kind: "contested", label: "Top conviction holder is not the owner", source: "provider" },
+];
+
+/** Set flags of a row, or null when no flag was read (a conflicting row). */
+export function flagCount(row: ScreenerRow): number | null {
+  const read = FLAGS.map((f) => row[f.key]).filter((v) => v !== null);
+  return read.length ? read.filter(Boolean).length : null;
+}
+
+// ---------- change list ----------
+
+const FLAG_BY_KIND = new Map(FLAGS.map((f) => [f.kind, f.label]));
+
+/** One change entry in words. No address, and no direction cue. */
+export function changeText(c: ScreenerChange): string {
+  const flag = FLAG_BY_KIND.get(c.kind);
+  if (flag) return c.state === "cleared" ? `No longer: ${flag.charAt(0).toLowerCase()}${flag.slice(1)}` : flag;
+  switch (c.kind) {
+    case "owner-share-rose":
+      return c.fromValue !== null && c.toValue !== null
+        ? `Owner share rose from ${num(c.fromValue, 1)}% to ${num(c.toValue, 1)}%`
+        : "Owner share rose";
+    case "owner-changed":
+      return "Owner changed";
+    case "registered":
+      return "Registered";
+    case "renamed":
+      return c.previousName ? `Renamed from ${c.previousName}` : "Renamed";
+    case "gate-rose-above":
+      return c.at ? `Rose above the gate bar on ${day(c.at)}` : "Rose above the gate bar";
+    case "gate-fell-below":
+      return c.at ? `Fell below the gate bar on ${day(c.at)}` : "Fell below the gate bar";
+    default:
+      return c.kind;
+  }
+}
+
+// ---------- the table ----------
+
+export type ColumnId = "subnet" | "flags" | FigureKey;
+
+export interface Column {
+  id: ColumnId;
+  /** The header; short, since 15 columns share the row. */
+  label: string;
+  /** What the header means, for the title and the phone panel. */
+  hint: string;
+}
+
+/** The 15 columns (design D7). Every other figure is in the detail panel only. */
+export const COLUMNS: Column[] = [
+  { id: "subnet", label: "Subnet", hint: "Subnet number and name" },
+  { id: "poolTao", label: "Pool TAO", hint: "TAO in the subnet's pool" },
+  { id: "alphaPrice", label: "Price", hint: "Alpha price in TAO, from the pool reserves" },
+  { id: "change7dPct", label: "7 d", hint: "Price change over 7 days" },
+  { id: "change30dPct", label: "30 d", hint: "Price change over 30 days" },
+  { id: "drawdownPct", label: "From high", hint: "Price below the highest daily price of the last 90 days" },
+  { id: "buy100Pct", label: "Buy 100", hint: "Price impact of buying 100 TAO of alpha" },
+  { id: "sell100Pct", label: "Sell 100", hint: "Price impact of selling 100 TAO of alpha" },
+  { id: "flow7dPct", label: "Flow 7 d", hint: "Estimate: pool TAO change over 7 days less what the chain added, as a share of the pool" },
+  { id: "sellSupplyPct", label: "Sell supply", hint: "Alpha emitted a day to liquid classes, valued in TAO, as a share of the pool" },
+  { id: "chainBuysPct", label: "Chain buys", hint: "Estimate: TAO a day the chain spends buying alpha, as a share of the pool" },
+  { id: "gateRatio", label: "Gate", hint: "Demand share over the emission gate bar; above 1 is over the bar" },
+  { id: "liquidationRatio", label: "Liquidation", hint: "TAO per alpha on dissolution over the price" },
+  { id: "lockedPct", label: "Locked", hint: "Locked alpha as a share of circulating alpha" },
+  { id: "flags", label: "Flags", hint: "Count of set flags" },
+];
+
+/** The value a column sorts by: the netuid, the count of set flags, or the figure. Null is absent. */
+export function sortValue(row: ScreenerRow, column: ColumnId): number | null {
+  if (column === "subnet") return row.netuid;
+  if (column === "flags") return flagCount(row);
+  return row[column];
+}
+
+/** A cell's text. */
+export function cellText(row: ScreenerRow, column: ColumnId): string {
+  if (column === "subnet") return String(row.netuid);
+  if (column === "flags") return num(flagCount(row));
+  return figureText(row, column);
+}
+
+// ---------- state machine: the sort ----------
+
+export type SortDir = "asc" | "desc";
+
+/** The column and direction on show. In the DOM: data-sort="poolTao:desc" on the table, aria-sort on the header. */
+export interface SortState {
+  column: ColumnId;
+  dir: SortDir;
+}
+
+export const FIRST_SORT: SortState = { column: "poolTao", dir: "desc" };
+
+/** A column's first direction: figures largest first, the subnet column by netuid upward. */
+const firstDir = (column: ColumnId): SortDir => (column === "subnet" ? "asc" : "desc");
+
+/** The sort after the visitor activates a header: the same column flips, another starts in its first direction. */
+export function sortStep(state: SortState, column: ColumnId): SortState {
+  if (state.column !== column) return { column, dir: firstDir(column) };
+  return { column, dir: state.dir === "asc" ? "desc" : "asc" };
+}
+
+export const sortAttr = (s: SortState) => `${s.column}:${s.dir}`;
+
+export function ariaSort(state: SortState, column: ColumnId): "ascending" | "descending" | undefined {
+  if (state.column !== column) return undefined;
+  return state.dir === "asc" ? "ascending" : "descending";
+}
+
+/** The rows in order. A row with no figure in the column is last in both directions; ties go by netuid. */
+export function sortRows(rows: ScreenerRow[], state: SortState): ScreenerRow[] {
+  const sign = state.dir === "asc" ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const x = sortValue(a, state.column);
+    const y = sortValue(b, state.column);
+    if (x === null || y === null) return x === y ? a.netuid - b.netuid : x === null ? 1 : -1;
+    return x === y ? a.netuid - b.netuid : sign * (x - y);
+  });
+}
+
+// ---------- percentile ----------
+
+/** The share of the subnets that have the figure whose value is smaller, 0 to 100. */
+export function percentile(value: number, values: number[]): number {
+  if (!values.length) return 0;
+  return Math.round((100 * values.filter((v) => v < value).length) / values.length);
+}
+
+/** A row's percentile for one figure among the rows that have it; null when the row has none. */
+export function rowPercentile(row: ScreenerRow, key: FigureKey, rows: ScreenerRow[]): number | null {
+  const v = row[key];
+  if (v === null) return null;
+  return percentile(v, rows.map((r) => r[key]).filter((x): x is number => x !== null));
+}
+
+export function ordinal(n: number): string {
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
+  return `${n}${suffix}`;
+}
+
+// ---------- state machine: the open row ----------
+
+/** The subnet a hash such as "#sn-64" names, or null. */
+export function hashRow(hash: string): number | null {
+  const m = /^#sn-(\d+)$/.exec(hash);
+  return m ? Number(m[1]) : null;
+}
+
+/** What the visitor last did to the panels, and the URL hash at that moment. */
+export interface OpenChoice {
+  netuid: number | null;
+  atHash: string;
+}
+
+/**
+ * none:    no panel is open.
+ * link:    the URL names a subnet on the board; its panel is open.
+ * visitor: the visitor opened or closed a row after the URL last named one.
+ */
+export type OpenSource = "none" | "link" | "visitor";
+
+/**
+ * The one open panel. The visitor's choice holds until the hash moves to
+ * another subnet: that is a newer intent, so the link wins again. In the
+ * DOM: data-open on the table wrapper, aria-expanded on each row's button.
+ */
+export function openRow(
+  hash: string,
+  onBoard: (netuid: number) => boolean,
+  choice: OpenChoice | null,
+): { open: number | null; source: OpenSource } {
+  const linked = hashRow(hash);
+  const target = linked !== null && onBoard(linked) ? linked : null;
+  if (choice && (choice.atHash === hash || target === null)) {
+    return { open: choice.netuid, source: choice.netuid === null && target === null ? "none" : "visitor" };
+  }
+  if (target !== null) return { open: target, source: "link" };
+  return { open: null, source: "none" };
+}
+
+/** The row to open after a row is activated: the same row closes, another replaces it. */
+export const toggleRow = (open: number | null, netuid: number): number | null => (open === netuid ? null : netuid);

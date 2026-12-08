@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { BOARDS, SOURCE } from "./boards";
+import { NAV, SOURCE } from "./boards";
 import { FootMark } from "./foot-mark";
 
-// The close: the name returns at full width, then the boards, the source and the notes.
+// The close: the name returns at full width, then the pages, the source and the notes.
 export function SiteFooter() {
   return (
     <footer className="mt-[clamp(120px,13vw,200px)] overflow-x-clip">
@@ -13,10 +13,10 @@ export function SiteFooter() {
         <p className="max-w-[34ch] text-ink-2 md:col-span-4">
           Read-only from public chain data and public repositories. No wallet, no tracking, no advice.
         </p>
-        <nav aria-label="Boards, footer" className="md:col-span-3 md:col-start-7">
-          <h2 className="pb-3 text-small text-ink-3">Boards</h2>
+        <nav aria-label="Pages, footer" className="md:col-span-3 md:col-start-7">
+          <h2 className="pb-3 text-small text-ink-3">Pages</h2>
           <ul className="space-y-2">
-            {BOARDS.map((b) => (
+            {NAV.map((b) => (
               <li key={b.href}>
                 <Link href={b.href} className="font-semibold transition-colors duration-150 hover:text-accent-2">
                   {b.label}

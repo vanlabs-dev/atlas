@@ -7,12 +7,15 @@ export function BoardHeader({
   finding,
   at,
   readAt,
+  staleAfterHours,
   children,
 }: {
   title: string;
   finding: string;
   at: string;
   readAt: string;
+  /** The page's own stale bound; the boards' 48 hours when left out. */
+  staleAfterHours?: number;
   children?: ReactNode;
 }) {
   return (
@@ -20,7 +23,7 @@ export function BoardHeader({
       <h1 className="font-display text-section leading-none tracking-[-0.02em]">{title}</h1>
       <p className="mt-5 max-w-[52ch] text-lead text-ink-2">{finding}</p>
       <div className="mt-4">
-        <DataAge at={at} readAt={readAt} />
+        <DataAge at={at} readAt={readAt} staleAfterHours={staleAfterHours} />
       </div>
       {children}
     </header>

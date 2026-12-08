@@ -45,11 +45,11 @@ Session 4b: groups 5 to 8, in a fresh context.
 
 ## 6. Web page
 
-- [ ] 6.1 Read the Next.js 16 guides in `web/node_modules/next/dist/docs/` that cover the files to be written (route, metadata, client components) before writing code
-- [ ] 6.2 Add one navigation list (`SCREENER` plus `BOARDS`) and use it in the header, the bottom bar, the page list and the sitemap; add the home page link; `tests/metadata.test.ts` and `tests/served/metadata.test.ts` pass with `/screener` in the list
-- [ ] 6.3 Add `web/src/lib/screener.ts`: the sort rule (absent last in both directions), the percentile rank, the open-row rule and the words for each absent reason, flag and change entry; `tests/state.test.ts` and a new `tests/screener.test.ts` cover each
-- [ ] 6.4 Build `web/src/app/(boards)/screener/page.tsx` with the strip, the change list, the table (the 15 columns of design D7) and the inline detail row, the estimate label on flow and chain buys, following `web/DESIGN.md` and the `emil:emil-design-eng` skill for hover, press and focus states; `npm run lint` and `npm run test:build` pass and the served payload holds no field outside the types
-- [ ] 6.5 Build the phone list below 640px (subnet, 7-day change, flag count, the same panel)
+- [x] 6.1 Read the Next.js 16 guides in `web/node_modules/next/dist/docs/` that cover the files to be written (route, metadata, client components) before writing code
+- [x] 6.2 Add one navigation list (`SCREENER` plus `BOARDS`) and use it in the header, the bottom bar, the page list and the sitemap; add the home page link; `tests/metadata.test.ts` and `tests/served/metadata.test.ts` pass with `/screener` in the list
+- [x] 6.3 Add `web/src/lib/screener.ts`: the sort rule (absent last in both directions), the percentile rank, the open-row rule and the words for each absent reason, flag and change entry; `tests/state.test.ts` and a new `tests/screener.test.ts` cover each
+- [x] 6.4 Build `web/src/app/(boards)/screener/page.tsx` with the strip, the change list, the table (the 15 columns of design D7) and the inline detail row, the estimate label on flow and chain buys, following `web/DESIGN.md` and the `emil:emil-design-eng` skill for hover, press and focus states; `npm run lint` and `npm run test:build` pass and the served payload holds no field outside the types
+- [x] 6.5 Build the phone list below 640px (subnet, 7-day change, flag count, the same panel)
 - [ ] 6.6 Add motion to the change list arrival and the panel open and close only, with `emil:animate` and `emil:choreograph`; reduced motion keeps the finished state; no animation on sort
 - [ ] 6.7 Extend `web/scripts/browser-checks.mjs`: load `/screener`, count the 15 columns at 1,600px, sort by a column with mouse and keyboard, open two rows in turn, open `/screener#sn-<netuid>`, check the conflicting and absent cells of a test board, the 390px list, and the bottom bar labels at 390px; `npm run check:browser` passes against a local build
 - [ ] 6.8 Add a "Screener" section to `web/DESIGN.md` (edge-to-edge table, columns, the detail row, the phone list, the motion) and the two state machines and the page to `web/README.md`

@@ -152,6 +152,9 @@ export default async function Home() {
           <Link className="btn" href="/fleet">
             Open the fleet board
           </Link>
+          <Link className="ul" href="/screener">
+            Open the subnet screener
+          </Link>
           <a className="ul" href="#reads">
             What it reads
           </a>

@@ -31,3 +31,53 @@ test("served files carry no dropped field", () => {
   const hits = served.filter((p) => BANNED.test(readFileSync(p, "utf8"))).map((p) => p.slice(NEXT.length));
   assert.deepEqual(hits, []);
 });
+
+/** The JSON list that follows `"key":` in a payload, parsed. */
+function listAfter(text: string, key: string): Record<string, unknown>[] {
+  const start = text.indexOf(`"${key}":[`);
+  assert.ok(start >= 0, `no ${key} list in the payload`);
+  const from = start + key.length + 3;
+  let depth = 0;
+  let inString = false;
+  for (let i = from; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (ch === "\\") i++;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"') inString = true;
+    else if (ch === "[" || ch === "{") depth++;
+    else if (ch === "]" || ch === "}") {
+      depth--;
+      if (depth === 0) return JSON.parse(text.slice(from, i + 1));
+    }
+  }
+  throw new Error(`unterminated ${key} list`);
+}
+
+test("the screener payload holds the typed fields and no other", async () => {
+  const { FIELDS } = await import("../../src/data/fields.ts");
+  const rsc = readFileSync(join(NEXT, "server/app/screener.rsc"), "utf8");
+  const rows = listAfter(rsc, "rows");
+  assert.ok(rows.length > 100, `${rows.length} rows`);
+  const allowed = Object.keys(FIELDS.screenerRow).sort();
+  for (const row of rows) assert.deepEqual(Object.keys(row).sort(), allowed, `SN${row.netuid}`);
+  // No raw store name, no address.
+  assert.doesNotMatch(rsc, /_rao|registered_at_block|"owner"|"conflict"|king_is_owner|previous_name/);
+  assert.doesNotMatch(rsc, /0x[0-9a-f]{40,}|\b5[A-HJ-NP-Za-km-z1-9]{47}\b/);
+});
+
+test("the screener page states its pass, its estimates and no rating of a subnet", () => {
+  const html = readFileSync(join(NEXT, "server/app/screener.html"), "utf8");
+  const text = html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
+  assert.equal((html.match(/role="columnheader"/g) ?? []).length, 15);
+  assert.ok((html.match(/data-sn="/g) ?? []).length > 100);
+  assert.match(html, /data-pass-block="\d+"/);
+  assert.match(text, /Chain block [\d,]+/);
+  assert.match(text, /Flow and chain-buy figures are estimates/);
+  assert.match(html, /data-changes="(unavailable|none|listed)"/);
+  if (html.includes('data-changes="unavailable"')) {
+    assert.match(text, /No comparison pass exists/);
+    assert.doesNotMatch(text, /No flag, owner, name or gate state changed/);
+  }
+  assert.doesNotMatch(text, /\b(strong buy|strong sell|buy signal|sell signal|bullish|bearish|overvalued|undervalued|outperform|rating|recommend\w*)\b/i);
+});

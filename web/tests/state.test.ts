@@ -9,6 +9,8 @@ import { dataAge } from "../src/data/freshness.ts";
 import { readPlan } from "../src/data/source-core.ts";
 import { sitePath } from "../src/state/site-path.ts";
 import { inMiningFilter, standing } from "../src/lib/mining.ts";
+import { FIRST_SORT, FLAGS, ariaSort, hashRow, openRow, sortAttr, sortRows, sortStep, toggleRow, type ColumnId, type SortState } from "../src/lib/screener.ts";
+import type { ScreenerRow } from "../src/data/types.ts";
 
 // ---------- flight mode ----------
 
@@ -266,4 +268,64 @@ test("site path: Vercel's /index for home reads as /, other paths unchanged", ()
   assert.equal(sitePath("/fleet"), "/fleet");
   assert.equal(sitePath("/fleet/"), "/fleet");
   assert.equal(sitePath("/mining/index"), "/mining");
+});
+
+// ---------- screener: the sort ----------
+
+/** A row with only the fields the sort reads. */
+const srow = (netuid: number, over: Record<string, number | boolean | null> = {}) =>
+  ({ netuid, poolTao: null, change7dPct: null, ...Object.fromEntries(FLAGS.map((f) => [f.key, null])), ...over }) as unknown as ScreenerRow;
+
+test("screener sort: pool TAO first, the same header flips, another starts in its own direction", () => {
+  assert.deepEqual(FIRST_SORT, { column: "poolTao", dir: "desc" });
+  assert.equal(sortAttr(FIRST_SORT), "poolTao:desc");
+  const flipped = sortStep(FIRST_SORT, "poolTao");
+  assert.deepEqual(flipped, { column: "poolTao", dir: "asc" });
+  assert.deepEqual(sortStep(flipped, "poolTao"), FIRST_SORT);
+  assert.deepEqual(sortStep(flipped, "change7dPct"), { column: "change7dPct", dir: "desc" });
+  assert.deepEqual(sortStep(FIRST_SORT, "subnet"), { column: "subnet", dir: "asc" });
+  assert.deepEqual(sortStep(FIRST_SORT, "flags"), { column: "flags", dir: "desc" });
+  assert.equal(ariaSort(FIRST_SORT, "poolTao"), "descending");
+  assert.equal(ariaSort(flipped, "poolTao"), "ascending");
+  assert.equal(ariaSort(FIRST_SORT, "subnet"), undefined);
+});
+
+test("screener sort: absent figures are last in both directions, ties go by netuid", () => {
+  const rows = [srow(1, { change7dPct: null }), srow(2, { change7dPct: 5 }), srow(3, { change7dPct: null }), srow(4, { change7dPct: -2 }), srow(5, { change7dPct: 5 }), srow(6, { change7dPct: null })];
+  const order = (s: SortState) => sortRows(rows, s).map((r) => r.netuid);
+  assert.deepEqual(order({ column: "change7dPct", dir: "desc" }), [2, 5, 4, 1, 3, 6]);
+  assert.deepEqual(order({ column: "change7dPct", dir: "asc" }), [4, 2, 5, 1, 3, 6]);
+  assert.deepEqual(order({ column: "subnet", dir: "asc" }), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(order({ column: "subnet", dir: "desc" }), [6, 5, 4, 3, 2, 1]);
+  assert.deepEqual(rows.map((r) => r.netuid), [1, 2, 3, 4, 5, 6], "the input is not reordered");
+});
+
+test("screener sort: the flags column orders by the count of set flags", () => {
+  const rows = [srow(1, { flagGamma: true, flagNew: true }), srow(2, { flagGamma: false }), srow(3), srow(4, { flagGamma: true })];
+  const order = (dir: "asc" | "desc") => sortRows(rows, { column: "flags" as ColumnId, dir }).map((r) => r.netuid);
+  assert.deepEqual(order("desc"), [1, 4, 2, 3]);
+  assert.deepEqual(order("asc"), [2, 4, 1, 3]);
+});
+
+// ---------- screener: the open row ----------
+
+test("screener open row: a link opens its panel, the visitor's newer choice wins, one panel at a time", () => {
+  const onBoard = (n: number) => n >= 1 && n <= 135;
+  assert.equal(hashRow("#sn-64"), 64);
+  for (const hash of ["", "#sn64", "#sn-", "#sn-6a", "#top"]) assert.equal(hashRow(hash), null, hash);
+  assert.deepEqual(openRow("", onBoard, null), { open: null, source: "none" });
+  assert.deepEqual(openRow("#sn-64", onBoard, null), { open: 64, source: "link" });
+  assert.deepEqual(openRow("#sn-999", onBoard, null), { open: null, source: "none" });
+  // The visitor opens another row: the first panel closes.
+  assert.deepEqual(openRow("#sn-64", onBoard, { netuid: 9, atHash: "#sn-64" }), { open: 9, source: "visitor" });
+  // The visitor closes the linked row.
+  assert.deepEqual(openRow("#sn-64", onBoard, { netuid: null, atHash: "#sn-64" }), { open: null, source: "visitor" });
+  // The hash moves to another subnet: the link wins again.
+  assert.deepEqual(openRow("#sn-12", onBoard, { netuid: 9, atHash: "#sn-64" }), { open: 12, source: "link" });
+  // The hash moves to something that names no row: the choice stands.
+  assert.deepEqual(openRow("#top", onBoard, { netuid: 9, atHash: "#sn-64" }), { open: 9, source: "visitor" });
+  assert.deepEqual(openRow("", onBoard, { netuid: null, atHash: "" }), { open: null, source: "none" });
+  assert.equal(toggleRow(null, 5), 5);
+  assert.equal(toggleRow(5, 5), null);
+  assert.equal(toggleRow(5, 6), 6);
 });

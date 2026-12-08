@@ -144,7 +144,7 @@ try {
     scenes.push(await d.eval(() => ({ scene: document.querySelector(".stage").dataset.scene, seen: [...document.querySelectorAll(".stop")].map((x) => getComputedStyle(x).visibility === "visible") })));
   }
   check("desktop: the scroll passes rows, days, moving, one statement each", scenes.map((x) => x.scene).join() === "rows,days,moving" && scenes.every((x, i) => x.seen.filter(Boolean).length === 1 && x.seen[i]), JSON.stringify(scenes));
-  check("desktop: bottom bar hidden, top nav shown", await d.eval(() => getComputedStyle(document.querySelector('nav[aria-label="Pages"]')).display === "none" && getComputedStyle(document.querySelector('nav[aria-label="Boards"]')).display !== "none"));
+  check("desktop: bottom bar hidden, top nav shown", await d.eval(() => getComputedStyle(document.querySelector('nav[aria-label="Pages"]')).display === "none" && getComputedStyle(document.querySelector('nav[aria-label="Main"]')).display !== "none"));
   check("desktop: no page errors", d.consoleErrors.length === 0, JSON.stringify(d.consoleErrors));
   await d.close();
 
