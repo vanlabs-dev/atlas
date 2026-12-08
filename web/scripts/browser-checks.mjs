@@ -1,6 +1,8 @@
 // Browser checks for the explicit state machines and the phone layout (README, "State
 // machines"). They read the states the page publishes in the DOM (data-flight, data-field,
-// data-scene, data-cycle, data-filter, data-filter-source) in a real Chromium.
+// data-scene, data-cycle, data-filter, data-filter-source, data-sort, data-open,
+// data-open-source) in a real Chromium. The screener's conflicting, absent and change-entry
+// states are checked only against the test board of scripts/mock-store.mjs.
 //
 //   npm run build && npm run start -- -p 3100     # in one shell
 //   npm run check:browser                         # in another; optional base URL argument
@@ -149,7 +151,7 @@ try {
   await d.close();
 
   // ---- the phone's bars: step down every page and hit-test each line of text of 24px or more ----
-  for (const path of ["/", "/mining", "/fleet", "/network", "/upgrades"]) {
+  for (const path of ["/", "/screener", "/mining", "/fleet", "/network", "/upgrades"]) {
     const cover = await browser.newPage({ width: 390, height: 844, mobile: true });
     await cover.goto(base + path, { settleMs: 2000 });
     const total = await cover.eval(() => document.documentElement.scrollHeight);
@@ -197,13 +199,191 @@ try {
     await cover.close();
   }
 
+  // ---- the screener (README, "State machines": sort and open row) ----
+  // A real mouse press and real keys, so the row handler, the header button and the focus
+  // order are the ones a visitor gets.
+  const press = async (p, selector) => {
+    const at = await p.eval((sel) => { const el = document.querySelector(sel); el.scrollIntoView({ block: "center" }); const b = el.getBoundingClientRect(); return { x: b.left + Math.min(b.width / 2, 40), y: b.top + b.height / 2 }; }, selector);
+    for (const type of ["mousePressed", "mouseReleased"]) await p.send("Input.dispatchMouseEvent", { type, x: at.x, y: at.y, button: "left", clickCount: 1 });
+    await sleep(250);
+  };
+  const key = async (p, name, code) => {
+    for (const type of ["keyDown", "keyUp"]) await p.send("Input.dispatchKeyEvent", { type, key: name, code: name, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code, ...(type === "keyDown" && name === "Enter" ? { text: "\r" } : {}) });
+    await sleep(250);
+  };
+  const table = (p) => p.eval(() => {
+    const t = document.querySelector("table.screener");
+    const wrap = document.querySelector(".screener-bleed");
+    const sorted = t.querySelector("th[aria-sort]");
+    return {
+      sort: t.dataset.sort,
+      aria: sorted ? `${sorted.textContent.trim()}:${sorted.getAttribute("aria-sort")}` : null,
+      open: wrap.dataset.open, source: wrap.dataset.openSource,
+      panels: [...t.querySelectorAll("[data-panel]")].map((x) => x.dataset.panel),
+      expanded: [...t.querySelectorAll('.row-open[aria-expanded="true"]')].map((b) => b.closest("[data-sn]").dataset.sn),
+      first: [...t.querySelectorAll("[data-sn]")].slice(0, 3).map((r) => r.dataset.sn),
+      moving: document.getAnimations().filter((a) => t.contains(a.effect?.target)).length,
+      overflowX: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+
+  const sc = await browser.newPage({ width: 1600, height: 1000 });
+  await sc.goto(base + "/screener", { settleMs: 2000 });
+  const shape = await sc.eval(() => ({
+    cols: document.querySelectorAll("table.screener th[role=columnheader]").length,
+    shownCols: [...document.querySelectorAll("table.screener th[role=columnheader]")].filter((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.left >= 0 && b.right <= innerWidth + 1; }).length,
+    rows: document.querySelectorAll("table.screener [data-sn]").length,
+    order: getComputedStyle(document.querySelector(".screener-order")).display,
+    block: document.querySelector("[data-pass-block]")?.dataset.passBlock,
+    age: document.querySelector("[data-age]")?.dataset.age,
+    changes: document.querySelector("[data-changes]")?.dataset.changes,
+    testBoard: !!document.querySelector('table.screener [data-status="conflicting"]') && document.querySelectorAll("table.screener [data-sn]").length === 160,
+  }));
+  let t = await table(sc);
+  check("screener 1,600px: 15 columns on screen, a row per subnet, no sideways page scroll", shape.cols === 15 && shape.shownCols === 15 && shape.rows > 100 && t.overflowX <= 0 && shape.order === "none", JSON.stringify({ ...shape, overflowX: t.overflowX }));
+  check("screener: the pass block and the data age are stated", /^\d+$/.test(shape.block ?? "") && !!shape.age, JSON.stringify(shape));
+  check("screener: first order is the largest pool, no row open", t.sort === "poolTao:desc" && t.aria === "Pool TAO:descending" && t.open === "" && t.panels.length === 0, JSON.stringify(t));
+
+  // sort: by mouse, then by keyboard
+  const before = t.first.join();
+  await press(sc, 'table.screener th:nth-child(4) .sort');
+  t = await table(sc);
+  check("screener sort, mouse: a header press orders by that column, with no motion", t.sort === "change7dPct:desc" && t.aria === "7 d:descending" && t.first.join() !== before && t.moving === 0, JSON.stringify(t));
+  await press(sc, 'table.screener th:nth-child(4) .sort');
+  t = await table(sc);
+  check("screener sort, mouse: a second press reverses it", t.sort === "change7dPct:asc" && t.aria === "7 d:ascending", JSON.stringify(t));
+  await sc.eval(() => document.querySelector("table.screener th:nth-child(1) .sort").focus());
+  await key(sc, "Enter", 13);
+  t = await table(sc);
+  const focused = await sc.eval(() => document.activeElement?.closest("th")?.textContent.trim());
+  check("screener sort, keyboard: Enter on a focused header orders by it and keeps the focus", t.sort === "subnet:asc" && t.aria === "Subnet:ascending" && focused === "Subnet", JSON.stringify({ ...t, focused }));
+  const ordered = await sc.eval(() => { const n = [...document.querySelectorAll("table.screener [data-sn]")].map((r) => +r.dataset.sn); return n.every((v, i) => i === 0 || n[i - 1] < v); });
+  check("screener sort: the rows follow the stated order", ordered);
+
+  // open row: two rows in turn, by mouse, then the keyboard
+  // Two rows that hold figures: on the test board the first rows are the worst cases.
+  const [a, b] = await sc.eval(() => [...document.querySelectorAll('table.screener [data-sn][data-status="ok"]')].slice(0, 2).map((r) => r.dataset.sn));
+  await press(sc, `table.screener [data-sn="${a}"] td:nth-child(3)`);
+  t = await table(sc);
+  check("screener row: a press anywhere on a row opens its panel", t.open === a && t.source === "visitor" && t.panels.join() === a && t.expanded.join() === a, JSON.stringify(t));
+  const figs = await sc.eval(() => { const p = document.querySelector("[data-panel]"); return { figures: p.querySelectorAll("[data-figure]").length, flags: p.querySelectorAll("[data-flag]").length, text: p.textContent }; });
+  check("screener row: the panel gives every figure with its block, and the flags", figs.figures >= 29 && figs.flags === 9 && /block [\d,]+/.test(figs.text) && !/undefined|NaN|null/.test(figs.text), `${figs.figures} figures, ${figs.flags} flags`);
+  await press(sc, `table.screener [data-sn="${b}"] td:nth-child(3)`);
+  t = await table(sc);
+  check("screener row: a second row replaces the first, one panel at a time", t.open === b && t.panels.join() === b && t.expanded.join() === b, JSON.stringify(t));
+  await sc.eval((n) => document.querySelector(`table.screener [data-sn="${n}"] .row-open`).focus(), b);
+  await key(sc, "Enter", 13);
+  t = await table(sc);
+  check("screener row, keyboard: Enter on the open row's control closes it", t.open === "" && t.panels.length === 0 && t.expanded.length === 0, JSON.stringify(t));
+  await key(sc, " ", 32);
+  t = await table(sc);
+  check("screener row, keyboard: Space opens it again", t.open === b && t.panels.join() === b, JSON.stringify(t));
+  check("screener 1,600px: no page errors", sc.consoleErrors.length === 0, JSON.stringify(sc.consoleErrors));
+
+  // deep link, on a full load: the row that is last in the first order, so the page must move to it
+  const far = await sc.eval(() => { const pools = [...document.querySelectorAll("table.screener [data-sn]")]; return pools[Math.floor(pools.length * 0.6)].dataset.sn; });
+  await sc.goto(`${base}/screener#sn-${far}`, { settleMs: 2000 });
+  t = await table(sc);
+  const linkRow = await sc.eval((n) => { const r = document.querySelector(`table.screener [data-sn="${n}"]`).getBoundingClientRect(); return { top: Math.round(r.top), onScreen: r.top > -1 && r.top < innerHeight }; }, far);
+  check(`screener deep link /screener#sn-${far}: the row is open and on screen`, t.open === far && t.source === "link" && t.panels.join() === far && linkRow.onScreen, JSON.stringify({ ...t, linkRow }));
+  const other = t.first.find((n) => n !== far);
+  await press(sc, `table.screener [data-sn="${other}"] td:nth-child(3)`);
+  t = await table(sc);
+  check("screener deep link: a row the visitor opens wins over the link", t.open === other && t.source === "visitor", JSON.stringify(t));
+
+  // the test board of scripts/mock-store.mjs: states the live board seldom holds
+  if (shape.testBoard) {
+    await sc.goto(base + "/screener", { settleMs: 2000 });
+    const tb = await sc.eval(() => {
+      const cells = (n) => [...document.querySelectorAll(`table.screener [data-sn="${n}"] [data-cell=fig]`)].map((c) => c.textContent.trim());
+      const row = (n) => document.querySelector(`table.screener [data-sn="${n}"]`);
+      return {
+        age: document.querySelector("[data-age]").dataset.age,
+        changes: document.querySelector("[data-changes]").dataset.changes,
+        entries: [...document.querySelectorAll(".changes a")].map((x) => x.getAttribute("href")),
+        conflicting: cells(1), conflictNote: row(1).querySelector(".row-note")?.textContent,
+        chainOnly: cells(2), chainNote: row(2).querySelector(".row-note")?.textContent,
+        reasons: cells(7), unnamed: row(8).querySelector(".row-name").textContent,
+        longNameW: row(3).querySelector("td").getBoundingClientRect().width,
+      };
+    });
+    check("test board: the stale label shows on a 7 hour old pass", tb.age === "stale", tb.age);
+    check("test board: 20 change entries, each a link to its row", tb.changes === "listed" && tb.entries.length === 20 && tb.entries.every((h) => /^#sn-\d+$/.test(h)), JSON.stringify(tb.entries.slice(0, 3)));
+    check("test board: a conflicting row shows no figure and says why", tb.conflicting.length === 14 && tb.conflicting.every((c) => c === "-") && /disagree/.test(tb.conflictNote ?? ""), JSON.stringify(tb.conflicting));
+    check("test board: a chain-only row keeps its chain figures and marks the rest absent", /only/.test(tb.chainNote ?? "") && tb.chainOnly[0] !== "-" && tb.chainOnly.includes("-"), JSON.stringify(tb.chainOnly));
+    check("test board: an absent figure is a dash, never a zero or an empty cell", tb.reasons.filter((c) => c === "-").length >= 8 && tb.reasons.every((c) => c !== ""), JSON.stringify(tb.reasons));
+    check("test board: a subnet with no name is labelled, and a long name does not widen its column", tb.unnamed === "unnamed" && tb.longNameW < 320, `${tb.unnamed}, ${Math.round(tb.longNameW)}px`);
+    await press(sc, 'table.screener [data-sn="1"] td:nth-child(3)');
+    const conflictPanel = await sc.eval(() => { const p = document.querySelector('[data-panel="1"]'); return { figures: p.querySelectorAll("[data-figure]").length, text: p.textContent.trim() }; });
+    check("test board: the conflicting row's panel holds the reason and no figure", conflictPanel.figures === 0 && /disagree/.test(conflictPanel.text), JSON.stringify(conflictPanel));
+    await press(sc, 'table.screener [data-sn="7"] td:nth-child(3)');
+    const absent = await sc.eval(() => [...document.querySelectorAll('[data-panel="7"] [data-figure][data-absent]')].map((f) => ({ figure: f.dataset.figure, value: f.querySelector("dd > span").textContent.trim(), why: f.querySelector("dd > span + span").textContent.trim() })));
+    const whys = new Set(absent.map((f) => f.why));
+    check("test board: each absent figure in the panel states its reason in words", absent.length >= 12 && absent.every((f) => f.value === "-" && f.why.length > 10 && !/-(short|gap|new|missing|inactive|small)\b/.test(f.why)) && whys.size >= 6, `${absent.length} absent, ${whys.size} distinct reasons`);
+    await sc.eval(() => document.querySelector(".changes a").click());
+    await sleep(500);
+    t = await table(sc);
+    check("test board: a change entry opens its row", t.open === tb.entries[0].slice(4) && t.source === "link", JSON.stringify(t));
+  } else {
+    console.log(`NOTE ${base} does not serve the test board: conflicting, absent and change-entry checks not run (scripts/mock-store.mjs)`);
+  }
+  await sc.close();
+
+  // phone: a list, an order control, a panel under the tapped row
+  const sp = await browser.newPage({ width: 390, height: 844, dsf: 2, mobile: true });
+  await sp.goto(base + "/screener", { settleMs: 2000 });
+  const list = await sp.eval(() => {
+    const row = document.querySelector("table.screener [data-sn]");
+    const shown = [...row.querySelectorAll("td")].filter((c) => getComputedStyle(c).display !== "none");
+    return {
+      // The header row stays for assistive technology, clipped to a point.
+      head: Math.round(document.querySelector("table.screener thead").getBoundingClientRect().width),
+      order: getComputedStyle(document.querySelector(".screener-order")).display,
+      shown: shown.map((c) => c.dataset.col ?? c.dataset.cell),
+      rowH: Math.round(row.getBoundingClientRect().height),
+      wide: [...document.querySelectorAll("table.screener [data-sn]")].filter((r) => r.getBoundingClientRect().right > innerWidth + 1).length,
+      overflowX: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  check("screener 390px: a list of subnet, 7 day change and flags, with an order control", list.head <= 1 && list.order !== "none" && list.shown.join() === "subnet,change7dPct,flags" && list.rowH >= 44 && list.wide === 0 && list.overflowX <= 0, JSON.stringify(list));
+  await sp.eval(() => { const s = document.querySelector("#screener-order"); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set; set.call(s, "lockedPct"); s.dispatchEvent(new Event("change", { bubbles: true })); });
+  await sleep(300);
+  t = await table(sp);
+  check("screener 390px: the order control sorts the list", t.sort === "lockedPct:desc", JSON.stringify(t));
+  const tapped = t.first[1];
+  await sp.eval((n) => document.querySelector(`table.screener [data-sn="${n}"] .row-open`).click(), tapped);
+  await sleep(400);
+  t = await table(sp);
+  const panel = await sp.eval(() => { const p = document.querySelector("[data-panel]"); const b = p.getBoundingClientRect(); const wide = [...p.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().right > innerWidth + 1).length; return { left: Math.round(b.left), right: Math.round(b.right), wide, figures: p.querySelectorAll("[data-figure]").length }; });
+  check("screener 390px: a tapped row opens its panel inside the screen", t.open === tapped && panel.left >= 0 && panel.right <= 390 && panel.wide === 0 && t.overflowX <= 0, JSON.stringify({ ...t, panel }));
+  const bar = await sp.eval(() => [...document.querySelectorAll('nav[aria-label="Pages"] a')].map((x) => {
+    const b = x.getBoundingClientRect();
+    const r = document.createRange(); r.selectNodeContents(x); const tx = r.getBoundingClientRect();
+    return { label: x.textContent.trim(), h: Math.round(b.height), clipped: x.scrollWidth > x.clientWidth || tx.left < b.left - 0.5 || tx.right > b.right + 0.5, lines: Math.round(tx.height / parseFloat(getComputedStyle(x).lineHeight || "20")) };
+  }));
+  check("phone bottom bar: six pages, every label whole on one line, 44px targets", bar.map((x) => x.label).join() === "Home,Screener,Mining,Fleet,Network,Upgrades" && bar.every((x) => !x.clipped && x.h >= 44), JSON.stringify(bar));
+  check("screener 390px: no page errors", sp.consoleErrors.length === 0, JSON.stringify(sp.consoleErrors));
+  await sp.close();
+
+  // reduced motion: the finished state at once
+  const sr = await browser.newPage({ width: 1280, height: 900, reducedMotion: true });
+  await sr.goto(base + "/screener", { settleMs: 1500 });
+  await press(sr, "table.screener [data-sn] td:nth-child(3)");
+  const still = await sr.eval(() => ({
+    entries: [...document.querySelectorAll(".changes li")].filter((x) => getComputedStyle(x).animationName !== "none" || getComputedStyle(x).opacity !== "1").length,
+    panel: [...document.querySelectorAll("[data-panel] > td > *")].every((x) => parseFloat(getComputedStyle(x).transitionDuration) < 0.001 && getComputedStyle(x).opacity === "1"),
+    running: document.getAnimations().length,
+  }));
+  check("screener, reduced motion: the change list and the panel are in their finished state", still.entries === 0 && still.panel && still.running === 0, JSON.stringify(still));
+  await sr.close();
+
   // ---- security policy (src/lib/security-headers.ts) ----
   // The site's own pages must not trip the policy, and markup that reaches the
   // page must not turn into code. `example.invalid` never resolves.
   const sec = await browser.newPage({ width: 1280, height: 900 });
   await sec.send("Page.addScriptToEvaluateOnNewDocument", { source: `window.__csp=[];document.addEventListener("securitypolicyviolation",(e)=>window.__csp.push(e.effectiveDirective+" "+(e.blockedURI||"inline")));` });
   await sec.goto(base + "/", { settleMs: 2500 });
-  for (const path of ["/fleet", "/mining", "/network", "/upgrades", "/"]) {
+  for (const path of ["/screener", "/fleet", "/mining", "/network", "/upgrades", "/"]) {
     await sec.eval((p) => [...document.querySelectorAll("a")].find((a) => a.getAttribute("href") === p)?.click(), path);
     await sleep(1500);
     await sec.eval(async () => { for (const b of document.querySelectorAll("[role=tab],[role=radio],button")) { b.click(); await new Promise((r) => setTimeout(r, 40)); } });

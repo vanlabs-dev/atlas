@@ -108,6 +108,7 @@ test("each change entry reads in words, with no address and no direction cue", (
   }
   assert.equal(changeText(entry({ kind: "miner-burn-high", state: "set" })), "Miner burn above 50%");
   assert.equal(changeText(entry({ kind: "miner-burn-high", state: "cleared" })), "No longer: miner burn above 50%");
+  assert.equal(changeText(entry({ kind: "emission-off", state: "cleared" })), "No longer: TAO injection off");
   assert.equal(changeText(entry({ kind: "owner-share-rose", fromValue: 18, toValue: 30.25 })), "Owner share rose from 18% to 30.3%");
   assert.equal(changeText(entry({ kind: "renamed", previousName: "Alpha AI" })), "Renamed from Alpha AI");
   assert.equal(changeText(entry({ kind: "renamed" })), "Renamed");

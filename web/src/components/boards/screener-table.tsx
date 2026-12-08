@@ -160,6 +160,8 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
   // visitor's last action: the newer wins.
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
   const [choice, setChoice] = useState<OpenChoice | null>(null);
+  // A panel opened with a pointer fades in. One opened with the keyboard or by a link is there at once.
+  const [byPointer, setByPointer] = useState(false);
   const { open, source } = openRow(hash, (n) => rows.some((r) => r.netuid === n), choice);
   const top = useRef<HTMLDivElement>(null);
 
@@ -211,9 +213,11 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
                     data-status={r.status}
                     data-row-open={isOpen ? "" : undefined}
                     className="screener-row"
-                    onClick={() => {
+                    onClick={(e) => {
                       // A drag that selects text is not a press on the row.
                       if (window.getSelection()?.toString()) return;
+                      // A click from the keyboard has no click count.
+                      setByPointer(e.detail > 0);
                       setChoice({ netuid: toggleRow(open, r.netuid), atHash: window.location.hash });
                     }}
                   >
@@ -236,7 +240,7 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
                     })}
                   </tr>
                   {isOpen ? (
-                    <tr id={`sn-${r.netuid}-panel`} role="row" className="screener-panel" data-panel={r.netuid}>
+                    <tr id={`sn-${r.netuid}-panel`} role="row" className="screener-panel" data-panel={r.netuid} data-enter={byPointer && source === "visitor" ? "" : undefined}>
                       <td role="cell" colSpan={COLUMNS.length}>
                         <Detail row={r} rows={rows} network={network} />
                       </td>

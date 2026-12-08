@@ -161,7 +161,8 @@ const FLAG_BY_KIND = new Map(FLAGS.map((f) => [f.kind, f.label]));
 /** One change entry in words. No address, and no direction cue. */
 export function changeText(c: ScreenerChange): string {
   const flag = FLAG_BY_KIND.get(c.kind);
-  if (flag) return c.state === "cleared" ? `No longer: ${flag.charAt(0).toLowerCase()}${flag.slice(1)}` : flag;
+  // An acronym keeps its capitals: "No longer: TAO injection off".
+  if (flag) return c.state === "cleared" ? `No longer: ${/^[A-Z]{2}/.test(flag) ? flag : flag.charAt(0).toLowerCase() + flag.slice(1)}` : flag;
   switch (c.kind) {
     case "owner-share-rose":
       return c.fromValue !== null && c.toValue !== null
