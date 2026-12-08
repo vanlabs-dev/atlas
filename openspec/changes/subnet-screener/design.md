@@ -254,6 +254,10 @@ when:
 - `difflib.SequenceMatcher` gives the squashed names a ratio of 0.6 or
   more, a spelling fix ("Templar" to "Tempalr").
 
+The last two tests compare the names with the generic words dropped
+(built 2026-12-08): "Alpha AI" against "Beta AI" compares "alpha" with
+"beta", so a shared suffix does not hide a rename.
+
 A change between a placeholder and a real name gives an entry in both
 directions: a parked subnet got a project, or a project went up for
 sale. The entry carries the earlier name. Like "owner changed", it is a
@@ -318,9 +322,29 @@ name check gains `screener`.
   the sort (`data-sort`, `aria-sort`) and the open row (`data-open`).
 - The stale threshold becomes a parameter of the data-age rule: 6 hours
   here, 48 elsewhere.
-- Motion: the change list arrival and the panel open and close only.
-  Reduced motion keeps the finished state. No new dependency; a need
-  for one goes to the owner first (`/emil:pick-ui-library`).
+- Motion (built 2026-12-08): the change list arrival (the first four
+  entries in turn, all inside 300ms) and a 160ms fade on a panel opened
+  with a pointer. A panel opened with the keyboard or by a link is
+  there at once; the close and the sort do not animate. Reduced motion
+  keeps the finished state. No new dependency; a need for one goes to
+  the owner first (`/emil:pick-ui-library`).
+- Below 640px the table is a list: the name, the 7-day change and the
+  flag count. The other 12 figures are in the row's panel. The header
+  row is not on screen there, so a native select with a direction
+  button orders the list.
+- The top nav has the label "Main" and the bottom bar "Pages". Six
+  labels do not fit six equal tabs below 390px: each tab takes its
+  label's width and a share of the room left, 44px or more, and the
+  type steps down to 11.5px at 320px. From `md` to `lg` the header row
+  takes a tighter gap and the block readout drops its progress line;
+  the readout keeps room for its number.
+- A subnet with no name, or an empty or blank one, reads "unnamed". A
+  board with no row shows a sentence in place of the table.
+- Each column has a fixed number of decimals, so its figures line up.
+- `web/scripts/mock-store.mjs` stands in for the hosted store with a
+  test board (worst case, empty, or one row). The live board seldom
+  holds a conflicting row or every absent reason, so the browser checks
+  for those states and for change entries run against that board only.
 
 ## Risks / Trade-offs
 
@@ -341,9 +365,9 @@ name check gains `screener`.
 - [Sell supply leaves out the validator take on root dividends, which
   is liquid] → Root's share is its own figure, and the method doc states
   the gap (at most the take rate times root's share).
-- [Six links in a 390px bottom bar] → The browser check proves no label
-  is clipped; if it fails, the fix is shorter labels, decided with the
-  owner.
+- [Six links in a 390px bottom bar] → Solved in the build: tabs sized
+  by their label. The browser check proves every label whole and apart
+  from its neighbour at 390px, 360px and 320px.
 - [A runtime upgrade moves a storage item] → The hourly probe already
   checks every declared read against live metadata.
 

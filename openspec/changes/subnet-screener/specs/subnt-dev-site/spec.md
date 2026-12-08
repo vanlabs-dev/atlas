@@ -101,15 +101,33 @@ link to `/screener`. The sitemap SHALL hold its address.
 - **WHEN** a visitor is on the fleet board
 - **THEN** the header from `md` up, or the bottom bar on a phone, holds a link to `/screener`
 
-#### Scenario: Bottom bar at 390px
-- **WHEN** the site is shown at 390px wide
-- **THEN** the bottom bar shows every page link on one row with no clipped label
+#### Scenario: Bottom bar on a phone
+- **WHEN** the site is shown at 390px, 360px or 320px wide
+- **THEN** the bottom bar shows every page link on one row, with no clipped label and no label touching its neighbour
 
 ### Requirement: The screener reads on a phone
 Below 640px the screener table SHALL be a list of rows. Each row SHALL
 show the subnet, its 7-day price change and its count of set flags, and
-SHALL open the same detail panel with every figure.
+SHALL open the same detail panel with every figure. A control above the
+list SHALL order it by any column, in either direction.
 
 #### Scenario: Phone row
 - **WHEN** a visitor opens `/screener` at 390px wide and taps a row
 - **THEN** the panel shows every figure the desktop table and panel show
+
+#### Scenario: Phone order
+- **WHEN** a visitor at 390px wide picks locked share in the order control
+- **THEN** the list is ordered by locked share, largest first
+
+### Requirement: The screener states a missing name and an empty board
+A subnet whose name is absent, empty or blank SHALL be labelled
+"unnamed". When the board holds no row, the page SHALL state that the
+pass stored no subnet and SHALL NOT show an empty table.
+
+#### Scenario: Blank name
+- **WHEN** a row's name is absent, empty or only spaces
+- **THEN** the row and its change entries read "unnamed"
+
+#### Scenario: Empty board
+- **WHEN** the board holds no row
+- **THEN** the page states that the pass stored no subnet
