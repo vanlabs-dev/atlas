@@ -190,7 +190,8 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
           {sort.dir === "desc" ? "Largest first" : "Smallest first"}
         </button>
       </div>
-      <div className="overflow-x-auto max-sm:overflow-visible">
+      {/* A sideways swipe at the table's end stays in the table: it does not turn into the browser's back gesture. */}
+      <div className="overflow-x-auto overscroll-x-contain max-sm:overflow-visible">
         <table className="rowlist screener w-full border-collapse text-[15px]" role="table" data-sort={sortAttr(sort)}>
           <caption className="sr-only">One row per subnet. A row opens a panel with every figure of that subnet.</caption>
           <thead role="rowgroup">

@@ -271,6 +271,10 @@ Below md the site is its own composition, not the desktop squeezed.
   figures. The filter is one row that scrolls sideways inside itself and
   sticks to the top while the list scrolls. The network vitals are a
   list with the figure on the right.
+- Screener hovers also need a fine pointer (`(hover: hover) and
+  (pointer: fine)`): some Android phones report hover with a finger.
+  Its controls take `touch-action: manipulation` and their labels do
+  not select on a long press; a subnet name does, since it is content.
 - Screener: the one exception to "every field stays". A row is the
   name, the 7 day change and the flag count; the other 12 figures are
   in the row's panel, one tap away. The order control is a native

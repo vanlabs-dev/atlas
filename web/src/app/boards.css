@@ -90,7 +90,12 @@
   .changes li { animation: none; }
   .screener-panel[data-enter] > td > * { transition: none; }
 }
-@media (hover: hover) { .changes a:hover { background: var(--s1); } }
+@media (hover: hover) and (pointer: fine) { .changes a:hover { background: var(--s1); } }
+
+/* Touch: a press acts at once (no wait for a double tap), and a held finger does not select a
+   control's label. A subnet name stays selectable: it is content. */
+.screener-row, .screener .sort, .screener-order button, .screener-order select, .changes a { touch-action: manipulation; }
+.screener .sort, .screener-order button, .screener-order label { -webkit-user-select: none; user-select: none; }
 
 /* The table runs to the page gutter, past the 1600px measure. */
 .screener-bleed { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); margin-inline: calc(-1 * max(0px, (100vw - 1600px) / 2)); }
@@ -102,7 +107,7 @@
 /* A figure column's label ends where its figures end: the mark sits before it. */
 .screener th.text-right .sort { flex-direction: row-reverse; }
 .screener .sort:active { transform: scale(0.97); }
-@media (hover: hover) { .screener .sort:hover { color: var(--ink); } }
+@media (hover: hover) and (pointer: fine) { .screener .sort:hover { color: var(--ink); } }
 /* The mark holds its room in every header, so a re-sort moves no column. */
 .screener .sort-mark { width: 8px; height: 8px; flex: none; visibility: hidden; }
 .screener .sort-mark[data-dir] { visibility: visible; color: var(--accent-2); }
@@ -110,7 +115,7 @@
 
 .screener-row { cursor: pointer; background: var(--ground); transition: background-color 150ms ease; }
 .screener-row:active { background: var(--s2); }
-@media (hover: hover) { .screener-row:hover { background: var(--s1); } }
+@media (hover: hover) and (pointer: fine) { .screener-row:hover { background: var(--s1); } }
 .screener-row[data-row-open] { background: var(--s1); }
 .screener .row-open { display: inline-flex; align-items: baseline; gap: 10px; max-width: 100%; text-align: left; }
 .screener .row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch; }
