@@ -42,7 +42,8 @@ export function BlockClock({ anchor }: { anchor: BlockAnchor | null }) {
   return (
     <p className="flex items-baseline gap-2.5 text-small text-ink-3" aria-live="off" data-clock={reading.state}>
       est. block{" "}
-      <b className="num font-medium text-ink-2">{blockText(reading)}</b>
+      {/* Room for the number before it arrives (10,000,000 is ten characters), so the readout does not grow. */}
+      <b className="num inline-block min-w-[10ch] text-right font-medium text-ink-2">{blockText(reading)}</b>
       <span aria-hidden="true" className="relative top-[-3px] inline-block h-0.5 w-[46px] overflow-hidden bg-rule motion-reduce:hidden">
         <span
           className="absolute inset-0 origin-left bg-accent"

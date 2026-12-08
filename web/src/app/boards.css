@@ -165,8 +165,10 @@
   .rowlist.screener td[data-cell="fig"] { display: none; }
   .rowlist.screener td[data-col="change7dPct"], .rowlist.screener td[data-col="flags"] { display: block; flex: none; min-width: 52px; text-align: right; font-weight: 600; }
   .rowlist.screener td[data-cell="subnet"] { display: block; min-width: 0; }
+  /* Always two lines, the name then the netuid: a row's height must not turn on whether both fit
+     on one line, which differs between the fallback face and Archivo. */
   .rowlist.screener .row-open { display: flex; flex-wrap: wrap; gap: 0 8px; width: 100%; }
-  .rowlist.screener .row-open .num { order: 1; font-size: 14px; font-weight: 400; }
+  .rowlist.screener .row-open .num { order: 1; flex-basis: 100%; font-size: 14px; font-weight: 400; }
   .rowlist.screener .row-open .num::before { content: "SN "; }
   .rowlist.screener .row-name { max-width: 100%; }
   .rowlist.screener .row-note { font-weight: 400; }

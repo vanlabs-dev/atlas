@@ -36,8 +36,11 @@ export default async function ScreenerPage() {
   const strip = [
     {
       value: n.rootMargin === null ? "-" : signed(n.rootMargin, 3),
-      label: "root regime margin. At 0 or below, the chain recycles all root alpha",
-      note: n.rootMargin === null ? reasonText(n.rootMarginReason ?? "input-missing") : `chain, block ${num(n.blockNumber)}`,
+      label: "root regime margin",
+      note:
+        n.rootMargin === null
+          ? reasonText(n.rootMarginReason ?? "input-missing")
+          : `At 0 or below, the chain recycles all root alpha. Chain, block ${num(n.blockNumber)}`,
     },
     {
       value: n.breadthPct === null ? "-" : `${num(n.breadthPct, 0)}%`,
