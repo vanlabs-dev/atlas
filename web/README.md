@@ -1,7 +1,8 @@
 # web
 
-The subnt.dev site: a home page that explains Atlas, and four boards
-(mining triage, fleet attention, network pulse, runtime upgrades). Next.js
+The subnt.dev site: a home page that explains Atlas, the subnet screener,
+and four boards (mining triage, fleet attention, network pulse, runtime
+upgrades). Next.js
 16, Tailwind v4, Three.js for the home page field. Design record:
 [DESIGN.md](DESIGN.md).
 
@@ -77,8 +78,39 @@ the build log names the bad field. A page that still throws while it
 renders shows `src/app/error.tsx`.
 
 Pages show when their data was produced, and a stale label past 48
-hours. The server HTML computes the label from when the page read its
-data; the browser recomputes it on load.
+hours (6 hours on the screener, whose pass is hourly). The server HTML
+computes the label from when the page read its data; the browser
+recomputes it on load.
+
+## The screener
+
+`/screener` is one table of every subnet, read from the `screener` board
+(`src/data/screener.ts`). The figures and their rules are in
+`docs/screener-metrics.md` at the repository root; the page computes
+nothing but the order of the rows and each figure's percentile.
+
+- `src/lib/screener.ts` holds every word and rule of the page as pure
+  functions with tests (`tests/screener.test.ts`): the 15 columns, the
+  figures of the panel with their source, the words for each absent
+  reason and each change kind, the sort and the open row.
+- `src/components/boards/screener-table.tsx` is the one client
+  component. It sends two events (a header was activated, a row was
+  activated) and renders the state.
+- A figure that the pass could not give is `null` with a reason. The
+  cell shows a dash, never a zero, and sorts last in both directions.
+  The panel states the reason in words.
+- The page shows no score, rank or rating of a subnet, and no buy or
+  sell label. `tests/served/payload.test.ts` checks the built page for
+  both, and that the payload holds only the typed fields.
+- `changes` is `null` when no comparison pass exists. The page then says
+  so; it does not say that nothing changed.
+
+The live board seldom holds a conflicting row, and holds no change list
+in the first 24 hours of passes. `scripts/mock-store.mjs` stands in for
+the store with a test board that plants every worst case; its header
+gives the three commands. `npm run check:browser` runs its conflicting,
+absent and change-entry checks only against that board, and prints a
+note against any other.
 
 ## State machines
 
@@ -98,6 +130,8 @@ the DOM so a person, a test or an agent can read it.
 | Arrival motion | server markup, `armed`, `shown` | `src/components/home/reveal.tsx` | `[data-reveal]` |
 | Count-up figure | resting on the final value, counting | `src/components/home/reveal.tsx` (`CountUp`) | the figure's text |
 | Fleet tier tab | source `default`, `link`, `visitor` | `src/state/fleet-filter.ts` | `[data-filter]`, `[data-filter-source]`, `tr[data-linked]` |
+| Screener sort | a column and `asc` or `desc`; first `poolTao:desc` | `src/lib/screener.ts` (`sortStep`: the same column flips, another starts largest first; `sortRows`: absent last, ties by netuid) | `table[data-sort]`, `th[aria-sort]` |
+| Screener open row | one netuid or none; source `none`, `link`, `visitor` | `src/lib/screener.ts` (`openRow`: `/screener#sn-64` opens a row, the newer of the link and the visitor's last action wins; `toggleRow`) | `.screener-bleed[data-open]`, `[data-open-source]`, `aria-expanded` on each row's button, `tr[data-panel]` |
 | Mining scan filter | `all`, `possible`, `needs-gpu`, `other` | `src/lib/mining.ts` (`inMiningFilter`) | `[data-filter]` |
 | Mining standing | `cut`, `ranked`, `unrated`, `unlisted` | `src/lib/mining.ts` (`standing`) | `tr[data-standing]` |
 | Block clock | `none`, `pending`, `ticking` | `src/data/block.ts` (`blockReading`) | `[data-clock]` on the header readout |
@@ -125,7 +159,9 @@ Below `md` the site is its own composition (DESIGN.md, "The phone"): the
 boards are in a bottom bar, the top bar is one row, board tables are lists
 of rows, filters are one sticky row, and the home field's three statements
 are a strip that moves the camera. All of it is CSS on one markup, so a
-link to a row works at any width.
+link to a row works at any width. The screener's list shows the name,
+the 7 day change and the flag count; a native select orders it, since
+the header row is not on screen, and a tapped row opens the same panel.
 
 ## Security headers
 

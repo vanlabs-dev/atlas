@@ -157,7 +157,7 @@ Every other house rule still holds.
 
 - Content runs to 1600px, centred, with a gutter of clamp(16px, 4vw,
   64px). The field and the bands run edge to edge.
-- Header: one row at every width. 76px from md up, with the four links
+- Header: one row at every width. 76px from md up, with the five links
   and the block readout; 56px on a phone, with the wordmark and the
   block readout, and the pages in the bottom bar.
 - Buttons: solid, radius 3px, 48px tall. Secondary actions: an
@@ -215,6 +215,8 @@ Every other house rule still holds.
 3. The lead panel's tab cycle.
 4. Width-axis hovers and the footer wordmark.
 5. Hover and press feedback: colour, background tone, scale 0.98.
+6. The screener: the change list's arrival and the row panel's fade
+   (see "Screener"). Nothing else on that page moves.
 
 Rules: transform, opacity and stroke only. Server markup is the
 finished state; the client arms a start state only below the fold.
@@ -246,7 +248,9 @@ sway and the flight.
 
 Below md the site is its own composition, not the desktop squeezed.
 
-- The pages (Home and the four boards) are a bottom bar in thumb reach:
+- The pages (Home, the screener and the four boards) are a bottom bar
+  in thumb reach, six equal tabs with the short labels of
+  `src/components/boards.ts`:
   a plain bar one tone above the page (s2), text only, 56px plus the
   home-bar inset, the 2px accent line over the page on show. No icons,
   no glass, no pill. The page keeps the same room free at its end.
@@ -265,14 +269,60 @@ Below md the site is its own composition, not the desktop squeezed.
   figures. The filter is one row that scrolls sideways inside itself and
   sticks to the top while the list scrolls. The network vitals are a
   list with the figure on the right.
+- Screener: the one exception to "every field stays". A row is the
+  name, the 7 day change and the flag count; the other 12 figures are
+  in the row's panel, one tap away. The order control is a native
+  select with a direction button, in one row that sticks to the top.
 
 ## Boards (mining, fleet, network, upgrades)
 
 - Same tokens and type. Shell: the top bar (the subnt.dev wordmark,
-  four links, the block readout on the boards). Each board: an Archivo
+  five links, the block readout on the boards). Each board: an Archivo
   title, one finding sentence, the data age and stale label, then the
   content. Tables with rules, right-aligned numbers, ink activity lanes.
   Filters: text tabs with an accent underline as wide as the label.
+
+## Screener
+
+One page for one job: compare every subnet on the same figures, then
+open one. It follows the board rules above, with these additions.
+
+- Order: title, one finding sentence, the data age (stale past 6
+  hours), the pass block, a strip of five network figures, "Changed in
+  24 hours", then the table. No chart, no card, no pill.
+- The table is the page. 15 columns fit at 1,600px with no sideways
+  scroll, so the table runs past the 1,600px measure to the page
+  gutter. Below that width it scrolls inside itself and the subnet
+  column sticks. A name longer than its column ends in an ellipsis; the
+  panel and the change list show it whole.
+- Figures: tabular numerals, right-aligned, fixed decimals per column
+  so the points line up (`0.10%`, never `0.1%`). A header label ends
+  where its figures end; the sort mark sits before it and keeps its
+  room, so a re-sort moves nothing.
+- Colour: only the price changes take green and red, by the same rule
+  as the other boards. Every other figure is ink. No figure is marked
+  good or bad, and no row is ranked: the page gives no score, no rating
+  and no buy or sell label.
+- Absent is a dash in ink-3, never a zero and never an empty cell. The
+  panel says why in a sentence. A conflicting row shows no figure at
+  all and one line under its name.
+- A row is one control. The whole row takes the press (hover s1,
+  pressed s2, open s1); the button in the subnet cell carries
+  `aria-expanded` for the keyboard. One panel is open at a time, under
+  its row: eight groups, each with its source, its block and every
+  figure's percentile among subnets. Percentiles are words in ink-3,
+  not bars.
+- The change list is text: netuid, name, what changed. An entry is a
+  link to its row. With no comparison pass the section says that
+  changes cannot be listed; it never reads as "nothing changed".
+- Motion, two items only. The change list arrives once: the first four
+  entries rise 6px in turn with shrinking gaps (0, 40, 70, 90ms) and the
+  rest land together at 100ms, 200ms each, all inside 300ms. A panel
+  opened with a pointer fades in as one piece over 160ms, 4px down from
+  its row; its groups do not stagger. A panel opened with the keyboard
+  or by a link is there at once, and closing is instant. A sort never
+  animates: it is the most repeated action on the page. Reduced motion
+  shows every finished state at once.
 
 ## Checks to keep
 
@@ -285,4 +335,8 @@ the inspector also takes `--allow covered-text` (see the rules relaxed).
 `npm run check:browser` covers the state machines in a real browser:
 the stage mode on a phone, a tablet that turns, reduced motion and a
 desktop; the lead panel cycle; links into the fleet board; the filter
-keys; and what the phone's bars pass over.
+keys; what the phone's bars pass over; and the screener (15 columns at
+1,600px, the sort by mouse and keyboard, two rows opened in turn, a
+link to a row, the 390px list, the six bottom bar labels, reduced
+motion, and on the test board of `scripts/mock-store.mjs` the
+conflicting row, every absent reason and the change entries).
