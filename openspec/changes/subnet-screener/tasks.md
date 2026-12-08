@@ -39,9 +39,9 @@ Session 4b: groups 5 to 8, in a fresh context.
 ## 5. Web data layer
 
 - [x] 5.1 Add the `renamed` change entry (design D5, added 2026-12-08): a pure, type-annotated rule in `sitedata/screener.py`, the `previousName` field in `sitedata/allowlist.json`, the entry in `docs/screener-metrics.md` and the golden files; `sitedata/tests/test_screener.py` covers the four spec scenarios, each "no entry" case of D5, an absent name, and a renamed entry on a re-registered netuid (none: `registered` only); `python3 tools/run_tests.py` passes; on the operator's yes, deploy to the Pi with `tools/atlas_deploy.py apply` before task 5.3 exports the fixture
-- [ ] 5.2 Add the screener types to `web/src/data/types.ts`, their field tags to `fields.ts`, the parser to `boards.ts` and `screener` to `BOARD_NAMES`; `npm run typecheck` passes and `tests/boards.test.ts` refuses a row with text in a number field and a reason outside the closed set
-- [ ] 5.3 Add `web/src/data/screener.ts` and export `web/src/data/fixtures/screener.json` from the Pi with `scripts/export-fixtures.ts` (rehearse with `--out` first); `npm test` passes the scrub and the allowlist parity
-- [ ] 5.4 Make the stale threshold a parameter of the data-age rule (6 hours for the screener, 48 elsewhere); `tests/freshness.test.ts` covers both
+- [x] 5.2 Add the screener types to `web/src/data/types.ts`, their field tags to `fields.ts`, the parser to `boards.ts` and `screener` to `BOARD_NAMES`; `npm run typecheck` passes and `tests/boards.test.ts` refuses a row with text in a number field and a reason outside the closed set
+- [x] 5.3 Add `web/src/data/screener.ts` and export `web/src/data/fixtures/screener.json` from the Pi with `scripts/export-fixtures.ts` (rehearse with `--out` first); `npm test` passes the scrub and the allowlist parity
+- [x] 5.4 Make the stale threshold a parameter of the data-age rule (6 hours for the screener, 48 elsewhere); `tests/freshness.test.ts` covers both
 
 ## 6. Web page
 

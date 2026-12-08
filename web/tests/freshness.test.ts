@@ -28,3 +28,15 @@ test("stale at read only when past the bound when the page read its data", async
   assert.equal(staleAtRead(at, undefined), false);
   assert.equal(staleAtRead(at, "not a date"), false);
 });
+
+test("the stale bound is a parameter: 6 hours for the screener, 48 elsewhere", async () => {
+  const { dataAge, staleAtRead } = await import("../src/data/freshness.ts");
+  assert.equal(freshness(at, hoursLater(7), 6).stale, true);
+  assert.equal(freshness(at, hoursLater(5), 6).stale, false);
+  assert.equal(freshness(at, hoursLater(7)).stale, false);
+  assert.equal(staleAtRead(at, hoursLater(7).toISOString(), 6), true);
+  assert.equal(staleAtRead(at, hoursLater(7).toISOString()), false);
+  assert.equal(dataAge(at, hoursLater(7).toISOString(), null, 6).status, "stale");
+  assert.equal(dataAge(at, hoursLater(1).toISOString(), hoursLater(7), 6).status, "stale");
+  assert.equal(dataAge(at, hoursLater(1).toISOString(), hoursLater(7)).status, "fresh");
+});

@@ -4,7 +4,7 @@
 
 import { parseBoard } from "./boards.ts";
 
-export const BOARD_NAMES = ["mining", "fleet", "network", "upgrades"] as const;
+export const BOARD_NAMES = ["mining", "fleet", "network", "upgrades", "screener"] as const;
 export type BoardName = (typeof BOARD_NAMES)[number];
 
 /** A board as stored: its produced time and its raw data. */

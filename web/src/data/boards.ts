@@ -1,4 +1,4 @@
-// The four boards, checked. Each parser takes the stored data of one
+// The boards, checked. Each parser takes the stored data of one
 // board and returns it typed, or throws BoardShapeError: a wrong-typed
 // board is refused whole, never rendered in part. The store reader
 // (source-core.ts) and the page getters use the same parsers, so a stored
@@ -6,7 +6,7 @@
 // import-free of aliases, so the node tests can load it.
 
 import { FIELDS, mismatch, BoardShapeError, only, onlyAll, publicSignals, record } from "./fields.ts";
-import type { Fleet, MiningRow, Network, Upgrades } from "./types.ts";
+import type { Fleet, MiningRow, Network, Screener, Upgrades } from "./types.ts";
 
 function mining(data: unknown): MiningRow[] {
   if (!Array.isArray(data)) throw new BoardShapeError("mining", "is not a list");
@@ -47,4 +47,15 @@ function upgrades(data: unknown): Upgrades {
   };
 }
 
-export const parseBoard = { mining, fleet, network, upgrades };
+function screener(data: unknown): Screener {
+  const d = record(data, "screener");
+  return {
+    network: only(FIELDS.screenerNetwork, d.network, "screener.network"),
+    rows: onlyAll(FIELDS.screenerRow, d.rows, "screener.rows"),
+    // Null means no comparison pass exists. It must not become an empty
+    // list: that would state that nothing changed.
+    changes: d.changes == null ? null : onlyAll(FIELDS.screenerChange, d.changes, "screener.changes"),
+  };
+}
+
+export const parseBoard = { mining, fleet, network, upgrades, screener };

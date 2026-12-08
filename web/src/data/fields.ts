@@ -17,6 +17,9 @@ import type {
   MiningRow,
   ParamEvent,
   Release,
+  ScreenerChange,
+  ScreenerNetwork,
+  ScreenerRow,
   SignalEvent,
   SpecUpgrade,
   SubnetActivity,
@@ -37,7 +40,9 @@ type TagOf<V> = [V] extends [number]
     ? "number?"
     : [V] extends [boolean]
       ? "boolean"
-      : [V] extends [string]
+      : [V] extends [boolean | null]
+        ? "boolean?"
+        : [V] extends [string]
         ? string extends V
           ? "string" | "iso"
           : OneOf<V & string, false>
@@ -49,7 +54,7 @@ type TagOf<V> = [V] extends [number]
             ? "numbers?"
             : never;
 
-export type Tag = "number" | "number?" | "boolean" | "string" | "string?" | "iso" | "iso?" | "numbers?" | OneOf<string, boolean>;
+export type Tag = "number" | "number?" | "boolean" | "boolean?" | "string" | "string?" | "iso" | "iso?" | "numbers?" | OneOf<string, boolean>;
 
 export type Spec<T> = { readonly [K in keyof T]-?: TagOf<T[K]> };
 
@@ -60,6 +65,9 @@ const spec =
 
 const oneOf = <const V extends string>(...values: V[]) => ({ oneOf: values, nullable: false }) as const;
 const oneOfOrNull = <const V extends string>(...values: V[]) => ({ oneOf: values, nullable: true }) as const;
+
+/** Why a screener figure is absent: the closed set of sitedata/screener.py. */
+const reason = oneOfOrNull("conflicting", "input-missing", "history-short", "history-gap", "subnet-new", "gate-inactive", "pool-too-small");
 
 export const FIELDS = {
   mining: spec<MiningRow>()({
@@ -149,6 +157,116 @@ export const FIELDS = {
     filesTooling: "number",
   }),
   upgradeJob: spec<UpgradeJob>()({ spec: "number?", status: "string?" }),
+  screenerRow: spec<ScreenerRow>()({
+    netuid: "number",
+    name: "string?",
+    status: oneOf("ok", "conflicting", "chain-only"),
+    poolTao: "number?",
+    alphaPrice: "number?",
+    alphaPriceReason: reason,
+    change7dPct: "number?",
+    change7dSource: oneOfOrNull("chain", "provider"),
+    change7dReason: reason,
+    change30dPct: "number?",
+    change30dSource: oneOfOrNull("chain", "provider"),
+    change30dReason: reason,
+    vsMedian7dPct: "number?",
+    drawdownPct: "number?",
+    drawdownReason: reason,
+    buy10Pct: "number?",
+    sell10Pct: "number?",
+    slip10Reason: reason,
+    buy100Pct: "number?",
+    sell100Pct: "number?",
+    slip100Reason: reason,
+    buy1000Pct: "number?",
+    sell1000Pct: "number?",
+    slip1000Reason: reason,
+    flow7dPct: "number?",
+    flow7dReason: reason,
+    flow30dPct: "number?",
+    flow30dReason: reason,
+    sellSupplyTao: "number?",
+    sellSupplyPct: "number?",
+    liquidSharePct: "number?",
+    rootSharePct: "number?",
+    sellSupplyReason: reason,
+    chainBuysTao: "number?",
+    chainBuysPct: "number?",
+    chainBuysReason: reason,
+    gateRatio: "number?",
+    gateReason: reason,
+    pruneRank: "number?",
+    immune: "boolean?",
+    deregReason: reason,
+    liquidationRatio: "number?",
+    liquidationReason: reason,
+    lockedPct: "number?",
+    perpetualPct: "number?",
+    unlock30dPct: "number?",
+    lockBlock: "number?",
+    lockReason: reason,
+    ownerSharePct: "number?",
+    minerBurnPct: "number?",
+    gammaSharePct: "number?",
+    flagOwnerShare: "boolean?",
+    flagGamma: "boolean?",
+    flagMinerBurn: "boolean?",
+    flagEmissionOff: "boolean?",
+    flagRegistrationOff: "boolean?",
+    flagTransfersOff: "boolean?",
+    flagNullConsensus: "boolean?",
+    flagNew: "boolean?",
+    flagContested: "boolean?",
+  }),
+  screenerNetwork: spec<ScreenerNetwork>()({
+    blockNumber: "number",
+    panelBlock: "number?",
+    subnetCount: "number",
+    subnetLimit: "number?",
+    subnetLimitBlock: "number?",
+    conflictingCount: "number",
+    chainOnlyCount: "number",
+    rootMargin: "number?",
+    rootMarginReason: reason,
+    breadthPct: "number?",
+    breadthReason: reason,
+    median7dPct: "number?",
+    taoUsd: "number?",
+    taoUsdDate: "string?",
+    bar: "number?",
+    barMode: "string?",
+    barBlock: "number?",
+    barActive: "boolean?",
+    changesSince: "iso?",
+    changesReason: reason,
+  }),
+  screenerChange: spec<ScreenerChange>()({
+    netuid: "number",
+    name: "string?",
+    kind: oneOf(
+      "owner-share-high",
+      "gamma-diverted",
+      "miner-burn-high",
+      "emission-off",
+      "registration-off",
+      "transfers-off",
+      "null-consensus",
+      "new-subnet",
+      "contested",
+      "owner-share-rose",
+      "owner-changed",
+      "registered",
+      "renamed",
+      "gate-rose-above",
+      "gate-fell-below",
+    ),
+    state: oneOfOrNull("set", "cleared"),
+    fromValue: "number?",
+    toValue: "number?",
+    at: "iso?",
+    previousName: "string?",
+  }),
 };
 
 /** A stored value does not have the type its field declares. */
@@ -175,6 +293,7 @@ export function mismatch(tag: Tag, value: unknown): string | null {
     case "number?":
       return isNumber(value) ? null : "is not a number";
     case "boolean":
+    case "boolean?":
       return typeof value === "boolean" ? null : "is not true or false";
     case "string":
     case "string?":

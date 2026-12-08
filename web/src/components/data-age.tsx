@@ -14,7 +14,7 @@ const subscribe = (tick: () => void) => {
 const currentMinute = () => Math.floor(Date.now() / MINUTE);
 const noMinute = () => null;
 
-export function DataAge({ at, readAt }: { at: string; readAt: string }) {
+export function DataAge({ at, readAt, staleAfterHours = STALE_AFTER_HOURS }: { at: string; readAt: string; staleAfterHours?: number }) {
   const minute = useSyncExternalStore(subscribe, currentMinute, noMinute);
   const now = minute === null ? null : new Date(minute * MINUTE);
 
@@ -28,7 +28,7 @@ export function DataAge({ at, readAt }: { at: string; readAt: string }) {
     timeZoneName: "short",
   });
   // "read" on the server and at first paint, "live" once the browser's clock is in (src/data/freshness.ts).
-  const view = dataAge(at, readAt, now);
+  const view = dataAge(at, readAt, now, staleAfterHours);
 
   return (
     <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-small text-ink-3" data-age={view.status} data-clock={view.clock}>
@@ -39,7 +39,7 @@ export function DataAge({ at, readAt }: { at: string; readAt: string }) {
       {view.status === "stale" ? (
         <span
           className="rounded-[4px] bg-down px-1.5 font-medium text-ground"
-          title={`Older than ${STALE_AFTER_HOURS} hours`}
+          title={`Older than ${staleAfterHours} hours`}
         >
           Stale
         </span>

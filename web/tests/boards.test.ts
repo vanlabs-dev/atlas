@@ -33,6 +33,7 @@ test("each tag admits its own type and nothing else", () => {
     ["number", [0, -1.5], ["1", null, undefined, NaN, Infinity, true, []]],
     ["number?", [0, null, undefined], ["1", NaN, false, {}]],
     ["boolean", [true, false], [0, "true", null]],
+    ["boolean?", [true, false, null, undefined], [0, "true", {}]],
     ["string", ["", "a"], [1, null, ["a"]]],
     ["string?", ["a", null, undefined], [1, {}, false]],
     ["iso", ["2026-12-07T00:00:00Z", "2026-12-07"], ["yesterday", "", 1765000000, null]],
@@ -85,6 +86,12 @@ test("one wrong value refuses the whole board", () => {
     ["upgrades", ["events", 0, "observedAt"], "soon", /upgrades\.events\[0\]\.observedAt is not a time/],
     ["upgrades", ["releases", 0, "files"], "12", /upgrades\.releases\[0\]\.files is not a number/],
     ["upgrades", ["job"], [], /upgrades\.job is not a record/],
+    ["screener", ["rows", 0, "poolTao"], "1200", /screener\.rows\[0\]\.poolTao is not a number/],
+    ["screener", ["rows", 0, "flow7dReason"], "provider-down", /screener\.rows\[0\]\.flow7dReason is not one of conflicting, input-missing/],
+    ["screener", ["rows", 1, "status"], "stale", /screener\.rows\[1\]\.status is not one of ok, conflicting, chain-only/],
+    ["screener", ["rows", 1, "flagGamma"], 1, /screener\.rows\[1\]\.flagGamma is not true or false/],
+    ["screener", ["network", "blockNumber"], null, /screener\.network\.blockNumber is missing/],
+    ["screener", ["changes"], [{ netuid: 1, kind: "upgraded" }], /screener\.changes\[0\]\.kind is not one of/],
   ];
   for (const [name, path, value, message] of planted) {
     const data = clone(fixture[name]);
@@ -98,6 +105,14 @@ test("a missing list is empty and a missing optional record is null", () => {
   assert.deepEqual(parseBoard.upgrades({ job: null }), { events: [], releases: [], job: null });
   const counts = { diverging: 0, emission: 0, cold: 0, quiet: 0, invisible: 0 };
   assert.deepEqual(parseBoard.fleet({ counts }), { rows: [], counts, signals: [], activity: [] });
+});
+
+test("a screener board with no comparison pass keeps a null change list", () => {
+  const network = { blockNumber: 1, subnetCount: 0, conflictingCount: 0, chainOnlyCount: 0 };
+  assert.equal(parseBoard.screener({ network, changes: null }).changes, null);
+  assert.equal(parseBoard.screener({ network }).changes, null);
+  assert.deepEqual(parseBoard.screener({ network, changes: [] }).changes, []);
+  assert.deepEqual(parseBoard.screener({ network }).rows, []);
 });
 
 test("the fleet tiers and the mining verdicts in the specs are the ones the boards use", () => {

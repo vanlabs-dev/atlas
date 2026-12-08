@@ -1,6 +1,7 @@
 // Data age. Pages render the ISO time when they read their data and
 // compute the age in the browser, so a cached page does not freeze it.
 
+/** The stale bound of a daily board. The screener passes its own (6 hours): its pass is hourly. */
 export const STALE_AFTER_HOURS = 48;
 
 export interface Freshness {
@@ -9,10 +10,10 @@ export interface Freshness {
   label: string;
 }
 
-export function freshness(generatedAt: string, now: Date): Freshness {
+export function freshness(generatedAt: string, now: Date, staleAfterHours = STALE_AFTER_HOURS): Freshness {
   const ms = now.getTime() - new Date(generatedAt).getTime();
   const hours = Math.max(0, ms / 3_600_000);
-  return { hours, stale: hours > STALE_AFTER_HOURS, label: ageLabel(hours) };
+  return { hours, stale: hours > staleAfterHours, label: ageLabel(hours) };
 }
 
 function ageLabel(hours: number): string {
@@ -26,9 +27,9 @@ function ageLabel(hours: number): string {
  * (change: supabase-data-layer). The server copy is at most one refresh
  * behind; the browser recomputes the label on load.
  */
-export function staleAtRead(generatedAt: string, readAt: string | undefined): boolean {
+export function staleAtRead(generatedAt: string, readAt: string | undefined, staleAfterHours = STALE_AFTER_HOURS): boolean {
   if (!readAt || Number.isNaN(Date.parse(readAt))) return false;
-  return freshness(generatedAt, new Date(readAt)).stale;
+  return freshness(generatedAt, new Date(readAt), staleAfterHours).stale;
 }
 
 /**
@@ -43,8 +44,13 @@ export interface DataAgeView {
   label: string | null;
 }
 
-export function dataAge(generatedAt: string, readAt: string | undefined, now: Date | null): DataAgeView {
-  if (!now) return { clock: "read", status: staleAtRead(generatedAt, readAt) ? "stale" : "fresh", label: null };
-  const f = freshness(generatedAt, now);
+export function dataAge(
+  generatedAt: string,
+  readAt: string | undefined,
+  now: Date | null,
+  staleAfterHours = STALE_AFTER_HOURS,
+): DataAgeView {
+  if (!now) return { clock: "read", status: staleAtRead(generatedAt, readAt, staleAfterHours) ? "stale" : "fresh", label: null };
+  const f = freshness(generatedAt, now, staleAfterHours);
   return { clock: "live", status: f.stale ? "stale" : "fresh", label: f.label };
 }

@@ -8,7 +8,7 @@ const DIR = join(import.meta.dirname, "../src/data/fixtures");
 const files = readdirSync(DIR).filter((name) => name.endsWith(".json"));
 
 test("fixtures exist", () => {
-  assert.deepEqual(files.sort(), ["fleet.json", "mining.json", "network.json", "upgrades.json"]);
+  assert.deepEqual(files.sort(), ["fleet.json", "mining.json", "network.json", "screener.json", "upgrades.json"]);
 });
 
 for (const name of files) {

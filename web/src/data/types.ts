@@ -1,4 +1,4 @@
-// Shapes of the four boards. Fields mirror the Atlas stores they come
+// Shapes of the boards. Fields mirror the Atlas stores they come
 // from; the field allowlist in sitedata/allowlist.json names the same fields.
 // Every record is subnet-level. Nothing here describes the owner.
 
@@ -191,4 +191,149 @@ export interface Upgrades {
   events: SpecUpgrade[];
   releases: Release[];
   job: UpgradeJob | null;
+}
+
+// Subnet screener (change: subnet-screener): one row per subnet from the
+// hourly pass, a network strip and the 24-hour change list. Each figure's
+// formula is in docs/screener-metrics.md. Percentages are 0 to 100.
+
+/** Why a figure is absent. A figure group shares one reason field. */
+export type ScreenerReason =
+  | "conflicting"
+  | "input-missing"
+  | "history-short"
+  | "history-gap"
+  | "subnet-new"
+  | "gate-inactive"
+  | "pool-too-small";
+
+/** conflicting: chain and provider disagree, so the row has no figure. chain-only: the provider figures are absent. */
+export type ScreenerStatus = "ok" | "conflicting" | "chain-only";
+
+export interface ScreenerRow {
+  netuid: number;
+  name: string | null;
+  status: ScreenerStatus;
+  poolTao: number | null;
+  alphaPrice: number | null;
+  alphaPriceReason: ScreenerReason | null;
+  change7dPct: number | null;
+  change7dSource: "chain" | "provider" | null;
+  change7dReason: ScreenerReason | null;
+  change30dPct: number | null;
+  change30dSource: "chain" | "provider" | null;
+  change30dReason: ScreenerReason | null;
+  vsMedian7dPct: number | null;
+  drawdownPct: number | null;
+  drawdownReason: ScreenerReason | null;
+  buy10Pct: number | null;
+  sell10Pct: number | null;
+  slip10Reason: ScreenerReason | null;
+  buy100Pct: number | null;
+  sell100Pct: number | null;
+  slip100Reason: ScreenerReason | null;
+  buy1000Pct: number | null;
+  sell1000Pct: number | null;
+  slip1000Reason: ScreenerReason | null;
+  flow7dPct: number | null;
+  flow7dReason: ScreenerReason | null;
+  flow30dPct: number | null;
+  flow30dReason: ScreenerReason | null;
+  sellSupplyTao: number | null;
+  sellSupplyPct: number | null;
+  liquidSharePct: number | null;
+  rootSharePct: number | null;
+  sellSupplyReason: ScreenerReason | null;
+  chainBuysTao: number | null;
+  chainBuysPct: number | null;
+  chainBuysReason: ScreenerReason | null;
+  gateRatio: number | null;
+  gateReason: ScreenerReason | null;
+  pruneRank: number | null;
+  immune: boolean | null;
+  deregReason: ScreenerReason | null;
+  liquidationRatio: number | null;
+  liquidationReason: ScreenerReason | null;
+  lockedPct: number | null;
+  perpetualPct: number | null;
+  unlock30dPct: number | null;
+  lockBlock: number | null;
+  lockReason: ScreenerReason | null;
+  ownerSharePct: number | null;
+  minerBurnPct: number | null;
+  gammaSharePct: number | null;
+  flagOwnerShare: boolean | null;
+  flagGamma: boolean | null;
+  flagMinerBurn: boolean | null;
+  flagEmissionOff: boolean | null;
+  flagRegistrationOff: boolean | null;
+  flagTransfersOff: boolean | null;
+  flagNullConsensus: boolean | null;
+  flagNew: boolean | null;
+  flagContested: boolean | null;
+}
+
+export interface ScreenerNetwork {
+  blockNumber: number;
+  /** The provider panel's own block; null when no row used the panel. */
+  panelBlock: number | null;
+  subnetCount: number;
+  subnetLimit: number | null;
+  subnetLimitBlock: number | null;
+  conflictingCount: number;
+  chainOnlyCount: number;
+  /** Sum of moving prices over the emit-to set, minus 1. */
+  rootMargin: number | null;
+  rootMarginReason: ScreenerReason | null;
+  breadthPct: number | null;
+  breadthReason: ScreenerReason | null;
+  median7dPct: number | null;
+  taoUsd: number | null;
+  taoUsdDate: string | null;
+  bar: number | null;
+  barMode: string | null;
+  barBlock: number | null;
+  barActive: boolean | null;
+  /** The time of the comparison pass of the change list. */
+  changesSince: Iso | null;
+  changesReason: ScreenerReason | null;
+}
+
+export type ScreenerChangeKind =
+  | "owner-share-high"
+  | "gamma-diverted"
+  | "miner-burn-high"
+  | "emission-off"
+  | "registration-off"
+  | "transfers-off"
+  | "null-consensus"
+  | "new-subnet"
+  | "contested"
+  | "owner-share-rose"
+  | "owner-changed"
+  | "registered"
+  | "renamed"
+  | "gate-rose-above"
+  | "gate-fell-below";
+
+export interface ScreenerChange {
+  netuid: number;
+  name: string | null;
+  kind: ScreenerChangeKind;
+  /** Set on a flag entry only. */
+  state: "set" | "cleared" | null;
+  /** Owner share before and after, in percent, on `owner-share-rose`. */
+  fromValue: number | null;
+  toValue: number | null;
+  /** The time of a gate crossing. */
+  at: Iso | null;
+  /** The earlier name, on `renamed`. */
+  previousName: string | null;
+}
+
+export interface Screener {
+  network: ScreenerNetwork;
+  rows: ScreenerRow[];
+  /** Null: no comparison pass exists. Not the same as an empty list. */
+  changes: ScreenerChange[] | null;
 }

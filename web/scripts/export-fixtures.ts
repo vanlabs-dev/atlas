@@ -16,7 +16,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "./export-args.ts";
 
-const BOARDS = ["mining", "fleet", "network", "upgrades"] as const;
+const BOARDS = ["mining", "fleet", "network", "upgrades", "screener"] as const;
 
 const args = parseArgs(process.argv.slice(2));
 const raw = execFileSync(

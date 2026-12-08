@@ -15,7 +15,7 @@ test("banned-field guard catches a planted rent field", () => {
 });
 
 test("allowlist and site field lists name the same fields", () => {
-  for (const kind of ["mining", "fleet", "fleetCounts", "signal", "activity", "vitals", "gate", "crossing", "emission", "param", "upgrade", "release", "upgradeJob"] as const) {
+  for (const kind of ["mining", "fleet", "fleetCounts", "signal", "activity", "vitals", "gate", "crossing", "emission", "param", "upgrade", "release", "upgradeJob", "screenerNetwork", "screenerRow", "screenerChange"] as const) {
     assert.deepEqual(Object.keys(ALLOWLIST[kind]).sort(), Object.keys(FIELDS[kind]).sort(), kind);
   }
 });
