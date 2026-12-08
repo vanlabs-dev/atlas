@@ -3,28 +3,22 @@
 # GROUNDING.md is rendered from this file.
 version: 1
 meta:
-  spec_version: 498
-  subtensor_tag: "v498"
-  subtensor_commit: "24df82f16984c684f0380344c27c3715995cb1dd"
+  spec_version: 499
+  subtensor_tag: "v499"
+  subtensor_commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
   newest_tag: "v499"
-  newest_tag_live: false
+  newest_tag_live: true
   last_updated: "2026-12-08T02:46:35Z"
   content_changed: "2026-12-05T01:46:26Z"
   content_hash: "5b1d8ddf29bbfe6619262916d51f508ad68cdd357115a538e8c7ee7265fa6b69"
-  pending_on_main:
-    - "main states spec 499 (live is 498)"
-    - "#3381 RaoFoundation/release-499"
-    - "#3395 mcjkula/fix/pq-message-verify"
-    - "#3383 mcjkula/feat/gamma-service-keys"
-    - "#3393 mcjkula/feat/disassociate-hotkey"
-    - "#3392 mcjkula/fix/docs-multiline-weight"
-    - "#3388 RaoFoundation/fix/pq-wallet-audit-runtime"
-    - "#3390 mcjkula/fix/gamma-whitelist-weight"
-    - "#3385 mcjkula/fix/secret-input-errors"
-    - "+3 more PRs"
+  pending_on_main: []
   verified_through: null
-  queued_items: {}
+  queued_items:
+    hyperparameters:
+      - "HotkeyDisassociatedAt"
+      - "disassociate_hotkey"
   changelog:
+    - "spec 499 live 2026-12-08 (from 498): 11 PRs: #3381 #3395 #3383 #3393 #3392 #3388 (+5 more)"
     - "spec 498 live 2026-12-03 (from 497): 9 PRs: #3369 #3380 #3364 #3370 #3366 #3363 (+3 more)"
     - "spec 497 live 2026-11-26 (from 495): 3 PRs: #3367 #3362 #3361"
     - "spec 495 live 2026-11-24 (from 494): 2 PRs: #3358 #3359"
@@ -34,7 +28,6 @@ meta:
     - "spec 491 live 2026-11-16 (from 490): no PR merges"
     - "spec 490 live 2026-11-10 (from 488): 1 PR: #3324"
     - "spec 488 live 2026-11-05 (from 486): 1 PR: #3291"
-    - "spec 486 live 2026-10-26 (from 484): 2 PRs: #3289 #3282"
   spec_dates:
     - spec: 432
       prev: 424
@@ -177,6 +170,9 @@ meta:
     - spec: 498
       prev: 497
       date: "2026-12-03"
+    - spec: 499
+      prev: 498
+      date: "2026-12-08"
 claims:
   - id: "emission-001"
     section: "emission"
@@ -225,7 +221,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "emission-003"
     section: "emission"
@@ -256,7 +252,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "emission-004"
     section: "emission"
@@ -417,7 +413,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: false
+    stale: true
     review: null
   - id: "emission-012"
     section: "emission"
@@ -449,7 +445,7 @@ claims:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "yuma-001"
     section: "yuma"
@@ -503,7 +499,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "yuma-003"
@@ -528,7 +524,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "yuma-004"
@@ -554,7 +550,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: false
+    stale: true
     review: null
   - id: "yuma-005"
     section: "yuma"
@@ -604,7 +600,7 @@ claims:
     last_verified: "2026-11-26T21:47:09Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: false
+    stale: true
     review: null
   - id: "yuma-013"
     section: "yuma"
@@ -773,7 +769,7 @@ claims:
       - "pallets/swap/src/pallet/impls.rs"
       - "pallets/swap/src/pallet/swap_step.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "dtao-009"
     section: "dtao"
@@ -834,7 +830,7 @@ claims:
     watched_paths:
       - "pallets/swap/src/pallet/mod.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "dtao-013"
     section: "dtao"
@@ -859,7 +855,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/staking/stake_utils.rs"
-    stale: false
+    stale: true
     review:
       reason: "after one citation retry: critic: The EMA formula and both mode branches are shown, but the cited lines omit the caller that runs update_moving_price for subnets before start_call, the code that fills state.price_reference from BasketTradePriceReferenceMode, and the swap_basket path to the leg funct"
       proposed: "`SubnetFastMovingPrice` is an unclamped spot EMA with half-life `BASKET_FAST_EMA_HALF_LIFE_BLOCKS`, updated even before start_call; `swap_basket` non-root leg price bounds require it in default `StrictestEmaAndSpot` mode, not in spot-only mode."
@@ -936,7 +932,7 @@ claims:
       - "pallets/subtensor/src/macros/dispatches.rs"
       - "pallets/subtensor/src/staking/lock.rs"
       - "pallets/subtensor/src/staking/stake_utils.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "staking-003"
@@ -967,7 +963,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/staking/lock.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "staking-004"
@@ -999,7 +995,7 @@ claims:
       - "pallets/subtensor/src/staking/stake_utils.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "staking-008"
@@ -1049,7 +1045,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/staking/stake_utils.rs"
-    stale: false
+    stale: true
     review: null
   - id: "staking-011"
     section: "staking"
@@ -1140,7 +1136,7 @@ claims:
       - "pallets/subtensor/src/staking/remove_stake.rs"
       - "pallets/subtensor/src/subnets/dissolution.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "registration-003"
@@ -1340,12 +1336,12 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
     item: "Tempo"
     default: "360"
-    live_value: "360 on 128 of 132 subnets"
+    live_value: "360 on 131 of 135 subnets"
   - id: "hyperparameters-003"
     section: "hyperparameters"
     statement: "`CommitRevealWeightsEnabled` defaults to true on every subnet."
@@ -1368,11 +1364,11 @@ claims:
     last_verified: "2026-12-03T04:51:51Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "CommitRevealWeightsEnabled"
     default: "true"
-    live_value: "true on 96 of 132 subnets"
+    live_value: "true on 97 of 135 subnets"
   - id: "hyperparameters-005"
     section: "hyperparameters"
     statement: "`WeightsSetRateLimit` defaults to 100 blocks per subnet; the value is hardcoded in the pallet, not set in runtime config."
@@ -1395,11 +1391,11 @@ claims:
     last_verified: "2026-12-03T04:51:58Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "WeightsSetRateLimit"
     default: "100"
-    live_value: "100 on 126 of 132 subnets"
+    live_value: "100 on 129 of 135 subnets"
   - id: "hyperparameters-006"
     section: "hyperparameters"
     statement: "The default immunity period is 4096 blocks, but `init_new_network` sets 5000 on each new subnet."
@@ -1430,11 +1426,11 @@ claims:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "ImmunityPeriod"
     default: "4096"
-    live_value: "5000 on 71 of 132 subnets"
+    live_value: "5000 on 74 of 135 subnets"
   - id: "hyperparameters-007"
     section: "hyperparameters"
     statement: "`MaxAllowedUids` defaults to 256 per subnet."
@@ -1464,11 +1460,11 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MaxAllowedUids"
     default: "256"
-    live_value: "256 on 118 of 132 subnets"
+    live_value: "256 on 121 of 135 subnets"
   - id: "hyperparameters-008"
     section: "hyperparameters"
     statement: "The default maximum allowed validators is 128, but `init_new_network` sets 64 on each new subnet."
@@ -1499,11 +1495,11 @@ claims:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MaxAllowedValidators"
     default: "128"
-    live_value: "64 on 124 of 132 subnets"
+    live_value: "64 on 124 of 135 subnets"
   - id: "hyperparameters-009"
     section: "hyperparameters"
     statement: "`MaxDelegateTake` defaults to 11_796 (18%) and `MinDelegateTake` defaults to 0."
@@ -1533,7 +1529,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MaxDelegateTake"
     default: "11796"
@@ -1567,11 +1563,11 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MinBurn"
     default: "500000"
-    live_value: "500000 on 67 of 132 subnets"
+    live_value: "500000 on 67 of 135 subnets"
   - id: "hyperparameters-011"
     section: "hyperparameters"
     statement: "`Kappa` defaults to 32_767 (0.5 of 65535) per subnet."
@@ -1601,11 +1597,11 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "Kappa"
     default: "32767"
-    live_value: "32767 on all 132 subnets"
+    live_value: "32767 on all 135 subnets"
   - id: "hyperparameters-012"
     section: "hyperparameters"
     statement: "`LiquidAlphaOn` defaults to false; `AlphaValues` default to (45875, 58982)."
@@ -1628,11 +1624,11 @@ claims:
     last_verified: "2026-12-03T04:52:54Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "LiquidAlphaOn"
     default: "false"
-    live_value: "false on 125 of 132 subnets"
+    live_value: "false on 128 of 135 subnets"
   - id: "hyperparameters-013"
     section: "hyperparameters"
     statement: "`NetworkRateLimit` (blocks between subnet registrations) defaults to 7200, or 0 in `pow-faucet` builds."
@@ -1662,7 +1658,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review:
       reason: "after one citation retry: critic: The lines show DefaultNetworkRateLimit resolving to 7200 (0 under pow-faucet) and the migration putting 28_800, but the NetworkRateLimit storage declaration tying that item to DefaultNetworkRateLimit is not cited."
       proposed: "`NetworkRateLimit` has a code default of 7200, but `migrate_network_lock_reduction_interval` stores 28_800."
@@ -1713,11 +1709,11 @@ claims:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MinAllowedWeights"
     default: "1024"
-    live_value: "1 on all 132 subnets"
+    live_value: "1 on all 135 subnets"
   - id: "safety-001"
     section: "safety"
     statement: "`announce_coldkey_swap` and `announce_coldkey_swap_v2` set the swap's `when` to now plus `ColdkeySwapAnnouncementDelay`; `swap_coldkey_announced` before `when` fails `ColdkeySwapTooEarly`."
@@ -1739,7 +1735,7 @@ claims:
     last_verified: "2026-12-03T05:49:04Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "safety-002"
@@ -1787,7 +1783,7 @@ claims:
     last_verified: "2026-12-03T05:49:05Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
-    stale: false
+    stale: true
     review: null
   - id: "safety-007"
     section: "safety"
@@ -1819,7 +1815,7 @@ claims:
       - "pallets/subtensor/src/swap/hotkey_lineage.rs"
       - "pallets/subtensor/src/swap/swap_hotkey.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "traps-002"
     section: "traps"
@@ -1852,7 +1848,7 @@ claims:
       - "pallets/subtensor/src/macros/errors.rs"
       - "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     deprecated_since_spec: 461
     deprecated_since_floor: false
@@ -1887,7 +1883,7 @@ claims:
       - "pallets/admin-utils/src/lib.rs"
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: false
+    stale: true
     review: null
     deprecated_since_spec: 480
     deprecated_since_floor: false
@@ -1929,7 +1925,7 @@ claims:
     last_verified: "2026-12-03T05:51:02Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
-    stale: false
+    stale: true
     review: null
     deprecated_since_spec: 431
     deprecated_since_floor: false
@@ -1950,7 +1946,7 @@ claims:
     last_verified: "2026-12-03T05:51:05Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
-    stale: false
+    stale: true
     review: null
     deprecated_since_spec: 391
     deprecated_since_floor: false
@@ -1978,7 +1974,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/coinbase/block_emission.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     deprecated_since_spec: 428
     deprecated_since_floor: false
