@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BoardHeader } from "@/components/board-header";
+import { ScreenerShortlists } from "@/components/boards/screener-shortlists";
 import { ScreenerTable } from "@/components/boards/screener-table";
 import { getScreener } from "@/data/screener";
 import { day, num, signed } from "@/lib/format";
@@ -80,6 +81,8 @@ export default async function ScreenerPage() {
           </div>
         ))}
       </dl>
+
+      {rows.length ? <ScreenerShortlists rows={rows} /> : null}
 
       <section aria-labelledby="changes-title" className="mt-[clamp(56px,7vw,96px)]">
         <h2 id="changes-title" className="font-display text-sub leading-none">

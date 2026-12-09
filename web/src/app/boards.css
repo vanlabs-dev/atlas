@@ -69,6 +69,59 @@
 .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; }
 @media (min-width: 1024px) { .strip { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
+/* The shortlists: the site's inverted band, gutter to gutter. Four stated tests, each with the
+   subnets that pass. An entry opens what stands out about its subnet. Nothing here moves. */
+.shortlists {
+  margin-top: clamp(56px, 7vw, 96px);
+  margin-left: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))); padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  margin-right: calc(-1 * max(var(--gutter), env(safe-area-inset-right, 0px))); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  padding-top: clamp(32px, 4vw, 48px); padding-bottom: clamp(40px, 4.4vw, 58px);
+  background: var(--inv); color: var(--inv-ink); box-shadow: inset 0 -6px 0 var(--inv-red);
+}
+.shortlists .lede { margin-top: 14px; max-width: 64ch; color: var(--inv-2); }
+/* A list is three rows of the grid: its title, its test, its entries. The titles and the tests of
+   one line of lists share their rows, so the entries start level whatever a title's length. */
+.shortlists-grid { display: grid; gap: 0 40px; grid-template-columns: minmax(0, 1fr); }
+.shortlists-grid > section { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; padding-top: 36px; }
+@media (min-width: 640px) { .shortlists-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .shortlists-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.shortlists h3 { font-size: 19px; font-weight: 750; line-height: 1.15; letter-spacing: -0.01em; }
+.shortlists .test { margin-top: 6px; font-size: 14px; line-height: 1.4; color: var(--inv-2); }
+.shortlists ol { margin-top: 14px; }
+/* An entry's tone runs 12px past its text on each side. */
+.shortlists ol > li { margin-inline: -12px; padding-inline: 12px; box-shadow: inset 0 1px 0 var(--inv-line); /* taste-skill-ignore: list rules (DESIGN.md) */ }
+.short-entry {
+  display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; width: 100%; min-height: 60px; padding: 9px 0;
+  text-align: left; touch-action: manipulation; transition: background-color 150ms ease;
+}
+.short-entry:active { background: var(--inv-s2); }
+@media (hover: hover) and (pointer: fine) { .short-entry:hover { background: var(--inv-s); } }
+.shortlists li[data-entry-open] { background: var(--inv-s); }
+.short-entry .fig { font-size: 30px; -webkit-user-select: none; user-select: none; }
+.short-entry .name { display: block; font-weight: 650; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shortlists li[data-entry-open] .name { white-space: normal; overflow-wrap: anywhere; }
+.short-entry .line { display: block; font-size: 14px; color: var(--inv-2); }
+.short-entry .line b { font-weight: 700; color: var(--inv-ink); }
+.shortlists .text-up { color: var(--inv-up); }
+.shortlists .text-down { color: var(--inv-down); }
+.shortlists .none { margin: 14px -12px 0; padding: 14px 12px 0; box-shadow: inset 0 1px 0 var(--inv-line); /* taste-skill-ignore: list rules (DESIGN.md) */ font-size: 14px; color: var(--inv-2); }
+.shortlists .count { margin: 0 -12px; padding: 12px 12px 0; box-shadow: inset 0 1px 0 var(--inv-line); /* taste-skill-ignore: list rules (DESIGN.md) */ font-size: 14px; color: var(--inv-2); }
+.shortlists .count button, .short-why a {
+  min-height: 44px; font-weight: 600; color: var(--inv-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--inv-2);
+  touch-action: manipulation;
+}
+.shortlists .count button:active, .short-why a:active { text-decoration-color: currentColor; }
+.short-why { padding: 2px 0 14px 58px; font-size: 14px; }
+.short-why ul { margin-top: 6px; }
+.short-why li {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); gap: 0 12px; align-items: baseline; padding: 7px 0;
+  box-shadow: inset 0 1px 0 var(--inv-line); /* taste-skill-ignore: list rules (DESIGN.md) */
+}
+.short-why li b { font-weight: 700; }
+.short-why .rank { grid-column: 1 / -1; font-size: 13px; color: var(--inv-2); }
+.short-why p { margin-top: 6px; color: var(--inv-2); }
+.short-why a { display: inline-flex; align-items: center; margin-top: 4px; }
+
 /* The change list: one entry per line, in columns from md up. Each entry opens its row. */
 .changes { margin-top: 20px; display: grid; gap: 0 40px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .changes a {
@@ -112,16 +165,26 @@
 .screener .sort-mark { width: 8px; height: 8px; flex: none; visibility: hidden; }
 .screener .sort-mark[data-dir] { visibility: visible; color: var(--accent-2); }
 .screener .sort-mark[data-dir="descending"] { transform: rotate(180deg); }
+/* The column in order carries the site's tab line under its label. A shadow, so it takes no room. */
+.screener th[aria-sort] .sort { box-shadow: inset 0 -2px 0 var(--accent); }
+/* The four groups of the figure columns: a name over each, and a tone behind every second one. */
+.screener-groups td { padding: 10px 10px 6px; font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.screener [data-shade] { background: var(--s1); }
+.screener-row:active td[data-shade], .screener-row[data-row-open] td[data-shade] { background: var(--s2); }
+@media (hover: hover) and (pointer: fine) { .screener-row:hover td[data-shade] { background: var(--s2); } }
 
 .screener-row { cursor: pointer; background: var(--ground); transition: background-color 150ms ease; }
 .screener-row:active { background: var(--s2); }
 @media (hover: hover) and (pointer: fine) { .screener-row:hover { background: var(--s1); } }
 .screener-row[data-row-open] { background: var(--s1); }
-.screener .row-open { display: inline-flex; align-items: baseline; gap: 10px; max-width: 100%; text-align: left; }
-.screener .row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch; }
+/* The subnet cell: the netuid as a figure, the name, and the set flags in words under it. */
+.screener .row-open { display: inline-grid; grid-template-columns: 48px minmax(0, auto); column-gap: 10px; align-items: center; max-width: 100%; text-align: left; }
+.screener .row-id { grid-row: span 2; font-size: 27px; font-weight: 850; font-stretch: 85%; letter-spacing: -0.045em; line-height: 0.86; }
+.screener .row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch; font-weight: 600; }
+.screener .row-flags { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 26ch; font-size: 13px; line-height: 1.35; color: var(--ink-3); }
 /* The open row shows its name whole, on as many lines as it needs. */
 .screener-row[data-row-open] .row-name { white-space: normal; overflow-wrap: anywhere; }
-.screener .row-note { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-2); }
+.screener .row-note { display: block; margin: 2px 0 0 58px; font-size: 13px; color: var(--ink-2); }
 /* The panel and its row are one surface. */
 .screener-panel > td { padding: 12px 10px 44px; background: var(--s1); white-space: normal; }
 
@@ -173,10 +236,12 @@
   /* Always two lines, the name then the netuid: a row's height must not turn on whether both fit
      on one line, which differs between the fallback face and Archivo. */
   .rowlist.screener .row-open { display: flex; flex-wrap: wrap; gap: 0 8px; width: 100%; }
-  .rowlist.screener .row-open .num { order: 1; flex-basis: 100%; font-size: 14px; font-weight: 400; }
+  .rowlist.screener .row-open .num { order: 1; flex-basis: 100%; font-size: 14px; font-weight: 400; font-stretch: 100%; letter-spacing: 0; line-height: 1.5; color: var(--ink-3); }
+  /* The flag count is in the row; the words are in the panel. */
+  .rowlist.screener .row-flags { display: none; }
   .rowlist.screener .row-open .num::before { content: "SN "; }
   .rowlist.screener .row-name { max-width: 100%; }
-  .rowlist.screener .row-note { font-weight: 400; }
+  .rowlist.screener .row-note { margin-left: 0; font-weight: 400; }
   .rowlist.screener tr.screener-panel { display: block; padding: 4px var(--gutter) 32px; background: var(--s1); }
   .rowlist.screener tr.screener-panel > td { display: block; padding: 0; font-size: 15px; }
 }

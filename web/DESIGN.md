@@ -216,7 +216,8 @@ Every other house rule still holds.
 4. Width-axis hovers and the footer wordmark.
 5. Hover and press feedback: colour, background tone, scale 0.98.
 6. The screener: the change list's arrival and the row panel's fade
-   (see "Screener"). Nothing else on that page moves.
+   (see "Screener"). Nothing else on that page moves: a shortlist entry
+   opens and closes at once.
 
 Rules: transform, opacity and stroke only. Server markup is the
 finished state; the client arms a start state only below the fold.
@@ -279,6 +280,8 @@ Below md the site is its own composition, not the desktop squeezed.
   name, the 7 day change and the flag count; the other 12 figures are
   in the row's panel, one tap away. The order control is a native
   select with a direction button, in one row that sticks to the top.
+  The shortlists are one list under the other, and an entry is 60px
+  tall.
 
 ## Boards (mining, fleet, network, upgrades)
 
@@ -290,12 +293,35 @@ Below md the site is its own composition, not the desktop squeezed.
 
 ## Screener
 
-One page for one job: compare every subnet on the same figures, then
-open one. It follows the board rules above, with these additions.
+One page for two jobs: see which subnets pass a stated test, and
+compare every subnet on the same figures, then open one. It follows the
+board rules above, with these additions. The owner chose this look on
+2026-12-10 from two sets of renders
+(`docs/greenfield/subnet-screener/renders/`): the site's own devices,
+not charts, give the page its hierarchy.
 
 - Order: title, one finding sentence, the data age (stale past 6
-  hours), the pass block, a strip of five network figures, "Changed in
-  24 hours", then the table. No chart, no card, no pill.
+  hours), the pass block, a strip of five network figures, the
+  shortlists, "Changed in 24 hours", then the table. No chart, no
+  card, no pill.
+- The shortlists are the page's inverted band, gutter to gutter, with
+  the red underline: the same device as the home page's band, and the
+  only one on this page. It holds four lists. Each list is a title,
+  its test in one sentence, and the subnets that pass, largest first
+  by one figure: the netuid as a heavy figure, the name, then the
+  figure with a few words. A list shows 4 entries and the count that
+  pass; a text button shows them all. A list that no subnet passes
+  says so. The titles and the tests of one line of lists share their
+  rows, so the entries start level.
+- A shortlist entry is one control. It opens "What stands out" under
+  itself: each figure where the subnet is among the 10 highest or
+  lowest, with its place in words ("2nd highest of 132"), then each
+  set flag, then a link to the subnet's row in the table. One entry is
+  open at a time. The facts are good and bad together, in the panel's
+  figure order; none is marked.
+- A list is one test on the board's own figures. No list and no
+  column combines figures into one number, and no title uses a word
+  of advice (the served-page test holds the word list).
 - The table is the page. 15 columns fit at 1,600px with no sideways
   scroll, so the table runs past the 1,600px measure to the page
   gutter. Below that width it scrolls inside itself and the subnet
@@ -306,9 +332,19 @@ open one. It follows the board rules above, with these additions.
   so the points line up (`0.10%`, never `0.1%`). A header label ends
   where its figures end; the sort mark sits before it and keeps its
   room, so a re-sort moves nothing.
+- The table's hierarchy. The subnet cell is the netuid as a heavy
+  figure, the name in semibold, and the set flags in words under it
+  ("no flags" when none is set). The 14 figure columns stand in four
+  named groups (Market; Trades and flow; Supply and gate; Dissolution,
+  locks, flags); every second group has the s1 tone behind it, s2 on
+  the row under the pointer. The column in order has the accent tab
+  line under its label and its figures in ink; the other figures are
+  ink 2. The order changes colour only, never weight, so a re-sort
+  moves no column.
 - Colour: only the price changes take green and red, by the same rule
-  as the other boards. Every other figure is ink. No figure is marked
-  good or bad, and no row is ranked: the page gives no score, no rating
+  as the other boards; on the band they take `--inv-up` and
+  `--inv-down`, which read on its ground. Every other figure is ink.
+  No figure is marked good or bad: the page gives no score, no rating
   and no buy or sell label.
 - Absent is a dash in ink-3, never a zero and never an empty cell. The
   panel says why in a sentence. A conflicting row shows no figure at
@@ -328,8 +364,9 @@ open one. It follows the board rules above, with these additions.
   opened with a pointer fades in as one piece over 160ms, 4px down from
   its row; its groups do not stagger. A panel opened with the keyboard
   or by a link is there at once, and closing is instant. A sort never
-  animates: it is the most repeated action on the page. Reduced motion
-  shows every finished state at once.
+  animates: it is the most repeated action on the page. A shortlist
+  entry does not animate either. Reduced motion shows every finished
+  state at once.
 
 ## Checks to keep
 
@@ -344,6 +381,8 @@ the stage mode on a phone, a tablet that turns, reduced motion and a
 desktop; the lead panel cycle; links into the fleet board; the filter
 keys; what the phone's bars pass over; and the screener (15 columns at
 1,600px, the sort by mouse and keyboard, two rows opened in turn, a
-link to a row, the 390px list, the six bottom bar labels, reduced
+link to a row, the four shortlists, an entry opened by mouse and
+keyboard, the whole list on request, the entry's link to its row, the
+390px list, the six bottom bar labels, reduced
 motion, and on the test board of `scripts/mock-store.mjs` the
 conflicting row, every absent reason and the change entries).

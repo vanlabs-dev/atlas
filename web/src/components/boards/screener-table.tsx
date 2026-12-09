@@ -5,6 +5,7 @@ import type { ScreenerNetwork, ScreenerRow } from "@/data/types";
 import { num, polarity } from "@/lib/format";
 import {
   COLUMNS,
+  COLUMN_GROUPS,
   FIGURES,
   FIRST_SORT,
   FLAGS,
@@ -14,6 +15,7 @@ import {
   figure,
   figureText,
   flagCount,
+  flagWords,
   openRow,
   ordinal,
   reasonText,
@@ -132,13 +134,17 @@ function Detail({ row, rows, network }: { row: ScreenerRow; rows: ScreenerRow[];
 }
 
 const th = "px-2.5 pb-3 align-bottom text-small font-normal text-ink-3";
+/** The subnet column, then each group with the count of its columns. */
+const GROUP_SPANS = COLUMN_GROUPS.map((g) => ({ ...g, span: COLUMNS.filter((c) => c.group === g.id).length }));
+const SHADED = new Set(COLUMN_GROUPS.filter((g) => g.shade).map((g) => g.id));
+const shade = (column: Column) => (column.group && SHADED.has(column.group) ? "" : undefined);
 const td = "whitespace-nowrap border-t border-rule px-2.5 py-3.5 align-middle"; // taste-skill-ignore: rules only in real tables (DESIGN.md)
 
 function Header({ column, sort, onSort }: { column: Column; sort: SortState; onSort: () => void }) {
   const dir = ariaSort(sort, column.id);
   const first = column.id === "subnet";
   return (
-    <th role="columnheader" scope="col" aria-sort={dir} className={`${th} ${first ? "text-left" : "text-right"}`}>
+    <th role="columnheader" scope="col" aria-sort={dir} data-shade={shade(column)} className={`${th} ${first ? "text-left" : "text-right"}`}>
       <button type="button" title={column.hint} onClick={onSort} className={`sort ${dir ? "text-ink" : ""}`}>
         {column.label}
         {/* The mark keeps its room when the column is not the sort, so a re-sort moves nothing. */}
@@ -195,6 +201,15 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
         <table className="rowlist screener w-full border-collapse text-[15px]" role="table" data-sort={sortAttr(sort)}>
           <caption className="sr-only">One row per subnet. A row opens a panel with every figure of that subnet.</caption>
           <thead role="rowgroup">
+            {/* The group names are for the eye: each column's own header carries its meaning. */}
+            <tr aria-hidden="true" className="screener-groups">
+              <td />
+              {GROUP_SPANS.map((g) => (
+                <td key={g.id} colSpan={g.span} data-shade={g.shade ? "" : undefined}>
+                  {g.title}
+                </td>
+              ))}
+            </tr>
             <tr role="row">
               {COLUMNS.map((c) => (
                 <Header key={c.id} column={c} sort={sort} onSort={() => setSort((s) => sortStep(s, c.id))} />
@@ -206,6 +221,7 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
               const isOpen = open === r.netuid;
               const note = STATUS_NOTE[r.status];
               const flags = flagCount(r);
+              const words = flagWords(r);
               return (
                 <Fragment key={r.netuid}>
                   <tr
@@ -226,19 +242,27 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
                     <td role="cell" data-cell="subnet" className={`${td} text-left`}>
                       {/* The row's control for the keyboard and assistive technology; its click reaches the row's handler. */}
                       <button type="button" aria-expanded={isOpen} aria-controls={`sn-${r.netuid}-panel`} className="row-open">
-                        <span className="num text-ink-3">{r.netuid}</span>
+                        <span className="row-id num">{r.netuid}</span>
                         {/* dir: a right-to-left name keeps its own order beside the netuid. title: the whole name, when the column cuts it. */}
                         <span className="row-name" dir="auto" title={subnetName(r.name)}>
                           {subnetName(r.name)}
                         </span>
+                        {/* The set flags in words; a row with no flag read has its note instead. */}
+                        {words ? (
+                          <span className="row-flags" title={words}>
+                            {words}
+                          </span>
+                        ) : null}
                       </button>
                       {note ? <small className="row-note">{note}</small> : null}
                     </td>
                     {COLUMNS.slice(1).map((c) => {
                       const f = c.id === "flags" || c.id === "subnet" ? null : figure(c.id);
-                      const tone = f?.polar ? polarity(r[f.key]) : c.id === "flags" && !flags ? "text-ink-3" : "";
+                      // The column the table is ordered by is in ink; the others step back. Colour only: a weight would move the columns on a re-sort.
+                      const rest = c.id === sort.column ? "text-ink" : c.id === "flags" && !flags ? "text-ink-3" : "text-ink-2";
+                      const tone = (f?.polar ? polarity(r[f.key]) : "") || rest;
                       return (
-                        <td key={c.id} role="cell" data-cell="fig" data-col={c.id} data-label={c.label} className={`${td} num text-right ${tone}`}>
+                        <td key={c.id} role="cell" data-cell="fig" data-col={c.id} data-label={c.label} data-shade={shade(c)} className={`${td} num text-right ${tone}`}>
                           {cellText(r, c.id)}
                         </td>
                       );

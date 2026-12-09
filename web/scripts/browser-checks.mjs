@@ -231,6 +231,7 @@ try {
   await sc.goto(base + "/screener", { settleMs: 2000 });
   const shape = await sc.eval(() => ({
     cols: document.querySelectorAll("table.screener th[role=columnheader]").length,
+    groups: [...document.querySelectorAll("table.screener .screener-groups td[colspan]")].map((x) => x.colSpan).join(),
     shownCols: [...document.querySelectorAll("table.screener th[role=columnheader]")].filter((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.left >= 0 && b.right <= innerWidth + 1; }).length,
     rows: document.querySelectorAll("table.screener [data-sn]").length,
     order: getComputedStyle(document.querySelector(".screener-order")).display,
@@ -240,7 +241,7 @@ try {
     testBoard: !!document.querySelector('table.screener [data-status="conflicting"]') && document.querySelectorAll("table.screener [data-sn]").length === 160,
   }));
   let t = await table(sc);
-  check("screener 1,600px: 15 columns on screen, a row per subnet, no sideways page scroll", shape.cols === 15 && shape.shownCols === 15 && shape.rows > 100 && t.overflowX <= 0 && shape.order === "none", JSON.stringify({ ...shape, overflowX: t.overflowX }));
+  check("screener 1,600px: 15 columns on screen, a row per subnet, no sideways page scroll", shape.cols === 15 && shape.shownCols === 15 && shape.groups === "5,3,3,3" && shape.rows > 100 && t.overflowX <= 0 && shape.order === "none", JSON.stringify({ ...shape, overflowX: t.overflowX }));
   check("screener: the pass block and the data age are stated", /^\d+$/.test(shape.block ?? "") && !!shape.age, JSON.stringify(shape));
   check("screener: first order is the largest pool, no row open", t.sort === "poolTao:desc" && t.aria === "Pool TAO:descending" && t.open === "" && t.panels.length === 0, JSON.stringify(t));
 
@@ -278,6 +279,56 @@ try {
   await key(sc, " ", 32);
   t = await table(sc);
   check("screener row, keyboard: Space opens it again", t.open === b && t.panels.join() === b, JSON.stringify(t));
+  // the shortlists (README, "State machines": shortlist entry)
+  const lists = (p) => p.eval(() => {
+    const s = document.querySelector(".shortlists");
+    return {
+      open: s.dataset.open,
+      lists: [...s.querySelectorAll("[data-list]")].map((l) => ({ id: l.dataset.list, pass: +l.dataset.pass, shown: l.querySelectorAll(".short-entry").length, empty: !!l.querySelector("[data-list-empty]"), all: l.hasAttribute("data-all") })),
+      expanded: [...s.querySelectorAll('.short-entry[aria-expanded="true"]')].map((x) => x.dataset.entry),
+      why: [...s.querySelectorAll("[data-why]")].map((w) => ({ n: w.dataset.why, items: w.querySelectorAll("[data-standout]").length, href: w.querySelector("a").getAttribute("href"), text: w.textContent })),
+      tops: [...s.querySelectorAll("[data-list] > div")].map((d) => Math.round(d.getBoundingClientRect().top)),
+      moving: document.getAnimations().filter((a) => s.contains(a.effect?.target)).length,
+      wide: [...s.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().right > innerWidth + 1).length,
+      minH: Math.min(...[...s.querySelectorAll(".short-entry")].map((x) => Math.round(x.getBoundingClientRect().height))),
+      overflowX: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  let sl = await lists(sc);
+  check("shortlists 1,600px: four lists that start level, each with its first 4 passing subnets or a sentence", sl.lists.map((l) => l.id).join() === "beating,turning,gate,locked" && sl.lists.every((l) => (l.pass ? l.shown === Math.min(l.pass, 4) && !l.empty : l.shown === 0 && l.empty)) && new Set(sl.tops).size === 1 && sl.open === "" && sl.why.length === 0, JSON.stringify(sl.lists));
+  const full = sl.lists.find((l) => l.pass > 4) ?? sl.lists.find((l) => l.pass > 1);
+  if (full) {
+    const [e1, e2] = await sc.eval((id) => [...document.querySelectorAll(`[data-list="${id}"] .short-entry`)].slice(0, 2).map((x) => x.dataset.entry), full.id);
+    await press(sc, `[data-entry="${e1}"]`);
+    sl = await lists(sc);
+    const n1 = e1.split(":")[1];
+    check("shortlist entry: a press opens what stands out about that subnet, with no motion", sl.open === e1 && sl.expanded.join() === e1 && sl.why.length === 1 && sl.why[0].n === n1 && sl.why[0].items >= 1 && sl.why[0].href === `#sn-${n1}` && !/undefined|NaN|null/.test(sl.why[0].text) && sl.moving === 0, JSON.stringify({ open: sl.open, why: sl.why.map((w) => [w.n, w.items, w.href]), moving: sl.moving }));
+    await press(sc, `[data-entry="${e2}"]`);
+    sl = await lists(sc);
+    check("shortlist entry: a second entry replaces the first, one at a time", sl.open === e2 && sl.expanded.join() === e2 && sl.why.length === 1, JSON.stringify({ open: sl.open, expanded: sl.expanded }));
+    await sc.eval((e) => document.querySelector(`[data-entry="${e}"]`).focus(), e2);
+    await key(sc, "Enter", 13);
+    sl = await lists(sc);
+    check("shortlist entry, keyboard: Enter on the open entry closes it", sl.open === "" && sl.expanded.length === 0 && sl.why.length === 0, JSON.stringify({ open: sl.open }));
+    if (full.pass > 4) {
+      await press(sc, `[data-list="${full.id}"] .count button`);
+      sl = await lists(sc);
+      const now = sl.lists.find((l) => l.id === full.id);
+      const last = await sc.eval((id) => [...document.querySelectorAll(`[data-list="${id}"] .short-entry`)].at(-1).dataset.entry, full.id);
+      await press(sc, `[data-entry="${last}"]`);
+      const opened = (await lists(sc)).open;
+      await press(sc, `[data-list="${full.id}"] .count button`);
+      sl = await lists(sc);
+      check("shortlist: the whole list on request, and the first 4 again with no entry left open", now.all && now.shown === full.pass && opened === last && sl.lists.find((l) => l.id === full.id).shown === 4 && sl.open === "", JSON.stringify({ shown: now.shown, pass: full.pass, opened, open: sl.open }));
+    }
+    await press(sc, `[data-entry="${e1}"]`);
+    await sc.eval(() => document.querySelector("[data-why] a").click());
+    await sleep(500);
+    t = await table(sc);
+    check("shortlist entry: its link opens that subnet's row in the table", t.open === n1 && t.source === "link" && t.panels.join() === n1, JSON.stringify(t));
+  } else {
+    console.log("NOTE no shortlist holds two subnets on this board: the entry checks are not run");
+  }
   check("screener 1,600px: no page errors", sc.consoleErrors.length === 0, JSON.stringify(sc.consoleErrors));
 
   // deep link, on a full load: the row that is last in the first order, so the page must move to it
@@ -362,6 +413,13 @@ try {
   t = await table(sp);
   const panel = await sp.eval(() => { const p = document.querySelector("[data-panel]"); const b = p.getBoundingClientRect(); const wide = [...p.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().right > innerWidth + 1).length; return { left: Math.round(b.left), right: Math.round(b.right), wide, figures: p.querySelectorAll("[data-figure]").length }; });
   check("screener 390px: a tapped row opens its panel inside the screen", t.open === tapped && panel.left >= 0 && panel.right <= 390 && panel.wide === 0 && t.overflowX <= 0, JSON.stringify({ ...t, panel }));
+  const firstEntry = await sp.eval(() => document.querySelector(".short-entry")?.dataset.entry ?? null);
+  if (firstEntry) {
+    await sp.eval((e) => document.querySelector(`[data-entry="${e}"]`).click(), firstEntry);
+    await sleep(300);
+    const ph = await lists(sp);
+    check("shortlists 390px: one list under the other, an open entry inside the screen, 44px targets", new Set(ph.tops).size === ph.tops.length && ph.open === firstEntry && ph.why.length === 1 && ph.wide === 0 && ph.minH >= 44 && ph.overflowX <= 0, JSON.stringify({ open: ph.open, wide: ph.wide, minH: ph.minH, overflowX: ph.overflowX }));
+  }
   // Six labels in one bar: whole, on one line, apart from each other, at every phone width.
   const readBar = (p) => p.eval(() => {
     const tabs = [...document.querySelectorAll('nav[aria-label="Pages"] a')].map((x) => {

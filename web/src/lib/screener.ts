@@ -136,22 +136,29 @@ export function reasonText(reason: ScreenerReason, days?: number): string {
 
 // ---------- flags ----------
 
-export const FLAGS: { key: FlagKey; kind: ScreenerChangeKind; label: string; source: "chain" | "provider" }[] = [
-  { key: "flagOwnerShare", kind: "owner-share-high", label: "Owner share above 18%", source: "provider" },
-  { key: "flagGamma", kind: "gamma-diverted", label: "Emission diverted to another subnet", source: "provider" },
-  { key: "flagMinerBurn", kind: "miner-burn-high", label: "Miner burn above 50%", source: "chain" },
-  { key: "flagEmissionOff", kind: "emission-off", label: "TAO injection off", source: "chain" },
-  { key: "flagRegistrationOff", kind: "registration-off", label: "Registration off", source: "chain" },
-  { key: "flagTransfersOff", kind: "transfers-off", label: "Transfers off", source: "chain" },
-  { key: "flagNullConsensus", kind: "null-consensus", label: "Null consensus", source: "chain" },
-  { key: "flagNew", kind: "new-subnet", label: "Registered in the last 90 days", source: "chain" },
-  { key: "flagContested", kind: "contested", label: "Top conviction holder is not the owner", source: "provider" },
+/** `short` is the flag in two or three words, for the line under a subnet's name. */
+export const FLAGS: { key: FlagKey; kind: ScreenerChangeKind; label: string; short: string; source: "chain" | "provider" }[] = [
+  { key: "flagOwnerShare", kind: "owner-share-high", label: "Owner share above 18%", short: "owner share high", source: "provider" },
+  { key: "flagGamma", kind: "gamma-diverted", label: "Emission diverted to another subnet", short: "emission diverted", source: "provider" },
+  { key: "flagMinerBurn", kind: "miner-burn-high", label: "Miner burn above 50%", short: "miner burn high", source: "chain" },
+  { key: "flagEmissionOff", kind: "emission-off", label: "TAO injection off", short: "TAO injection off", source: "chain" },
+  { key: "flagRegistrationOff", kind: "registration-off", label: "Registration off", short: "registration off", source: "chain" },
+  { key: "flagTransfersOff", kind: "transfers-off", label: "Transfers off", short: "transfers off", source: "chain" },
+  { key: "flagNullConsensus", kind: "null-consensus", label: "Null consensus", short: "null consensus", source: "chain" },
+  { key: "flagNew", kind: "new-subnet", label: "Registered in the last 90 days", short: "new", source: "chain" },
+  { key: "flagContested", kind: "contested", label: "Top conviction holder is not the owner", short: "contested", source: "provider" },
 ];
 
 /** Set flags of a row, or null when no flag was read (a conflicting row). */
 export function flagCount(row: ScreenerRow): number | null {
   const read = FLAGS.map((f) => row[f.key]).filter((v) => v !== null);
   return read.length ? read.filter(Boolean).length : null;
+}
+
+/** The set flags of a row in words, "no flags" when none is set, or null when no flag was read. */
+export function flagWords(row: ScreenerRow): string | null {
+  if (flagCount(row) === null) return null;
+  return FLAGS.filter((f) => row[f.key]).map((f) => f.short).join(", ") || "no flags";
 }
 
 // ---------- change list ----------
@@ -190,8 +197,20 @@ export function changeText(c: ScreenerChange): string {
 
 export type ColumnId = "subnet" | "flags" | FigureKey;
 
+export type ColumnGroupId = "market" | "trades" | "supply" | "exit";
+
+/** The four groups the 14 figure columns stand in, left to right. A shaded group has a tone behind it. */
+export const COLUMN_GROUPS: { id: ColumnGroupId; title: string; shade: boolean }[] = [
+  { id: "market", title: "Market", shade: false },
+  { id: "trades", title: "Trades and flow", shade: true },
+  { id: "supply", title: "Supply and gate", shade: false },
+  { id: "exit", title: "Dissolution, locks, flags", shade: true },
+];
+
 export interface Column {
   id: ColumnId;
+  /** The group of a figure column; the subnet column has none. */
+  group: ColumnGroupId | null;
   /** The header; short, since 15 columns share the row. */
   label: string;
   /** What the header means, for the title and the phone panel. */
@@ -200,21 +219,21 @@ export interface Column {
 
 /** The 15 columns (design D7). Every other figure is in the detail panel only. */
 export const COLUMNS: Column[] = [
-  { id: "subnet", label: "Subnet", hint: "Subnet number and name" },
-  { id: "poolTao", label: "Pool TAO", hint: "TAO in the subnet's pool" },
-  { id: "alphaPrice", label: "Price", hint: "Alpha price in TAO, from the pool reserves" },
-  { id: "change7dPct", label: "7 d", hint: "Price change over 7 days" },
-  { id: "change30dPct", label: "30 d", hint: "Price change over 30 days" },
-  { id: "drawdownPct", label: "From high", hint: "Price below the highest daily price of the last 90 days" },
-  { id: "buy100Pct", label: "Buy 100", hint: "Price impact of buying 100 TAO of alpha" },
-  { id: "sell100Pct", label: "Sell 100", hint: "Price impact of selling 100 TAO of alpha" },
-  { id: "flow7dPct", label: "Flow 7 d", hint: "Estimate: pool TAO change over 7 days less what the chain added, as a share of the pool" },
-  { id: "sellSupplyPct", label: "Sell supply", hint: "Alpha emitted a day to liquid classes, valued in TAO, as a share of the pool" },
-  { id: "chainBuysPct", label: "Chain buys", hint: "Estimate: TAO a day the chain spends buying alpha, as a share of the pool" },
-  { id: "gateRatio", label: "Gate", hint: "Demand share over the emission gate bar; above 1 is over the bar" },
-  { id: "liquidationRatio", label: "Liquidation", hint: "TAO per alpha on dissolution over the price" },
-  { id: "lockedPct", label: "Locked", hint: "Locked alpha as a share of circulating alpha" },
-  { id: "flags", label: "Flags", hint: "Count of set flags" },
+  { id: "subnet", group: null, label: "Subnet", hint: "Subnet number and name" },
+  { id: "poolTao", group: "market", label: "Pool TAO", hint: "TAO in the subnet's pool" },
+  { id: "alphaPrice", group: "market", label: "Price", hint: "Alpha price in TAO, from the pool reserves" },
+  { id: "change7dPct", group: "market", label: "7 d", hint: "Price change over 7 days" },
+  { id: "change30dPct", group: "market", label: "30 d", hint: "Price change over 30 days" },
+  { id: "drawdownPct", group: "market", label: "From high", hint: "Price below the highest daily price of the last 90 days" },
+  { id: "buy100Pct", group: "trades", label: "Buy 100", hint: "Price impact of buying 100 TAO of alpha" },
+  { id: "sell100Pct", group: "trades", label: "Sell 100", hint: "Price impact of selling 100 TAO of alpha" },
+  { id: "flow7dPct", group: "trades", label: "Flow 7 d", hint: "Estimate: pool TAO change over 7 days less what the chain added, as a share of the pool" },
+  { id: "sellSupplyPct", group: "supply", label: "Sell supply", hint: "Alpha emitted a day to liquid classes, valued in TAO, as a share of the pool" },
+  { id: "chainBuysPct", group: "supply", label: "Chain buys", hint: "Estimate: TAO a day the chain spends buying alpha, as a share of the pool" },
+  { id: "gateRatio", group: "supply", label: "Gate", hint: "Demand share over the emission gate bar; above 1 is over the bar" },
+  { id: "liquidationRatio", group: "exit", label: "Liquidation", hint: "TAO per alpha on dissolution over the price" },
+  { id: "lockedPct", group: "exit", label: "Locked", hint: "Locked alpha as a share of circulating alpha" },
+  { id: "flags", group: "exit", label: "Flags", hint: "Count of set flags" },
 ];
 
 /** The value a column sorts by: the netuid, the count of set flags, or the figure. Null is absent. */

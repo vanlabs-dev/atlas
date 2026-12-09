@@ -75,6 +75,9 @@ test("the screener page states its pass, its estimates and no rating of a subnet
   assert.match(text, /Chain block [\d,]+/);
   assert.match(text, /Flow and chain-buy figures are estimates/);
   assert.match(html, /data-changes="(unavailable|none|listed)"/);
+  // The shortlists: four stated tests, each with entries or the sentence for none.
+  assert.deepEqual([...html.matchAll(/data-list="(\w+)"/g)].map((m) => m[1]), ["beating", "turning", "gate", "locked"]);
+  assert.match(text, /not a verdict on a subnet/);
   if (html.includes('data-changes="unavailable"')) {
     assert.match(text, /No comparison pass exists/);
     assert.doesNotMatch(text, /No flag, owner, name or gate state changed/);

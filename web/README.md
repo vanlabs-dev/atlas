@@ -84,24 +84,35 @@ recomputes it on load.
 
 ## The screener
 
-`/screener` is one table of every subnet, read from the `screener` board
-(`src/data/screener.ts`). The figures and their rules are in
-`docs/screener-metrics.md` at the repository root; the page computes
-nothing but the order of the rows and each figure's percentile.
+`/screener` is four shortlists and one table of every subnet, read from
+the `screener` board (`src/data/screener.ts`). The figures and their
+rules are in `docs/screener-metrics.md` at the repository root; the page
+computes nothing but the order of the rows, each figure's percentile,
+which rows pass a shortlist's test, and each figure's place among the
+subnets.
 
 - `src/lib/screener.ts` holds every word and rule of the page as pure
   functions with tests (`tests/screener.test.ts`): the 15 columns, the
   figures of the panel with their source, the words for each absent
   reason and each change kind, the sort and the open row.
-- `src/components/boards/screener-table.tsx` is the one client
+- `src/components/boards/screener-table.tsx` is the table's client
   component. It sends two events (a header was activated, a row was
   activated) and renders the state.
+- `src/lib/shortlists.ts` holds the shortlists as pure functions with
+  tests (`tests/shortlists.test.ts`): the four tests with their bounds
+  (`SHORTLISTS`), the rows that pass (`shortlistRows`), what stands out
+  about one subnet (`standouts`: among the 10 highest or lowest of a
+  figure, a tie counted whole, plus the set flags) and the open entry.
+  To change a test or add a list, edit `SHORTLISTS`; the page, the
+  served test and the browser checks read the list ids from it.
+  `src/components/boards/screener-shortlists.tsx` renders them.
 - A figure that the pass could not give is `null` with a reason. The
   cell shows a dash, never a zero, and sorts last in both directions.
   The panel states the reason in words.
-- The page shows no score, rank or rating of a subnet, and no buy or
-  sell label. `tests/served/payload.test.ts` checks the built page for
-  both, and that the payload holds only the typed fields.
+- The page shows no score or rating of a subnet, no order of subnets
+  other than by one figure, and no buy or sell label.
+  `tests/served/payload.test.ts` checks the built page for both, and
+  that the payload holds only the typed fields.
 - `changes` is `null` when no comparison pass exists. The page then says
   so; it does not say that nothing changed.
 
@@ -132,6 +143,7 @@ the DOM so a person, a test or an agent can read it.
 | Fleet tier tab | source `default`, `link`, `visitor` | `src/state/fleet-filter.ts` | `[data-filter]`, `[data-filter-source]`, `tr[data-linked]` |
 | Screener sort | a column and `asc` or `desc`; first `poolTao:desc` | `src/lib/screener.ts` (`sortStep`: the same column flips, another starts largest first; `sortRows`: absent last, ties by netuid) | `table[data-sort]`, `th[aria-sort]` |
 | Screener open row | one netuid or none; source `none`, `link`, `visitor` | `src/lib/screener.ts` (`openRow`: `/screener#sn-64` opens a row, the newer of the link and the visitor's last action wins; `toggleRow`) | `.screener-bleed[data-open]`, `[data-open-source]`, `aria-expanded` on each row's button, `tr[data-panel]` |
+| Screener shortlist entry | one entry (`list:netuid`) or none | `src/lib/shortlists.ts` (`toggleEntry`: the same entry closes, another replaces it; a list cut back to its first 4 closes its entry) | `.shortlists[data-open]`, `aria-expanded` on each entry, `[data-why]`; `[data-list][data-pass]`, `[data-all]` |
 | Mining scan filter | `all`, `possible`, `needs-gpu`, `other` | `src/lib/mining.ts` (`inMiningFilter`) | `[data-filter]` |
 | Mining standing | `cut`, `ranked`, `unrated`, `unlisted` | `src/lib/mining.ts` (`standing`) | `tr[data-standing]` |
 | Block clock | `none`, `pending`, `ticking` | `src/data/block.ts` (`blockReading`) | `[data-clock]` on the header readout |

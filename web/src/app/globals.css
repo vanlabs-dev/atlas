@@ -84,6 +84,9 @@
   --inv-s2: #d6d6d2;
   --inv-red: #c8170e;
   --inv-line: #cfcfcb;
+  /* A price change on the band: the scheme's green and red do not read on its ground. */
+  --inv-up: #0a6630;
+  --inv-down: #b5150c;
   /* Field inks for the 3D flight, as hex the script reads. */
   --field-ground: #0a0a0b;
   --field-lo: #3d3b3a;
@@ -129,6 +132,8 @@
     --inv-s2: #2a2a2e;
     --inv-red: #ff3b30;
     --inv-line: #3a3a3f;
+    --inv-up: #3fcf7a;
+    --inv-down: #ff5147;
     --field-ground: #f2f2f0;
     --field-lo: #c9c9c5;
     --field-hi: #2a2a2d;
