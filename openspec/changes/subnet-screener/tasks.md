@@ -68,3 +68,12 @@ Session 4b: groups 5 to 8, in a fresh context.
 - [x] 8.2 On the operator's yes, push the web work; after the Vercel deploy, `npm run check:browser -- https://www.subnt.dev` passes and `/screener` shows the Pi's latest pass time and block
 - [x] 8.3 Record the rollout in `docs/decisions.md`: the deploy, the first live board, the first tolerance values with a dated follow-up to set the final ones from a week of passes, and the follow-up changes (holder scan, Supporter section, event ledger, validation)
 - [ ] 8.4 Ask the owner to run `/emil:learn-taste` before the session is cleared, so the design corrections reach `web/DESIGN.md`
+
+## 9. Shortlists and the table's hierarchy (design D8, owner 2026-12-10)
+
+- [x] 9.1 Add `web/src/lib/shortlists.ts`: the four tests with their bounds, the rows that pass, what stands out about one subnet, and the open-entry rule; add the short flag words and the column groups to `web/src/lib/screener.ts`; `tests/shortlists.test.ts` covers each bound, the order, the tie rule, the thin-figure rule and the flag words
+- [x] 9.2 Build `web/src/components/boards/screener-shortlists.tsx` on the inverted band and place it between the strip and the change list; give the table its group names, the netuid figure, the flag words and the tone of the column in order; `npm run lint` and `npm run typecheck` pass
+- [x] 9.3 Extend `web/scripts/browser-checks.mjs`: the four lists level at 1,600px, an entry opened by mouse and keyboard with no motion, one entry at a time, the whole list on request, the entry's link opens the table row, the 390px lists; `npm run check:browser` passes against a build on the test board
+- [x] 9.4 Extend `tests/served/payload.test.ts` (the four lists are in the built page, no word of advice); `npm test` and `npm run test:build` pass
+- [x] 9.5 Update `web/DESIGN.md` ("Screener", the phone, the motion list, the checks to keep) and `web/README.md` (the screener, the state machines); record the choice and the render paths in `docs/decisions.md`
+- [ ] 9.6 Push; after the Vercel deploy, `npm run check:browser -- https://www.subnt.dev` passes and the lists show subnets of the Pi's latest pass

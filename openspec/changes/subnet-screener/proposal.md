@@ -3,6 +3,9 @@
 Approved: 2026-12-08 (owner)
 Revised after review: 2026-12-08 (owner). Findings and their resolution:
 `docs/greenfield/subnet-screener/07-review.md`.
+Revised in apply: 2026-12-10 (owner). The live page did not show which
+subnets deserve a closer look. The owner chose shortlists and the site's
+own visual devices from two sets of renders (design D8).
 
 ## Why
 

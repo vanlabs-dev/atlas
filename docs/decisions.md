@@ -1875,3 +1875,43 @@ section (wallet detail, dump impact, owner net flow); the event ledger;
 and validation of the figures against outcomes. Each is its own
 OpenSpec change. The public board keeps the rule of this one: no wallet
 address, no holder identity, no composite score.
+
+## Screener shortlists and hierarchy (2026-12-10, change: subnet-screener)
+
+The owner's finding on the live `/screener` page: ink on black with no
+hierarchy, and nothing that says which subnets deserve more research.
+Two sets of renders with the board of 2026-12-09T19:20Z settled the
+change (design D8):
+
+| Render | Options | Chosen |
+|---|---|---|
+| `docs/greenfield/subnet-screener/renders/apply-visual-options.html` | A figures in the cells, B tone map, C treemap first, D the site's own devices | D |
+| `docs/greenfield/subnet-screener/renders/apply-shortlist-options.html` | A shortlists, B reasons in the row sorted by count, C reader-set tests | A, with the "what stands out" list of B behind each entry |
+
+**What the page gains.** Four shortlists on the inverted band, between
+the network strip and the change list. Each is one stated test over
+figures the board already carries. An entry opens what stands out about
+its subnet: each figure among the 10 highest or lowest, each set flag,
+and a link to the row. The table keeps its 15 columns and gains group
+names, a heavy netuid, the set flags in words and a tone for the column
+in order.
+
+**What stays.** No chart. No score, no rating, no buy or sell label: a
+list never combines figures, and "what stands out" holds good and bad
+facts with no mark. Two draft titles changed for that rule: "Beating
+the market" is "Ahead of the market", and "Earning emission" is "Over
+the gate bar".
+
+**Not chosen, with the reason.** A table sorted by the count of
+standouts reads as a score, and its top rows on the real board were
+mostly bad news (a 97 TAO pool down 61%). Reader-set tests are the
+largest build and their default returns the largest subnets; they fit
+the later Supporter section as a saved screen.
+
+**Scope.** Web only. The lists are computed from the board's rows in
+`web/src/lib/shortlists.ts`; the Pi and `sitedata` do not change, so no
+Pi deploy.
+
+**Open.** The four tests and their bounds (10 points, 50%, 1%, 30%,
+the 1,000 TAO pool floor) are a first draft for the owner to tune on
+live data.

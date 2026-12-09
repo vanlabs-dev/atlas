@@ -4,7 +4,8 @@
 
 ### Requirement: Screener page
 The site SHALL serve a page at `/screener` that shows the screener board:
-the network strip, the change list, and one table row per subnet. The
+the network strip, the shortlists, the change list, and one table row
+per subnet. The
 page SHALL show when its data was produced and the chain block, and
 SHALL carry a canonical link and a link card for its own address. It
 SHALL state that the flow and chain-buy figures are estimates. It SHALL
@@ -12,7 +13,7 @@ NOT label a subnet as a buy or a sell.
 
 #### Scenario: The page renders
 - **WHEN** a visitor opens `/screener`
-- **THEN** the page shows the strip, the change list and one row for every subnet of the board
+- **THEN** the page shows the strip, the shortlists, the change list and one row for every subnet of the board
 - **AND** it shows the produced time and the chain block
 
 #### Scenario: Stale screener data
@@ -32,11 +33,118 @@ The table SHALL hold these 15 columns: subnet, pool TAO, price, 7-day
 price change, 30-day price change, drawdown, buy slippage for 100 TAO,
 sell slippage for 100 TAO, 7-day flow, sell supply, chain buys, gate
 ratio, liquidation ratio, locked share and flags. Every other figure
-SHALL be in the detail panel only.
+SHALL be in the detail panel only. The 14 figure columns SHALL stand in
+four named groups, in this order: market, trades and flow, supply and
+gate, and dissolution with locks and flags.
 
 #### Scenario: Columns
 - **WHEN** the page renders at 1,600px wide
 - **THEN** the table holds the 15 columns and no other
+
+#### Scenario: Column groups
+- **WHEN** the page renders at 1,600px wide
+- **THEN** the 14 figure columns stand under four group names, each group in one run of columns
+
+### Requirement: A screener row names its subnet and its set flags
+The subnet cell of a row SHALL show the netuid, the name and the set
+flags in words. A row with no set flag SHALL read "no flags". A row
+whose flags were not read SHALL show no flag words.
+
+#### Scenario: Two flags
+- **WHEN** a row has the diverted-emission flag and the new-subnet flag set
+- **THEN** the row reads "emission diverted, new" under its name
+
+#### Scenario: No flag
+- **WHEN** a row has every flag read and none set
+- **THEN** the row reads "no flags" under its name
+
+### Requirement: The screener has shortlists
+The page SHALL show shortlists above the change list. Each shortlist
+SHALL state one test in words and SHALL list the subnets of the board
+that pass it, ordered by one figure, largest first, with ties by netuid.
+A conflicting row SHALL NOT be in a list. A list SHALL show its first 4
+entries and the count of subnets that pass, and SHALL show every entry
+on request. A list that no subnet passes SHALL say so. A shortlist SHALL
+NOT combine figures into one number, and its title and test SHALL NOT
+hold a word of advice.
+
+The lists are:
+
+- Ahead of the market: the 7-day price change is 10 points or more above
+  the median subnet, and the pool holds 1,000 TAO or more. Ordered by
+  that difference.
+- Down hard, turning up: the price is 50% or more below its 90-day high,
+  the 7-day price change is above zero, and the pool holds 1,000 TAO or
+  more. Ordered by the 7-day price change.
+- Over the gate bar, cheap to trade: the gate ratio is 1 or more and the
+  sell slippage for 100 TAO is under 1%. Ordered by the gate ratio.
+- Held tight: the locked share is 30% or more and the pool holds 1,000
+  TAO or more. Ordered by the locked share.
+
+#### Scenario: A list with more than four subnets
+- **WHEN** 10 subnets pass a list's test
+- **THEN** the list shows the 4 with the largest figure and states that 10 subnets pass
+- **AND** a control shows all 10
+
+#### Scenario: A subnet just under a bound
+- **WHEN** a subnet's locked share is 29.9% and its pool holds 5,000 TAO
+- **THEN** the subnet is not in the "Held tight" list
+
+#### Scenario: A small pool
+- **WHEN** a subnet's 7-day price change is 90 points above the median and its pool holds 999 TAO
+- **THEN** the subnet is not in the "Ahead of the market" list
+
+#### Scenario: An absent figure
+- **WHEN** a subnet has no gate ratio
+- **THEN** the subnet is not in the "Over the gate bar, cheap to trade" list
+
+#### Scenario: No subnet passes
+- **WHEN** no subnet of the board passes a list's test
+- **THEN** the list states that no subnet passes the test in this pass
+
+#### Scenario: No word of advice
+- **WHEN** the built page is read
+- **THEN** no list title or test holds a buy, sell, rating or score word
+
+### Requirement: A shortlist entry opens what stands out
+Each shortlist entry SHALL open a list of what stands out about its
+subnet, under the entry. A figure stands out when the subnet is among
+the 10 highest or the 10 lowest of the subnets that have the figure, and
+30 or more subnets have it. The list SHALL state each such figure with
+its value and its place in words, then each set flag, then a link that
+opens the subnet's row in the table. When more than 10 subnets share a
+figure, that figure SHALL NOT stand out for any of them. The list SHALL
+NOT mark a fact as good or bad. One entry is open at a time, and the
+open entry SHALL be readable in the DOM. An entry SHALL open and close
+with no animation.
+
+#### Scenario: Open and replace
+- **WHEN** the visitor opens an entry and then opens another
+- **THEN** the first list is closed and the second is open
+
+#### Scenario: A place in words
+- **WHEN** a subnet's 7-day price change is the second highest of 132 subnets
+- **THEN** its list states the change and "2nd highest of 132"
+
+#### Scenario: A shared zero
+- **WHEN** 35 of 40 subnets have a locked share of zero
+- **THEN** the locked share stands out for none of those 35
+
+#### Scenario: Nothing at an extreme
+- **WHEN** no figure of a subnet is among the 10 highest or lowest and no flag is set
+- **THEN** its list says so and still holds the link to the row
+
+#### Scenario: The link to the row
+- **WHEN** the visitor follows the link in an open entry of subnet 64
+- **THEN** the panel of subnet 64 is open in the table
+
+#### Scenario: Keyboard
+- **WHEN** the visitor reaches an entry with the keyboard and presses Enter
+- **THEN** the entry opens as it does on a click
+
+#### Scenario: Shortlists on a phone
+- **WHEN** a visitor opens `/screener` at 390px wide and taps an entry
+- **THEN** the lists stand one under the other and the open list stays inside the screen
 
 ### Requirement: The screener table sorts on any column
 A visitor SHALL be able to order the table by any column, ascending or

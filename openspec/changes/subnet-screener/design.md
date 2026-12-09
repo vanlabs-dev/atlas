@@ -346,6 +346,58 @@ name check gains `screener`.
   holds a conflicting row or every absent reason, so the browser checks
   for those states and for change entries run against that board only.
 
+### D8. Shortlists and the table's hierarchy (owner, 2026-12-10)
+
+The owner's finding on the live page: ink on black with no hierarchy,
+and no answer to "which subnets deserve more research". Two sets of
+renders with real data settled it:
+
+- `docs/greenfield/subnet-screener/renders/apply-visual-options.html`:
+  four looks. The owner chose D, the site's own devices (the inverted
+  band, heavy figures, the red tab line), over in-cell graphics, a tone
+  map and a treemap. The rule "no chart" stays.
+- `docs/greenfield/subnet-screener/renders/apply-shortlist-options.html`:
+  three ways to point at subnets. The owner chose A, shortlists, and
+  asked that an entry opens the "what stands out" list of option B.
+
+Decisions:
+
+- A shortlist is one stated test over figures the board already
+  carries, ordered by one figure. Four lists in v1:
+  ahead of the market (7 days against the median subnet at least 10
+  points, pool of 1,000 TAO or more); down hard, turning up (at least
+  50% below the 90-day high and up over 7 days, same pool floor); over
+  the gate bar, cheap to trade (gate ratio of 1 or more and sell
+  slippage for 100 TAO under 1%); held tight (locked share of 30% or
+  more, same pool floor). The titles and bounds are the owner's to
+  change; they are constants in `web/src/lib/shortlists.ts`.
+- Against a sorted count of standouts (option B as drawn): it reads as
+  a score, and on the real board its top rows were mostly bad news.
+  "What stands out" is kept for one subnet at a time, with no count.
+- Against reader-set tests (option C): the largest build, and its
+  default set returns the largest subnets. It fits the later Supporter
+  section as a saved screen.
+- A figure stands out when the subnet is among the 10 highest or
+  lowest of the subnets that have it, and 30 or more subnets have it.
+  A tie counts whole: when more than 10 subnets share a figure (a zero
+  locked share), none stands out. Each set flag stands out. The list
+  holds good and bad facts together and marks neither.
+- The lists are computed in the web layer from the board's rows. The
+  Pi and `sitedata` do not change, so no deploy on the Pi.
+- The no-verdict rule holds: no list combines figures into one number,
+  and no title uses a word of advice. The first draft's title "Beating
+  the market" became "Ahead of the market" for that reason, and
+  "Earning emission" became "Over the gate bar", which is what the gate
+  ratio states.
+- The table keeps its 15 columns and gains a hierarchy: the netuid as
+  a heavy figure, the set flags in words under the name, four named
+  column groups with a tone behind every second one, and the column in
+  order in ink with the accent tab line. The order changes colour
+  only, so a re-sort still moves nothing.
+- One more state machine: the open shortlist entry (`data-open` on the
+  section). An entry opens and closes at once; the page's motion stays
+  at two items.
+
 ## Risks / Trade-offs
 
 - [The provider changes or drops a field] → The field is stored absent,
