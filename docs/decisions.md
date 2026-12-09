@@ -1912,6 +1912,12 @@ the later Supporter section as a saved screen.
 `web/src/lib/shortlists.ts`; the Pi and `sitedata` do not change, so no
 Pi deploy.
 
+**Rollout.** `ff5ee67` and `02ca0f8` reached `main` on 2026-12-09 at
+about 21:26Z (2026-12-10 in the owner's time zone); CI passed and the
+push started the Vercel deploy. `npm run check:browser --
+https://www.subnt.dev` then passed. The live page showed the pass at
+block 9,687,232 with 9, 5, 31 and 13 subnets in the four lists.
+
 **Open.** The four tests and their bounds (10 points, 50%, 1%, 30%,
 the 1,000 TAO pool floor) are a first draft for the owner to tune on
 live data.
