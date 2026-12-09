@@ -1527,8 +1527,10 @@ test that flags any repo unit that looks system-wide but is not in it.
 Units masked on purpose are reported, never treated as drift. The four
 Hermes MCP entries now run the repo servers directly; the `readers.py`
 wrapper from the retired maintenance pipeline is out of the start path
-(backup `~/.hermes/config.yaml.bak-pi-deploy-20261207`) and is removed after
-a day without trouble. First `apply` installed `atlas-backup.*` disabled
+(backup `~/.hermes/config.yaml.bak-pi-deploy-20261207`). It was removed on
+2026-12-10, after three days without trouble: the directory is kept as
+`~/.local/lib/atlas-maintenance-control.bak`, and its `readers.json` and
+`~/.local/state/atlas-readers/` are deleted. First `apply` installed `atlas-backup.*` disabled
 (WP11 stays paused); `plan` then exited 0.
 
 **2026-12-07, audit B10 (decided by the operator):** the Telegram scrubber

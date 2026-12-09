@@ -6,12 +6,10 @@ Operator steps, decisions and debts that are still open. Last checked
 
 ## Operator steps
 
-- **Reader wrapper leftovers.** The Hermes MCP entries start the repo
-  servers directly since 2026-12-07 (change `pi-deploy-step`). The retired
-  wrapper's files are still on the Pi: move
-  `~/.local/lib/atlas-maintenance-control` aside and remove
-  `~/.config/atlas-maintenance/readers.json` and
-  `~/.local/state/atlas-readers/` (task 4.3 of that change).
+- **Reader wrapper copy.** The retired wrapper was taken out on
+  2026-12-10 (change `pi-deploy-step`). Its copy,
+  `~/.local/lib/atlas-maintenance-control.bak` on the Pi, can be
+  deleted.
 - **Memory controller.** The Pi boots with `cgroup_disable=memory`, so
   no unit can have a memory limit (change `unit-sandbox`, 2026-12-07).
   To turn it on: add `cgroup_enable=memory` to the one line of
