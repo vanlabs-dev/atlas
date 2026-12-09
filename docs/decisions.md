@@ -1950,3 +1950,33 @@ subnet whose owner changed the owner cut to 33% is flagged as bad.
   not read well, and a bound is not a reading. A flag on a figure now
   states the figure, and two change entries that state one fact are
   one entry. Not pushed yet: the owner has more changes to make first.
+
+## Screener: views, filters and marks (2026-12-10, change: subnet-screener)
+
+The owner on the page after the D look went live: "a pretty boring
+black and white table with no design thought". A review with the design
+skills measured four causes, and the owner approved all six changes of
+the render `docs/greenfield/subnet-screener/renders/apply-review-proposal.html`.
+
+- **Causes found.** No control but the sort. No mark on any figure
+  (the page was 0.0% coloured pixels). 15 columns of 11px figures with
+  names cut. A 63px title that pushed every block under the first
+  screen.
+- **What changed.** A small title and a strip of six figures. Shortlist
+  entries as filled rows, the fill as wide as the figure against the
+  list's first, and each list can filter the table. One change entry
+  per subnet, the warned first. Tools over the table: a search, five
+  tests with counts, the view. Three views of six columns (Market,
+  Trading, Risk) in place of 15 columns; owner share and miner burn are
+  now columns. A mark under each figure, on a scale fixed per column.
+- **Rules replaced.** "15 columns fit at 1,600px", the four column
+  groups with a tone, and "percentiles are words, not bars"
+  (`web/DESIGN.md`, "Screener").
+- **Rules kept.** No score, no rating, no buy or sell label. A filter
+  is one stated fact of a row; a mark is one figure drawn; nothing
+  joins figures. One warning only. A re-sort, a view and a filter never
+  animate.
+- **No Pi change.** Everything reads the board's existing fields in
+  the web layer (`web/src/lib/screener.ts`): no new field, no deploy on
+  the Pi.
+- **Not pushed.** Local commits only until the owner says so.

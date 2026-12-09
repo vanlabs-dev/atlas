@@ -28,22 +28,82 @@ NOT label a subnet as a buy or a sell.
 - **WHEN** the built page is read
 - **THEN** it holds no buy, sell or rating label for any subnet
 
-### Requirement: The screener table has a fixed set of columns
-The table SHALL hold these 15 columns: subnet, pool TAO, price, 7-day
+### Requirement: The screener table has three views of six columns
+The table SHALL hold these 17 columns: subnet, pool TAO, price, 7-day
 price change, 30-day price change, drawdown, buy slippage for 100 TAO,
 sell slippage for 100 TAO, 7-day flow, sell supply, chain buys, gate
-ratio, liquidation ratio, locked share and flags. Every other figure
-SHALL be in the detail panel only. The 14 figure columns SHALL stand in
-four named groups, in this order: market, trades and flow, supply and
-gate, and dissolution with locks and flags.
+ratio, owner share, miner burn, locked share, liquidation ratio and
+flags. Above the phone width it SHALL show the subnet and the six
+columns of one view: Market (pool TAO, price, 7-day change, 30-day
+change, drawdown, locked share), Trading (pool TAO, buy and sell
+slippage for 100 TAO, 7-day flow, sell supply, chain buys) or Risk
+(gate ratio, owner share, miner burn, locked share, liquidation ratio,
+flags). The first view SHALL be Market. Every other figure SHALL be in
+the detail panel only. When a view does not show the sorted column, the
+table SHALL order by the view's first column, largest first.
 
-#### Scenario: Columns
+#### Scenario: The first view
 - **WHEN** the page renders at 1,600px wide
-- **THEN** the table holds the 15 columns and no other
+- **THEN** the table shows the subnet and the six Market columns, with no sideways page scroll
 
-#### Scenario: Column groups
-- **WHEN** the page renders at 1,600px wide
-- **THEN** the 14 figure columns stand under four group names, each group in one run of columns
+#### Scenario: Another view
+- **WHEN** the visitor chooses Risk while the table is ordered by pool TAO
+- **THEN** the table shows the six Risk columns and is ordered by the gate ratio, largest first
+
+#### Scenario: A view that shows the sorted column
+- **WHEN** the visitor chooses Trading while the table is ordered by pool TAO
+- **THEN** the order does not change
+
+### Requirement: The screener table can be searched and filtered
+The page SHALL give a search by subnet name or number and five tests
+that the visitor can switch on: no warning, over the gate bar, a pool
+of 1,000 TAO or more, up in 7 days, and no flags. Each test SHALL show
+the count of subnets that pass it. The table SHALL show the rows that
+match the search and pass every test that is on, and SHALL state how
+many of the board's subnets it shows. A row with the figure absent
+SHALL NOT pass a test on that figure. When no row is left, the page
+SHALL say so and give one control that clears the search and the
+tests. A subnet that a link opened SHALL stay in the table.
+
+#### Scenario: One test
+- **WHEN** the visitor switches on "No warning"
+- **THEN** the table shows the subnets with no warning, and the count line states that number
+
+#### Scenario: A search
+- **WHEN** the visitor types a part of a subnet's name, in any case
+- **THEN** the table shows the subnets whose name holds that text
+
+#### Scenario: Nothing passes
+- **WHEN** no subnet matches the search and the tests
+- **THEN** the page says that no subnet passes and offers to show all
+
+### Requirement: A shortlist can filter the table
+Each shortlist with a passing subnet SHALL have a control that shows
+the list's subnets in the table and brings the table into view. The
+table SHALL name the list that filters it and SHALL give a control that
+removes the filter.
+
+#### Scenario: Filter by a list
+- **WHEN** the visitor activates "Filter the table" on a list that 9 subnets pass
+- **THEN** the table shows those 9 subnets and names the list
+
+### Requirement: A screener figure has a mark of its size
+Above the phone width each figure of the table, but the price and the
+flag count, SHALL have a mark under it that shows its size on a scale
+fixed for its column. A price change and the flow SHALL run from a
+middle line, right for a rise and left for a fall. The gate ratio SHALL
+be a dot against a line at the gate bar. The owner share mark SHALL
+have lines at 18% and 33% and SHALL take the warning's colour from 33%.
+An absent figure SHALL have no mark. A mark SHALL be hidden from
+assistive technology and SHALL NOT move.
+
+#### Scenario: A fall
+- **WHEN** a row's 7-day change is negative
+- **THEN** its mark runs left from the middle line, in the down colour
+
+#### Scenario: An absent figure
+- **WHEN** a figure of a row is absent
+- **THEN** the cell shows a dash and no mark
 
 ### Requirement: A screener row names its subnet and its set flags
 The subnet cell of a row SHALL show the netuid, the name and the set
@@ -121,6 +181,17 @@ SHALL list the one that states the figures.
 #### Scenario: One fact, two entries
 - **WHEN** a subnet has "owner share rose from 18% to 33%" and the flag "owner share above 18%" set in the same pass
 - **THEN** the list shows the first entry only
+
+### Requirement: The change list has one entry per subnet
+The change list SHALL show one entry for each subnet that changed, with
+a line for each of its changes. The subnets with a change that raises
+the owner warning SHALL stand first, with that line first; the rest
+SHALL follow by netuid. The page SHALL state the count of changes and
+the count of subnets.
+
+#### Scenario: Two changes on one subnet
+- **WHEN** a subnet's owner changed and its owner share rose to 33% in the same pass
+- **THEN** the list holds one entry for that subnet with two lines, the owner share first
 
 ### Requirement: The screener has shortlists
 The page SHALL show shortlists above the change list. Each shortlist

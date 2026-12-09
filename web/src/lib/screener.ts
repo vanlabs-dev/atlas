@@ -265,6 +265,32 @@ export function listedChanges(changes: ScreenerChange[]): ScreenerChange[] {
 /** The name on show. An owner can leave it unset, empty or blank on chain. */
 export const subnetName = (name: string | null): string => name?.trim() || "unnamed";
 
+/** The listed changes of one subnet. */
+export interface ChangeGroup {
+  netuid: number;
+  name: string | null;
+  entries: ScreenerChange[];
+  /** One of the entries is the owner share rising to the warning bound. */
+  warns: boolean;
+}
+
+/**
+ * The change list as one entry per subnet: the subnets with a warning entry first, then by
+ * netuid. Inside a subnet the warning entry leads; the rest keep the board's order.
+ */
+export function groupChanges(changes: ScreenerChange[]): ChangeGroup[] {
+  const groups = new Map<number, ChangeGroup>();
+  for (const c of listedChanges(changes)) {
+    const g = groups.get(c.netuid) ?? { netuid: c.netuid, name: c.name, entries: [], warns: false };
+    if (changeWarns(c)) {
+      g.entries.unshift(c);
+      g.warns = true;
+    } else g.entries.push(c);
+    groups.set(c.netuid, g);
+  }
+  return [...groups.values()].sort((x, y) => Number(y.warns) - Number(x.warns) || x.netuid - y.netuid);
+}
+
 /**
  * One change entry in words. No address, and no direction cue. `row` is the subnet's row in
  * this pass: a flag on a figure then states the reading now, not only the bound it crossed.
@@ -301,44 +327,50 @@ export function changeText(c: ScreenerChange, row?: ScreenerRow | null): string 
 
 export type ColumnId = "subnet" | "flags" | FigureKey;
 
-export type ColumnGroupId = "market" | "trades" | "supply" | "exit";
-
-/** The four groups the 14 figure columns stand in, left to right. A shaded group has a tone behind it. */
-export const COLUMN_GROUPS: { id: ColumnGroupId; title: string; shade: boolean }[] = [
-  { id: "market", title: "Market", shade: false },
-  { id: "trades", title: "Trades and flow", shade: true },
-  { id: "supply", title: "Supply and gate", shade: false },
-  { id: "exit", title: "Dissolution, locks, flags", shade: true },
-];
+export type ViewId = "market" | "trading" | "risk";
 
 export interface Column {
   id: ColumnId;
-  /** The group of a figure column; the subnet column has none. */
-  group: ColumnGroupId | null;
-  /** The header; short, since 15 columns share the row. */
   label: string;
   /** What the header means, for the title and the phone panel. */
   hint: string;
 }
 
-/** The 15 columns (design D7). Every other figure is in the detail panel only. */
+/**
+ * Every column the table can show: the subnet, 15 figures and the flag count. One view shows
+ * six of them (design D9), so a figure has room for its mark and a name is not cut. Every
+ * other figure is in the detail panel only.
+ */
 export const COLUMNS: Column[] = [
-  { id: "subnet", group: null, label: "Subnet", hint: "Subnet number and name" },
-  { id: "poolTao", group: "market", label: "Pool TAO", hint: "TAO in the subnet's pool" },
-  { id: "alphaPrice", group: "market", label: "Price", hint: "Alpha price in TAO, from the pool reserves" },
-  { id: "change7dPct", group: "market", label: "7 d", hint: "Price change over 7 days" },
-  { id: "change30dPct", group: "market", label: "30 d", hint: "Price change over 30 days" },
-  { id: "drawdownPct", group: "market", label: "From high", hint: "Price below the highest daily price of the last 90 days" },
-  { id: "buy100Pct", group: "trades", label: "Buy 100", hint: "Price impact of buying 100 TAO of alpha" },
-  { id: "sell100Pct", group: "trades", label: "Sell 100", hint: "Price impact of selling 100 TAO of alpha" },
-  { id: "flow7dPct", group: "trades", label: "Flow 7 d", hint: "Estimate: pool TAO change over 7 days less what the chain added, as a share of the pool" },
-  { id: "sellSupplyPct", group: "supply", label: "Sell supply", hint: "Alpha emitted a day to liquid classes, valued in TAO, as a share of the pool" },
-  { id: "chainBuysPct", group: "supply", label: "Chain buys", hint: "Estimate: TAO a day the chain spends buying alpha, as a share of the pool" },
-  { id: "gateRatio", group: "supply", label: "Gate", hint: "Demand share over the emission gate bar; above 1 is over the bar" },
-  { id: "liquidationRatio", group: "exit", label: "Liquidation", hint: "TAO per alpha on dissolution over the price" },
-  { id: "lockedPct", group: "exit", label: "Locked", hint: "Locked alpha as a share of circulating alpha" },
-  { id: "flags", group: "exit", label: "Flags", hint: "Count of set flags" },
+  { id: "subnet", label: "Subnet", hint: "Subnet number and name" },
+  { id: "poolTao", label: "Pool TAO", hint: "TAO in the subnet's pool" },
+  { id: "alphaPrice", label: "Price", hint: "Alpha price in TAO, from the pool reserves" },
+  { id: "change7dPct", label: "7 d", hint: "Price change over 7 days" },
+  { id: "change30dPct", label: "30 d", hint: "Price change over 30 days" },
+  { id: "drawdownPct", label: "From 90-day high", hint: "Price below the highest daily price of the last 90 days" },
+  { id: "buy100Pct", label: "Buy 100 TAO", hint: "Price impact of buying 100 TAO of alpha" },
+  { id: "sell100Pct", label: "Sell 100 TAO", hint: "Price impact of selling 100 TAO of alpha" },
+  { id: "flow7dPct", label: "Flow 7 d", hint: "Estimate: pool TAO change over 7 days less what the chain added, as a share of the pool" },
+  { id: "sellSupplyPct", label: "Sell supply", hint: "Alpha emitted a day to liquid classes, valued in TAO, as a share of the pool" },
+  { id: "chainBuysPct", label: "Chain buys", hint: "Estimate: TAO a day the chain spends buying alpha, as a share of the pool" },
+  { id: "gateRatio", label: "Times the gate bar", hint: "Demand share over the emission gate bar; above 1 is over the bar" },
+  { id: "ownerSharePct", label: "Owner share", hint: "The owner's share of the subnet's emission; the chain's default is 18%, and 33% or more carries the warning" },
+  { id: "minerBurnPct", label: "Miner burn", hint: "Share of miner emission the subnet burns" },
+  { id: "lockedPct", label: "Locked", hint: "Locked alpha as a share of circulating alpha" },
+  { id: "liquidationRatio", label: "Liquidation", hint: "TAO per alpha on dissolution over the price" },
+  { id: "flags", label: "Flags", hint: "Count of set flags" },
 ];
+
+/** The three views. A view shows the subnet and its six columns, in the order of COLUMNS. */
+export const VIEWS: { id: ViewId; title: string; columns: ColumnId[] }[] = [
+  { id: "market", title: "Market", columns: ["poolTao", "alphaPrice", "change7dPct", "change30dPct", "drawdownPct", "lockedPct"] },
+  { id: "trading", title: "Trading", columns: ["poolTao", "buy100Pct", "sell100Pct", "flow7dPct", "sellSupplyPct", "chainBuysPct"] },
+  { id: "risk", title: "Risk", columns: ["gateRatio", "ownerSharePct", "minerBurnPct", "lockedPct", "liquidationRatio", "flags"] },
+];
+
+const VIEW = new Map(VIEWS.map((v) => [v.id, v]));
+/** Whether a view shows a column. The subnet is in every view. */
+export const inView = (view: ViewId, column: ColumnId): boolean => column === "subnet" || VIEW.get(view)!.columns.includes(column);
 
 /** The value a column sorts by: the netuid, the count of set flags, or the figure. Null is absent. */
 export function sortValue(row: ScreenerRow, column: ColumnId): number | null {
@@ -391,6 +423,143 @@ export function sortRows(rows: ScreenerRow[], state: SortState): ScreenerRow[] {
     if (x === null || y === null) return x === y ? a.netuid - b.netuid : x === null ? 1 : -1;
     return x === y ? a.netuid - b.netuid : sign * (x - y);
   });
+}
+
+// ---------- state machine: the view ----------
+
+/**
+ * The view on show and the sort, held together so the column in order is always on screen.
+ * In the DOM: data-view on the table, beside data-sort.
+ */
+export interface TableState {
+  view: ViewId;
+  sort: SortState;
+}
+
+export const FIRST_TABLE: TableState = { view: "market", sort: FIRST_SORT };
+
+/** The table after a column is activated (a header, or the phone's order control): a column of another view brings its view. */
+export function pickColumn(state: TableState, column: ColumnId): TableState {
+  const view = inView(state.view, column) ? state.view : VIEWS.find((v) => v.columns.includes(column))!.id;
+  return { view, sort: sortStep(state.sort, column) };
+}
+
+/** The table after a view is chosen: the sort holds when the view shows its column, else the view's first column leads. */
+export function pickView(state: TableState, view: ViewId): TableState {
+  if (inView(view, state.sort.column)) return { view, sort: state.sort };
+  return { view, sort: { column: VIEW.get(view)!.columns[0]!, dir: "desc" } };
+}
+
+// ---------- the filters ----------
+
+export type FilterId = "no-warning" | "over-gate" | "pool" | "up-7d" | "no-flags";
+
+/** The pool floor of the pool filter and of the shortlists that use one. */
+export const POOL_FLOOR_TAO = 1000;
+
+/** Five tests a visitor can switch on. Each is a fact of the row, stated in its label. A row with the figure absent does not pass. */
+export const FILTERS: { id: FilterId; label: string; pass: (row: ScreenerRow) => boolean }[] = [
+  { id: "no-warning", label: "No warning", pass: (r) => ownerWarning(r) === null },
+  { id: "over-gate", label: "Over the gate bar", pass: (r) => r.gateRatio !== null && r.gateRatio >= 1 },
+  { id: "pool", label: `Pool ${num(POOL_FLOOR_TAO)} TAO or more`, pass: (r) => r.poolTao !== null && r.poolTao >= POOL_FLOOR_TAO },
+  { id: "up-7d", label: "Up in 7 days", pass: (r) => r.change7dPct !== null && r.change7dPct > 0 },
+  { id: "no-flags", label: "No flags", pass: (r) => flagCount(r) === 0 },
+];
+
+/** What the visitor asked the table to show. In the DOM: data-screen on the table wrapper, aria-pressed on each filter. */
+export interface Screen {
+  /** Search words, as typed. */
+  query: string;
+  filters: ReadonlySet<FilterId>;
+}
+
+export const NO_SCREEN: Screen = { query: "", filters: new Set() };
+
+/** A subnet matches a search by its number or by a part of its name, in any case. */
+export function matches(row: ScreenerRow, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return /^\d+$/.test(q) ? String(row.netuid).startsWith(q) || subnetName(row.name).toLowerCase().includes(q) : subnetName(row.name).toLowerCase().includes(q);
+}
+
+/**
+ * The rows the table shows: those that match the search, pass every filter that is on, and
+ * pass the shortlist's test when one is chosen. `keep` is a subnet a link named: it stays,
+ * since the visitor asked for it.
+ */
+export function screenRows(rows: ScreenerRow[], screen: Screen, inList: ((row: ScreenerRow) => boolean) | null = null, keep: number | null = null): ScreenerRow[] {
+  const on = FILTERS.filter((f) => screen.filters.has(f.id));
+  return rows.filter((r) => r.netuid === keep || (matches(r, screen.query) && on.every((f) => f.pass(r)) && (inList === null || inList(r))));
+}
+
+export function toggleFilter(screen: Screen, id: FilterId): Screen {
+  const filters = new Set(screen.filters);
+  if (!filters.delete(id)) filters.add(id);
+  return { ...screen, filters };
+}
+
+// ---------- the marks ----------
+
+/**
+ * The mark under a figure: its size at a glance. A fixed scale for each column, so a bar means
+ * the same in every pass. A mark is drawn from the figure and adds no fact.
+ *
+ * bar:    a length from 0 to 100.
+ * change: a length from the middle, to the right for a rise and to the left for a fall.
+ * gate:   a dot against the gate bar's line at the middle; `under` is below the bar.
+ * share:  a length with fixed lines on it (owner share: 18% and 33%; miner burn: 50%).
+ */
+export type Mark =
+  | { kind: "bar"; pct: number }
+  | { kind: "change"; pct: number; side: "up" | "down" | "none" }
+  | { kind: "gate"; at: number; under: boolean }
+  | { kind: "share"; pct: number; lines: number[]; warn: boolean };
+
+const clamp = (v: number, max = 100) => Math.max(0, Math.min(max, v));
+const bar = (v: number, full: number): Mark => ({ kind: "bar", pct: clamp((100 * v) / full) });
+const twoWay = (v: number, span: number): Mark => ({ kind: "change", pct: clamp((50 * Math.abs(v)) / span, 50), side: Math.abs(v) < 0.05 ? "none" : v > 0 ? "up" : "down" });
+
+/** The largest pool on the board: the pool bar's full length. */
+export const poolScale = (rows: ScreenerRow[]): number => Math.max(1, ...rows.map((r) => r.poolTao ?? 0));
+
+/** A column's mark for a row, or null when the column has none or the figure is absent. */
+export function mark(row: ScreenerRow, column: ColumnId, poolMax: number): Mark | null {
+  if (column === "subnet" || column === "flags" || column === "alphaPrice") return null;
+  const v = row[column];
+  if (v === null) return null;
+  switch (column) {
+    case "poolTao":
+      // A square root: the largest pools are 30 times the median, and a plain length would leave most bars empty.
+      return { kind: "bar", pct: clamp(100 * Math.sqrt(Math.max(0, v) / poolMax)) };
+    case "change7dPct":
+    case "flow7dPct":
+      return twoWay(v, 20);
+    case "change30dPct":
+      return twoWay(v, 50);
+    case "drawdownPct":
+      return bar(-v, 100);
+    case "buy100Pct":
+    case "sell100Pct":
+      // A square root on a 10% span: most pools move under 1% on 100 TAO, and the thin ones move 10% or more.
+      return { kind: "bar", pct: clamp(100 * Math.sqrt(Math.max(0, v) / 10)) };
+    case "sellSupplyPct":
+      return bar(v, 2);
+    case "chainBuysPct":
+      return bar(v, 1);
+    case "liquidationRatio":
+      return bar(v, 4);
+    case "lockedPct":
+      return bar(v, 100);
+    case "gateRatio":
+      // A log scale about the bar: 1 is the middle, 25 times the bar is the right end.
+      return { kind: "gate", at: clamp(50 + 36 * Math.log10(Math.max(v, 0.04))), under: v < 1 };
+    case "ownerSharePct":
+      return { kind: "share", pct: clamp(2 * v), lines: [36, 66], warn: v >= OWNER_SHARE_WARN_PCT };
+    case "minerBurnPct":
+      return { kind: "share", pct: clamp(v), lines: [50], warn: false };
+    default:
+      return null;
+  }
 }
 
 // ---------- percentile ----------

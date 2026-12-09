@@ -88,16 +88,27 @@ recomputes it on load.
 the `screener` board (`src/data/screener.ts`). The figures and their
 rules are in `docs/screener-metrics.md` at the repository root; the page
 computes nothing but the order of the rows, each figure's percentile,
-which rows pass a shortlist's test, and each figure's place among the
-subnets.
+which rows pass a shortlist's test, a filter or a search, each figure's
+place among the subnets, and the length of each mark.
 
 - `src/lib/screener.ts` holds every word and rule of the page as pure
-  functions with tests (`tests/screener.test.ts`): the 15 columns, the
-  figures of the panel with their source, the words for each absent
-  reason and each change kind, the sort and the open row.
-- `src/components/boards/screener-table.tsx` is the table's client
-  component. It sends two events (a header was activated, a row was
-  activated) and renders the state.
+  functions with tests (`tests/screener.test.ts`): the 17 columns and
+  the three views of six (`COLUMNS`, `VIEWS`), the figures of the panel
+  with their source, the words for each absent reason and each change
+  kind, the sort, the view, the filters, the search, the marks and the
+  open row.
+- `src/components/boards/screener-board.tsx` holds the one choice the
+  shortlists and the table share: the list whose test filters the
+  table. `screener-table.tsx` is the table's client component: the
+  tools (search, filters, views), the rows with their marks, and the
+  panel. It renders the state and keeps no rule of its own.
+- To add a column, add it to `COLUMNS`, put it in a view in `VIEWS`
+  (six columns a view, in the order of `COLUMNS`), and give it a scale
+  in `mark` or leave it without one. To add a filter, add it to
+  `FILTERS`: its label must state its test.
+- A mark is a fixed scale for each column (`mark`), so a length means
+  the same in every pass. The pool's scale is the one that reads the
+  board: its full length is the largest pool (`poolScale`).
 - `src/lib/shortlists.ts` holds the shortlists as pure functions with
   tests (`tests/shortlists.test.ts`): the four tests with their bounds
   (`SHORTLISTS`), the rows that pass (`shortlistRows`), what stands out
@@ -119,7 +130,8 @@ subnets.
   line that says what the dot means (`src/components/warn-dot.tsx`).
 - A flag on a figure states the reading: `flagReading`, `flagWords`
   and `changeText(change, row)`. `listedChanges` drops a flag entry
-  that repeats another entry of the same subnet.
+  that repeats another entry of the same subnet, and `groupChanges`
+  gives the page one entry per subnet, the warned first.
 - The page shows no score or rating of a subnet, no order of subnets
   other than by one figure, and no buy or sell label.
   `tests/served/payload.test.ts` checks the built page for both, and
@@ -153,6 +165,8 @@ the DOM so a person, a test or an agent can read it.
 | Count-up figure | resting on the final value, counting | `src/components/home/reveal.tsx` (`CountUp`) | the figure's text |
 | Fleet tier tab | source `default`, `link`, `visitor` | `src/state/fleet-filter.ts` | `[data-filter]`, `[data-filter-source]`, `tr[data-linked]` |
 | Screener sort | a column and `asc` or `desc`; first `poolTao:desc` | `src/lib/screener.ts` (`sortStep`: the same column flips, another starts largest first; `sortRows`: absent last, ties by netuid) | `table[data-sort]`, `th[aria-sort]` |
+| Screener view | `market`, `trading` or `risk`, held with the sort; first `market` | `src/lib/screener.ts` (`pickView`: the sort holds when the view shows its column, else the view's first column leads; `pickColumn`: a column of another view brings its view) | `table[data-view]`, `aria-pressed` on each view button, `[data-off]` on the columns out of view |
+| Screener filters | a search text, a set of the five tests, and one shortlist or none | `src/lib/screener.ts` (`screenRows`, `matches`, `toggleFilter`; a linked subnet stays in), `src/lib/shortlists.ts` (`inShortlist`) | `aria-pressed` on each `[data-filter]`, `[data-list-chip]`, `.screener-section[data-list-filter]`, `.screener-bleed[data-shown]`, `[data-rows-none]` |
 | Screener open row | one netuid or none; source `none`, `link`, `visitor` | `src/lib/screener.ts` (`openRow`: `/screener#sn-64` opens a row, the newer of the link and the visitor's last action wins; `toggleRow`) | `.screener-bleed[data-open]`, `[data-open-source]`, `aria-expanded` on each row's button, `tr[data-panel]` |
 | Screener shortlist entry | one entry (`list:netuid`) or none | `src/lib/shortlists.ts` (`toggleEntry`: the same entry closes, another replaces it; a list cut back to its first 4 closes its entry) | `.shortlists[data-open]`, `aria-expanded` on each entry, `[data-why]`; `[data-list][data-pass]`, `[data-all]` |
 | Mining scan filter | `all`, `possible`, `needs-gpu`, `other` | `src/lib/mining.ts` (`inMiningFilter`) | `[data-filter]` |
@@ -185,6 +199,7 @@ are a strip that moves the camera. All of it is CSS on one markup, so a
 link to a row works at any width. The screener's list shows the name,
 the 7 day change and the flag count; a native select orders it, since
 the header row is not on screen, and a tapped row opens the same panel.
+The search and the five tests work there too; the views do not show.
 
 ## Security headers
 

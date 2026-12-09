@@ -6,11 +6,13 @@ import type { ScreenerNetwork, ScreenerRow } from "@/data/types";
 import { num, polarity } from "@/lib/format";
 import {
   COLUMNS,
-  COLUMN_GROUPS,
   FIGURES,
-  FIRST_SORT,
+  FILTERS,
+  FIRST_TABLE,
   FLAGS,
   GROUPS,
+  NO_SCREEN,
+  VIEWS,
   ariaSort,
   cellText,
   figure,
@@ -18,22 +20,33 @@ import {
   flagCount,
   flagReading,
   flagWords,
+  inView,
+  mark,
   openRow,
   ordinal,
   ownerWarning,
+  pickColumn,
+  pickView,
+  poolScale,
   reasonText,
   rowPercentile,
+  screenRows,
   sortAttr,
   sortRows,
-  sortStep,
   subnetName,
+  toggleFilter,
   toggleRow,
   type Column,
   type ColumnId,
   type FigureGroup,
+  type Mark,
   type OpenChoice,
+  type Screen,
   type SortState,
+  type TableState,
+  type ViewId,
 } from "@/lib/screener";
+import { inShortlist, shortlist } from "@/lib/shortlists";
 
 const subscribeHash = (cb: () => void) => {
   window.addEventListener("hashchange", cb);
@@ -97,6 +110,12 @@ function Detail({ row, rows, network }: { row: ScreenerRow; rows: ScreenerRow[];
                   </dt>
                   <dd className="num text-right">
                     <span className={f.polar ? polarity(value) : ""}>{figureText(row, f.key)}</span>
+                    {/* Where the figure stands among the subnets that have it: the dot's place on the line. */}
+                    {rank === null ? null : (
+                      <span className="rank-track" aria-hidden="true" data-rank={rank}>
+                        <b style={{ left: `${rank}%` }} />
+                      </span>
+                    )}
                     <span className="block text-small text-ink-3">
                       {value === null ? reasonText(reason ?? "input-missing", f.days) : `${ordinal(rank ?? 0)} percentile`}
                     </span>
@@ -143,18 +162,49 @@ function Detail({ row, rows, network }: { row: ScreenerRow; rows: ScreenerRow[];
   );
 }
 
-const th = "px-2.5 pb-3 align-bottom text-small font-normal text-ink-3";
-/** The subnet column, then each group with the count of its columns. */
-const GROUP_SPANS = COLUMN_GROUPS.map((g) => ({ ...g, span: COLUMNS.filter((c) => c.group === g.id).length }));
-const SHADED = new Set(COLUMN_GROUPS.filter((g) => g.shade).map((g) => g.id));
-const shade = (column: Column) => (column.group && SHADED.has(column.group) ? "" : undefined);
-const td = "whitespace-nowrap border-t border-rule px-2.5 py-3.5 align-middle"; // taste-skill-ignore: rules only in real tables (DESIGN.md)
+const th = "px-3.5 pb-3 align-bottom text-small font-normal text-ink-3";
+const td = "whitespace-nowrap border-t border-rule px-3.5 py-3 align-middle"; // taste-skill-ignore: rules only in real tables (DESIGN.md)
 
-function Header({ column, sort, onSort }: { column: Column; sort: SortState; onSort: () => void }) {
+/** The mark under a figure (src/lib/screener.ts, "the marks"). For the eye only: the figure is the text above it. */
+function MarkView({ m }: { m: Mark }) {
+  switch (m.kind) {
+    case "bar":
+      return (
+        <span className="mark" data-mark="bar" aria-hidden="true">
+          <i style={{ width: `${m.pct}%` }} />
+        </span>
+      );
+    case "change":
+      return (
+        <span className="mark" data-mark="change" aria-hidden="true">
+          <u style={{ left: "50%" }} />
+          {m.side === "none" ? null : <i data-side={m.side} style={m.side === "down" ? { left: "auto", right: "50%", width: `${m.pct}%` } : { left: "50%", width: `${m.pct}%` }} />}
+        </span>
+      );
+    case "gate":
+      return (
+        <span className="mark" data-mark="gate" aria-hidden="true">
+          <u style={{ left: "50%" }} />
+          <b data-under={m.under ? "" : undefined} style={{ left: `${m.at}%` }} />
+        </span>
+      );
+    case "share":
+      return (
+        <span className="mark" data-mark="share" aria-hidden="true">
+          <i data-warn={m.warn ? "" : undefined} style={{ width: `${m.pct}%` }} />
+          {m.lines.map((l) => (
+            <u key={l} style={{ left: `${l}%` }} />
+          ))}
+        </span>
+      );
+  }
+}
+
+function Header({ column, sort, off, onSort }: { column: Column; sort: SortState; off: boolean; onSort: () => void }) {
   const dir = ariaSort(sort, column.id);
   const first = column.id === "subnet";
   return (
-    <th role="columnheader" scope="col" aria-sort={dir} data-shade={shade(column)} className={`${th} ${first ? "text-left" : "text-right"}`}>
+    <th role="columnheader" scope="col" aria-sort={dir} data-off={off ? "" : undefined} className={`${th} ${first ? "text-left" : "text-right"}`}>
       <button type="button" title={column.hint} onClick={onSort} className={`sort ${dir ? "text-ink" : ""}`}>
         {column.label}
         {/* The mark keeps its room when the column is not the sort, so a re-sort moves nothing. */}
@@ -171,8 +221,22 @@ const STATUS_NOTE: Partial<Record<ScreenerRow["status"], string>> = {
   "chain-only": "Chain figures only",
 };
 
-export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network: ScreenerNetwork }) {
-  const [sort, setSort] = useState<SortState>(FIRST_SORT);
+export function ScreenerTable({
+  rows,
+  network,
+  list,
+  onClearList,
+}: {
+  rows: ScreenerRow[];
+  network: ScreenerNetwork;
+  /** The shortlist whose test filters the table, by id, or null. */
+  list: string | null;
+  onClearList: () => void;
+}) {
+  // The view and the sort move together, so the column in order is always on screen (src/lib/screener.ts).
+  const [state, setState] = useState<TableState>(FIRST_TABLE);
+  const { view, sort } = state;
+  const [screen, setScreen] = useState<Screen>(NO_SCREEN);
   // The one open panel is decided in src/lib/screener.ts from the hash (/screener#sn-64) and the
   // visitor's last action: the newer wins.
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
@@ -188,45 +252,96 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
     if (linked !== null) top.current?.querySelector(`[data-sn="${linked}"]`)?.scrollIntoView({ block: "start" });
   }, [linked]);
 
-  const shown = sortRows(rows, sort);
+  const chosen = shortlist(list);
+  // A subnet that a link named stays in the table whatever the filters say.
+  const shown = sortRows(screenRows(rows, screen, chosen ? (r) => inShortlist(chosen, r) : null, linked), sort);
+  const screened = screen.query.trim() !== "" || screen.filters.size > 0 || chosen !== null;
+  const poolMax = poolScale(rows);
+  const pick = (column: ColumnId) => setState((s) => pickColumn(s, column));
 
   return (
-    <div ref={top} className="screener-bleed" data-open={open ?? ""} data-open-source={source}>
+    <div ref={top} className="screener-bleed" data-open={open ?? ""} data-open-source={source} data-shown={shown.length}>
+      {/* What to show: a search, five tests with the count that pass each, the shortlist's test when one is chosen, and the view. */}
+      <div className="screener-tools">
+        <input
+          type="search"
+          className="tool-search"
+          placeholder="Name or number"
+          aria-label="Find a subnet by name or number"
+          value={screen.query}
+          onChange={(e) => setScreen((s) => ({ ...s, query: e.target.value }))}
+        />
+        <div className="tool-filters" role="group" aria-label="Show only">
+          {FILTERS.map((f) => (
+            <button key={f.id} type="button" className="tool-chip" data-filter={f.id} aria-pressed={screen.filters.has(f.id)} onClick={() => setScreen((s) => toggleFilter(s, f.id))}>
+              {f.label}
+              <span className="num">{num(rows.filter(f.pass).length)}</span>
+            </button>
+          ))}
+          {chosen ? (
+            <button type="button" className="tool-chip" data-list-chip={chosen.id} aria-pressed="true" onClick={onClearList}>
+              {chosen.title}
+              <span className="sr-only">, remove this filter</span>
+              <span aria-hidden="true">×</span>
+            </button>
+          ) : null}
+        </div>
+        <div className="tool-views" role="group" aria-label="Columns">
+          {VIEWS.map((v) => (
+            <button key={v.id} type="button" data-view={v.id} aria-pressed={v.id === view} onClick={() => setState((s) => pickView(s, v.id as ViewId))}>
+              {v.title}
+            </button>
+          ))}
+        </div>
+        <p className="tool-count" aria-live="polite">
+          <b className="num">{num(shown.length)}</b> of {num(rows.length)} subnets
+        </p>
+      </div>
       {/* On a phone the header row is not on screen, so the order is a native control. */}
       <div className="screener-order">
         <label htmlFor="screener-order">Order by</label>
-        <select id="screener-order" value={sort.column} onChange={(e) => setSort((s) => sortStep(s, e.target.value as ColumnId))}>
+        <select id="screener-order" value={sort.column} onChange={(e) => pick(e.target.value as ColumnId)}>
           {COLUMNS.map((c) => (
             <option key={c.id} value={c.id}>
               {c.label}
             </option>
           ))}
         </select>
-        <button type="button" onClick={() => setSort((s) => sortStep(s, s.column))}>
+        <button type="button" onClick={() => pick(sort.column)}>
           {sort.dir === "desc" ? "Largest first" : "Smallest first"}
         </button>
       </div>
       {/* A sideways swipe at the table's end stays in the table: it does not turn into the browser's back gesture. */}
       <div className="overflow-x-auto overscroll-x-contain max-sm:overflow-visible">
-        <table className="rowlist screener w-full border-collapse text-[15px]" role="table" data-sort={sortAttr(sort)}>
+        <table className="rowlist screener w-full border-collapse text-[15px]" role="table" data-sort={sortAttr(sort)} data-view={view}>
           <caption className="sr-only">One row per subnet. A row opens a panel with every figure of that subnet.</caption>
           <thead role="rowgroup">
-            {/* The group names are for the eye: each column's own header carries its meaning. */}
-            <tr aria-hidden="true" className="screener-groups">
-              <td />
-              {GROUP_SPANS.map((g) => (
-                <td key={g.id} colSpan={g.span} data-shade={g.shade ? "" : undefined}>
-                  {g.title}
-                </td>
-              ))}
-            </tr>
+            {/* Every column is in the table; the view decides which six are on show. */}
             <tr role="row">
               {COLUMNS.map((c) => (
-                <Header key={c.id} column={c} sort={sort} onSort={() => setSort((s) => sortStep(s, c.id))} />
+                <Header key={c.id} column={c} sort={sort} off={!inView(view, c.id)} onSort={() => pick(c.id)} />
               ))}
             </tr>
           </thead>
           <tbody role="rowgroup">
+            {shown.length === 0 ? (
+              <tr role="row" className="screener-none">
+                <td role="cell" colSpan={COLUMNS.length} data-rows-none="">
+                  No subnet passes {screened ? "this search and these filters" : "in this pass"}.{" "}
+                  {screened ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setScreen(NO_SCREEN);
+                        onClearList();
+                      }}
+                    >
+                      Show all {num(rows.length)}
+                    </button>
+                  ) : null}
+                </td>
+              </tr>
+            ) : null}
             {shown.map((r) => {
               const isOpen = open === r.netuid;
               const note = STATUS_NOTE[r.status];
@@ -278,9 +393,20 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
                       // The column the table is ordered by is in ink; the others step back. Colour only: a weight would move the columns on a re-sort.
                       const rest = c.id === sort.column ? "text-ink" : c.id === "flags" && !flags ? "text-ink-3" : "text-ink-2";
                       const tone = (f?.polar ? polarity(r[f.key]) : "") || rest;
+                      const m = mark(r, c.id, poolMax);
                       return (
-                        <td key={c.id} role="cell" data-cell="fig" data-col={c.id} data-label={c.label} data-shade={shade(c)} className={`${td} num text-right ${tone}`}>
+                        <td
+                          key={c.id}
+                          role="cell"
+                          data-cell="fig"
+                          data-col={c.id}
+                          data-label={c.label}
+                          data-off={inView(view, c.id) ? undefined : ""}
+                          data-sorted={c.id === sort.column ? "" : undefined}
+                          className={`${td} num text-right ${tone}`}
+                        >
                           {cellText(r, c.id)}
+                          {m ? <MarkView m={m} /> : null}
                         </td>
                       );
                     })}

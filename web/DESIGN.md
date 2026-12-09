@@ -277,11 +277,13 @@ Below md the site is its own composition, not the desktop squeezed.
   Its controls take `touch-action: manipulation` and their labels do
   not select on a long press; a subnet name does, since it is content.
 - Screener: the one exception to "every field stays". A row is the
-  name, the 7 day change and the flag count; the other 12 figures are
-  in the row's panel, one tap away. The order control is a native
-  select with a direction button, in one row that sticks to the top.
-  The shortlists are one list under the other, and an entry is 60px
-  tall.
+  name, the 7 day change and the flag count; every other figure is in
+  the row's panel, one tap away. The order control is a native select
+  with a direction button, in one row that sticks to the top; it stands
+  for the views, which a list has no use for. Above it are the search
+  (44px, 16px type) and the tests in one row that scrolls sideways
+  inside itself. A list row has no marks. The shortlists are one list
+  under the other, and an entry is 56px tall or more.
 
 ## Boards (mining, fleet, network, upgrades)
 
@@ -297,20 +299,36 @@ One page for two jobs: see which subnets pass a stated test, and
 compare every subnet on the same figures, then open one. It follows the
 board rules above, with these additions. The owner chose this look on
 2026-12-10 from two sets of renders
-(`docs/greenfield/subnet-screener/renders/`): the site's own devices,
-not charts, give the page its hierarchy.
+(`docs/greenfield/subnet-screener/renders/`): the site's own devices
+give the page its hierarchy. On the same day the owner approved six
+changes from a review render (`apply-review-proposal.html`), which the
+rules below hold: a small header, bars in the shortlists, one change
+entry per subnet, tools over the table, three views in place of 15
+columns, and a mark under each figure.
 
 - Order: title, one finding sentence, the data age (stale past 6
-  hours), the pass block, a strip of five network figures, the
+  hours), the pass block, a strip of six network figures, the
   shortlists, "Changed in 24 hours", then the table. No chart, no
   card, no pill.
+- The header is small. The screener is a screen to work in, so its
+  title is 28 to 34px (`BoardHeader compact`), not the boards' section
+  size, and the finding is 17px. The finding states the count of
+  warned subnets. The strip is one s1 surface of six cells split by
+  lines of the rule colour: a 13px label over a 26px figure over a 13px
+  note. The median 7-day change takes green or red; the others are ink.
+  At 1,600px the shortlists start on the first screen.
 - The shortlists are the page's inverted band, gutter to gutter, with
   the red underline: the same device as the home page's band, and the
   only one on this page. It holds four lists. Each list is a title,
   its test in one sentence, and the subnets that pass, largest first
-  by one figure: the netuid as a heavy figure, the name, then the
-  figure with a few words. A list shows 4 entries and the count that
-  pass; a text button shows them all. A list that no subnet passes
+  by one figure. An entry is a filled row (`--inv-s`): the netuid as a
+  heavy figure, the name over a few words, and the figure at the right.
+  The row's fill (`--inv-s2`) is as wide as the figure against the
+  list's first entry, which is full. A press, a hover and the open
+  entry take a line around the row, never a tone: the tone is the
+  figure. A list shows 4 entries and the count that pass; a text button
+  shows them all, and "Filter the table" shows the list's subnets in
+  the table below and brings it into view. A list that no subnet passes
   says so. The titles and the tests of one line of lists share their
   rows, so the entries start level.
 - A shortlist entry is one control. It opens "What stands out" under
@@ -322,29 +340,56 @@ not charts, give the page its hierarchy.
 - A list is one test on the board's own figures. No list and no
   column combines figures into one number, and no title uses a word
   of advice (the served-page test holds the word list).
-- The table is the page. 15 columns fit at 1,600px with no sideways
-  scroll, so the table runs past the 1,600px measure to the page
-  gutter. Below that width it scrolls inside itself and the subnet
+- The table is the page, in three views (`VIEWS`). Market, Trading and
+  Risk each show the subnet and six figures; the table's markup holds
+  all 17 columns and the view hides the rest. Six columns leave room
+  for 15px figures, a mark under each, a name that is not cut and the
+  flag words whole. From 1,280px the subnet column takes 38% of the
+  width; narrower, the table scrolls inside itself and the subnet
   column sticks. A name longer than its column ends in an ellipsis; the
   open row and the change list show it whole. A subnet with no name, or
-  a blank one, reads "unnamed".
+  a blank one, reads "unnamed". The view and the sort move together: a
+  view that does not show the sorted column orders by its own first
+  column, largest first.
+- The tools stand over the table: a search by name or number, five
+  tests as toggles with the count that pass each ("No warning", "Over
+  the gate bar", "Pool 1,000 TAO or more", "Up in 7 days", "No flags"),
+  a chip for the shortlist whose test is on, the three views as text
+  tabs with the accent line, and "N of M subnets". A toggle that is on
+  is an inverted block. A test is a fact of the row, stated in its
+  label; none is a judgement. From 1,280px the tools stick to the top
+  while the rows scroll; narrower they would take a third of the
+  screen, so they scroll away. A search or a set of tests that no
+  subnet passes is a sentence with a way back, never an empty table. A
+  subnet that a link names stays in the table whatever the tests say.
 - Figures: tabular numerals, right-aligned, fixed decimals per column
   so the points line up (`0.10%`, never `0.1%`). A header label ends
   where its figures end; the sort mark sits before it and keeps its
   room, so a re-sort moves nothing.
 - The table's hierarchy. The subnet cell is the netuid as a heavy
   figure, the name in semibold, and the set flags in words under it
-  ("no flags" when none is set). The 14 figure columns stand in four
-  named groups (Market; Trades and flow; Supply and gate; Dissolution,
-  locks, flags); every second group has the s1 tone behind it, s2 on
-  the row under the pointer. The column in order has the accent tab
-  line under its label and its figures in ink; the other figures are
-  ink 2. The order changes colour only, never weight, so a re-sort
-  moves no column.
+  ("no flags" when none is set). The column in order has the accent tab
+  line under its label, its figures in ink and its marks in ink; the
+  other figures are ink 2 and their marks ink 3. The order changes
+  colour only, never weight, so a re-sort moves no column.
+- The marks (`mark` in `src/lib/screener.ts`). Under each figure is a
+  line 96px by 4px that shows its size, on a scale fixed per column so
+  a length means the same in every pass. Pool TAO and the two 100 TAO
+  trades are a length on a square root. A price change and the flow
+  run from a middle line, right for a rise and left for a fall (the
+  half is 20% for 7 days and the flow, 50% for 30 days). The drop from
+  the high and the locked share are a length of 100%. The gate ratio is
+  a dot on a log scale against a line at 1, hollow under the bar. Owner
+  share has lines at 18% and 33%; miner burn has one at 50%. The price
+  and the flag count have no mark, and an absent figure has none. A
+  mark is drawn from its figure and adds no fact: it is hidden from a
+  screen reader, and it never moves.
 - Colour: only the price changes take green and red, by the same rule
   as the other boards; on the band they take `--inv-up` and
   `--inv-down`, which read on its ground. Every other figure is ink.
-  The page gives no score, no rating and no buy or sell label.
+  A mark follows its figure: a change mark is green or red, the owner
+  share mark is the warning's red from 33%, every other mark is
+  neutral. The page gives no score, no rating and no buy or sell label.
 - One warning (owner, 2026-12-10). A subnet whose owner takes 33% or
   more of its emission is marked as bad, and it is in no shortlist; the
   band says how many subnets that leaves out. On the screener the words
@@ -382,11 +427,15 @@ not charts, give the page its hierarchy.
   pressed s2, open s1); the button in the subnet cell carries
   `aria-expanded` for the keyboard. One panel is open at a time, under
   its row: eight groups, each with its source, its block and every
-  figure's percentile among subnets. Percentiles are words in ink-3,
-  not bars.
-- The change list is text: netuid, name, what changed. An entry is a
-  link to its row. With no comparison pass the section says that
-  changes cannot be listed; it never reads as "nothing changed".
+  figure's percentile among subnets. A percentile is a dot on a 120px
+  line, with the words in ink-3 under it.
+- The change list is text, one entry per subnet (`groupChanges`): the
+  netuid, the name, then a line for each change. The subnets with a
+  warning entry stand first and that line leads, in the warning's red;
+  the rest follow by netuid. The line over the list counts both: "12
+  changes on 10 subnets". An entry is a link to its row. With no
+  comparison pass the section says that changes cannot be listed; it
+  never reads as "nothing changed".
 - Motion, two items and the warning dot's ring. The change list arrives once: the first four
   entries rise 6px in turn with shrinking gaps (0, 40, 70, 90ms) and the
   rest land together at 100ms, 200ms each, all inside 300ms. A panel
@@ -394,7 +443,7 @@ not charts, give the page its hierarchy.
   its row; its groups do not stagger. A panel opened with the keyboard
   or by a link is there at once, and closing is instant. A sort never
   animates: it is the most repeated action on the page. A shortlist
-  entry does not animate either. Reduced motion shows every finished
+  entry, a view, a filter and a mark do not animate either. Reduced motion shows every finished
   state at once.
 
 ## Checks to keep
@@ -408,8 +457,12 @@ the inspector also takes `--allow covered-text` (see the rules relaxed).
 `npm run check:browser` covers the state machines in a real browser:
 the stage mode on a phone, a tablet that turns, reduced motion and a
 desktop; the lead panel cycle; links into the fleet board; the filter
-keys; what the phone's bars pass over; and the screener (15 columns at
-1,600px, the sort by mouse and keyboard, two rows opened in turn, a
+keys; what the phone's bars pass over; and the screener (the Market
+view's seven columns at 1,600px, the small header and its strip, the
+sort by mouse and keyboard, the three views and the sort that follows
+them, the marks in Market and Risk, a filter, two filters, a search
+with and without a match, the tools that stick, a shortlist as a
+filter of the table, an entry's fill, two rows opened in turn, a
 link to a row, the four shortlists, an entry opened by mouse and
 keyboard, the whole list on request, the entry's link to its row, the
 owner share warning on its rows at 1,600px and 390px, no warned subnet

@@ -232,8 +232,11 @@ try {
   await sc.goto(base + "/screener", { settleMs: 2000 });
   const shape = await sc.eval(() => ({
     cols: document.querySelectorAll("table.screener th[role=columnheader]").length,
-    groups: [...document.querySelectorAll("table.screener .screener-groups td[colspan]")].map((x) => x.colSpan).join(),
+    view: document.querySelector("table.screener").dataset.view,
     shownCols: [...document.querySelectorAll("table.screener th[role=columnheader]")].filter((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.left >= 0 && b.right <= innerWidth + 1; }).length,
+    strip: document.querySelectorAll(".strip > div").length,
+    titlePx: parseFloat(getComputedStyle(document.querySelector("h1")).fontSize),
+    bandTop: Math.round(document.querySelector(".shortlists").getBoundingClientRect().top + scrollY),
     rows: document.querySelectorAll("table.screener [data-sn]").length,
     order: getComputedStyle(document.querySelector(".screener-order")).display,
     block: document.querySelector("[data-pass-block]")?.dataset.passBlock,
@@ -242,7 +245,8 @@ try {
     testBoard: !!document.querySelector('table.screener [data-status="conflicting"]') && document.querySelectorAll("table.screener [data-sn]").length === 160,
   }));
   let t = await table(sc);
-  check("screener 1,600px: 15 columns on screen, a row per subnet, no sideways page scroll", shape.cols === 15 && shape.shownCols === 15 && shape.groups === "5,3,3,3" && shape.rows > 100 && t.overflowX <= 0 && shape.order === "none", JSON.stringify({ ...shape, overflowX: t.overflowX }));
+  check("screener 1,600px: the Market view shows the subnet and six of the 17 columns, a row per subnet, no sideways page scroll", shape.cols === 17 && shape.shownCols === 7 && shape.view === "market" && shape.rows > 100 && t.overflowX <= 0 && shape.order === "none", JSON.stringify({ ...shape, overflowX: t.overflowX }));
+  check("screener 1,600px: a small title and a strip of six figures, so the shortlists start on the first screen", shape.titlePx <= 34 && shape.strip === 6 && shape.bandTop < 1000, JSON.stringify({ titlePx: shape.titlePx, strip: shape.strip, bandTop: shape.bandTop }));
   check("screener: the pass block and the data age are stated", /^\d+$/.test(shape.block ?? "") && !!shape.age, JSON.stringify(shape));
   check("screener: first order is the largest pool, no row open", t.sort === "poolTao:desc" && t.aria === "Pool TAO:descending" && t.open === "" && t.panels.length === 0, JSON.stringify(t));
 
@@ -261,6 +265,104 @@ try {
   check("screener sort, keyboard: Enter on a focused header orders by it and keeps the focus", t.sort === "subnet:asc" && t.aria === "Subnet:ascending" && focused === "Subnet", JSON.stringify({ ...t, focused }));
   const ordered = await sc.eval(() => { const n = [...document.querySelectorAll("table.screener [data-sn]")].map((r) => +r.dataset.sn); return n.every((v, i) => i === 0 || n[i - 1] < v); });
   check("screener sort: the rows follow the stated order", ordered);
+
+  // the views, the marks, the filters and the search (README, "State machines": view, filters)
+  const tools = (p) => p.eval(() => {
+    const tb = document.querySelector("table.screener");
+    const rows = [...tb.querySelectorAll("[data-sn]")];
+    return {
+      view: tb.dataset.view, sort: tb.dataset.sort,
+      cols: [...tb.querySelectorAll("th[role=columnheader]")].filter((x) => x.getBoundingClientRect().width > 0).map((x) => x.textContent.trim()).join("|"),
+      viewOn: [...document.querySelectorAll(".tool-views [aria-pressed=true]")].map((x) => x.dataset.view).join(),
+      filtersOn: [...document.querySelectorAll(".tool-filters [data-filter][aria-pressed=true]")].map((x) => x.dataset.filter).join(),
+      counts: Object.fromEntries([...document.querySelectorAll(".tool-filters [data-filter]")].map((x) => [x.dataset.filter, +x.querySelector(".num").textContent.replace(/,/g, "")])),
+      chip: document.querySelector("[data-list-chip]")?.dataset.listChip ?? "",
+      rows: rows.length, warnRows: rows.filter((r) => r.hasAttribute("data-warn")).length,
+      shown: +document.querySelector(".screener-bleed").dataset.shown,
+      count: document.querySelector(".tool-count").textContent.trim(),
+      query: document.querySelector(".tool-search").value,
+      none: !!tb.querySelector("[data-rows-none]"),
+      names: rows.slice(0, 40).map((r) => r.querySelector(".row-name").textContent),
+      sevenDay: rows.map((r) => r.querySelector('[data-col="change7dPct"]').textContent.trim()),
+      toolsTop: Math.round(document.querySelector(".screener-tools").getBoundingClientRect().top),
+      moving: document.getAnimations().filter((a) => tb.contains(a.effect?.target) && !a.effect.target.matches(".warn-dot")).length,
+      overflowX: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  const type = async (p, text) => {
+    await p.eval((v) => { const i = document.querySelector(".tool-search"); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(i, v); i.dispatchEvent(new Event("input", { bubbles: true })); }, text);
+    await sleep(300);
+  };
+  const all = shape.rows;
+  await press(sc, '.tool-views [data-view="trading"]');
+  let v = await tools(sc);
+  check("screener view: Trading shows its six columns, keeps a sort that it shows, and moves nothing", v.view === "trading" && v.viewOn === "trading" && v.cols === "Subnet|Pool TAO|Buy 100 TAO|Sell 100 TAO|Flow 7 d|Sell supply|Chain buys" && v.sort === "subnet:asc" && v.moving === 0 && v.overflowX <= 0, JSON.stringify({ view: v.view, cols: v.cols, sort: v.sort, moving: v.moving }));
+  await press(sc, "table.screener th:nth-child(8) .sort");
+  await press(sc, '.tool-views [data-view="risk"]');
+  v = await tools(sc);
+  check("screener view: Risk shows its six columns, and the sort goes to its first when the sorted column is not in it", v.view === "risk" && v.cols === "Subnet|Times the gate bar|Owner share|Miner burn|Locked|Liquidation|Flags" && v.sort === "gateRatio:desc" && v.overflowX <= 0, JSON.stringify({ view: v.view, cols: v.cols, sort: v.sort }));
+  const riskMarks = await sc.eval(() => {
+    const probe = document.body.appendChild(document.createElement("i")); probe.style.color = "var(--down)"; const red = getComputedStyle(probe).color; probe.remove();
+    const owner = [...document.querySelectorAll('table.screener tr[data-sn] td[data-col="ownerSharePct"] .mark i')];
+    return {
+      lines: [...new Set([...document.querySelectorAll('table.screener td[data-col="ownerSharePct"] .mark')].map((m) => m.querySelectorAll("u").length))].join(),
+      redOnWarned: owner.filter((i) => i.closest("tr").hasAttribute("data-warn")).every((i) => getComputedStyle(i).backgroundColor === red),
+      redElsewhere: owner.filter((i) => !i.closest("tr").hasAttribute("data-warn") && getComputedStyle(i).backgroundColor === red).length,
+      gate: document.querySelectorAll('table.screener td[data-col="gateRatio"] .mark[data-mark="gate"] b').length,
+      gateFigures: [...document.querySelectorAll('table.screener td[data-col="gateRatio"]')].filter((c) => c.textContent.trim() !== "-").length,
+      hollow: [...document.querySelectorAll('table.screener td[data-col="gateRatio"] .mark b')].every((b) => b.hasAttribute("data-under") === (parseFloat(b.closest("td").textContent.replace(/,/g, "")) < 1)),
+    };
+  });
+  check("screener marks, Risk: owner share has its two lines and is red only at the warning bound; every gate figure has its dot, hollow under the bar", riskMarks.lines === "2" && riskMarks.redOnWarned && riskMarks.redElsewhere === 0 && riskMarks.gate === riskMarks.gateFigures && riskMarks.hollow, JSON.stringify(riskMarks));
+  await press(sc, '.tool-views [data-view="market"]');
+  v = await tools(sc);
+  check("screener view: back in Market the first order returns", v.view === "market" && v.sort === "poolTao:desc" && v.cols === "Subnet|Pool TAO|Price|7 d|30 d|From 90-day high|Locked", JSON.stringify({ view: v.view, cols: v.cols, sort: v.sort }));
+  const marks = await sc.eval(() => {
+    const tb = document.querySelector("table.screener");
+    const vis = [...tb.querySelectorAll("tbody .mark")].filter((m) => m.getBoundingClientRect().width > 0);
+    const ink = (name) => { const pr = document.body.appendChild(document.createElement("i")); pr.style.color = `var(${name})`; const c = getComputedStyle(pr).color; pr.remove(); return c; };
+    const down = vis.map((m) => m.querySelector('i[data-side="down"]')).filter(Boolean);
+    const up = vis.map((m) => m.querySelector('i[data-side="up"]')).filter(Boolean);
+    const mid = (m) => { const b = m.closest(".mark").getBoundingClientRect(); return b.left + b.width / 2; };
+    return {
+      cols: [...new Set(vis.map((m) => m.closest("td").dataset.col))].join(),
+      count: vis.length,
+      misfit: vis.filter((m) => { const b = m.getBoundingClientRect(); const c = m.closest("td").getBoundingClientRect(); return Math.round(b.width) !== 96 || Math.round(b.height) !== 4 || b.left < c.left || b.right > c.right + 0.5 || [...m.querySelectorAll("i")].some((x) => { const r = x.getBoundingClientRect(); return r.left < b.left - 0.5 || r.right > b.right + 0.5; }); }).length,
+      hidden: vis.filter((m) => m.getAttribute("aria-hidden") !== "true").length,
+      conflicting: tb.querySelectorAll('[data-status="conflicting"] .mark').length,
+      absent: [...tb.querySelectorAll("td[data-cell=fig]")].filter((c) => c.textContent.trim() === "-" && c.querySelector(".mark")).length,
+      downLeft: down.every((i) => Math.abs(i.getBoundingClientRect().right - mid(i)) < 1) && down.every((i) => getComputedStyle(i).backgroundColor === ink("--down")),
+      upRight: up.every((i) => Math.abs(i.getBoundingClientRect().left - mid(i)) < 1) && up.every((i) => getComputedStyle(i).backgroundColor === ink("--up")),
+      sorted: [...new Set([...tb.querySelectorAll('td[data-sorted] .mark[data-mark="bar"] i')].map((i) => getComputedStyle(i).backgroundColor))].join() === ink("--ink"),
+      rest: [...new Set([...tb.querySelectorAll('td[data-col="lockedPct"] .mark i')].map((i) => getComputedStyle(i).backgroundColor))].join() === ink("--ink-3"),
+      rowH: Math.round(tb.querySelector("[data-sn]:nth-of-type(5)")?.getBoundingClientRect().height ?? 0),
+    };
+  });
+  check("screener marks, Market: a 96px line under each figure but the price, inside its cell, none on an absent figure, hidden from a screen reader", marks.cols === "poolTao,change7dPct,change30dPct,drawdownPct,lockedPct" && marks.count > 300 && marks.misfit === 0 && marks.hidden === 0 && marks.conflicting === 0 && marks.absent === 0, JSON.stringify(marks));
+  check("screener marks: a fall runs left of the middle in red, a rise right in green; the sorted column is in ink and the rest are quiet", marks.downLeft && marks.upRight && marks.sorted && marks.rest, JSON.stringify(marks));
+
+  await press(sc, '.tool-filters [data-filter="no-warning"]');
+  v = await tools(sc);
+  check("screener filter: a test that is switched on leaves the rows that pass it, and the count says how many", v.filtersOn === "no-warning" && v.rows === v.counts["no-warning"] && v.shown === v.rows && v.warnRows === 0 && v.count === `${v.rows} of ${all} subnets` && v.moving === 0, JSON.stringify({ on: v.filtersOn, rows: v.rows, counts: v.counts, count: v.count }));
+  await press(sc, '.tool-filters [data-filter="up-7d"]');
+  v = await tools(sc);
+  check("screener filter: two tests leave the rows that pass both", v.filtersOn === "no-warning,up-7d" && v.rows > 0 && v.rows <= v.counts["up-7d"] && v.warnRows === 0 && v.sevenDay.every((x) => x.startsWith("+")), JSON.stringify({ on: v.filtersOn, rows: v.rows }));
+  await type(sc, "zzzzzz");
+  v = await tools(sc);
+  check("screener search: no match is a sentence with a way back, not an empty table", v.rows === 0 && v.none && v.count === `0 of ${all} subnets`, JSON.stringify({ rows: v.rows, none: v.none, count: v.count }));
+  await press(sc, "[data-rows-none] button");
+  v = await tools(sc);
+  check("screener search: the way back clears the search and the filters", v.rows === all && v.filtersOn === "" && v.query === "" && !v.none, JSON.stringify({ rows: v.rows, on: v.filtersOn, query: v.query }));
+  const word = v.names.map((n) => n.toLowerCase().match(/[a-z]{4,}/)?.[0]).find(Boolean);
+  await type(sc, word.slice(0, 4).toUpperCase());
+  v = await tools(sc);
+  check("screener search: a part of a name finds its subnets, in any case", v.rows > 0 && v.rows < all && v.names.every((n) => n.toLowerCase().includes(word.slice(0, 4))), JSON.stringify({ word, rows: v.rows }));
+  await sc.eval(() => scrollTo(0, document.querySelector("table.screener").getBoundingClientRect().top + scrollY + 60));
+  await type(sc, "");
+  await sc.eval(() => scrollTo(0, document.querySelector("table.screener").getBoundingClientRect().top + scrollY + 1800));
+  await sleep(200);
+  v = await tools(sc);
+  check("screener tools: they stay at the top of the screen while the rows scroll", v.toolsTop === 0 && v.rows === all, JSON.stringify({ toolsTop: v.toolsTop }));
 
   // open row: two rows in turn, by mouse, then the keyboard
   // Two rows that hold figures: on the test board the first rows are the worst cases.
@@ -343,6 +445,20 @@ try {
       sl = await lists(sc);
       check("shortlist: the whole list on request, and the first 4 again with no entry left open", now.all && now.shown === full.pass && opened === last && sl.lists.find((l) => l.id === full.id).shown === 4 && sl.open === "", JSON.stringify({ shown: now.shown, pass: full.pass, opened, open: sl.open }));
     }
+    // the list as a filter of the table
+    await press(sc, `[data-list-filter="${full.id}"]`);
+    let lf = await sc.eval((id) => ({
+      rows: document.querySelectorAll("table.screener [data-sn]").length, chip: document.querySelector("[data-list-chip]")?.dataset.listChip ?? "",
+      pressed: document.querySelector(`[data-list-filter="${id}"]`).getAttribute("aria-pressed"), label: document.querySelector(`[data-list-filter="${id}"]`).textContent.trim(),
+      inList: [...document.querySelectorAll("table.screener [data-sn]")].every((r) => !r.hasAttribute("data-warn")),
+      top: Math.round(document.querySelector(".screener-section").getBoundingClientRect().top), section: document.querySelector(".screener-section").dataset.listFilter,
+    }), full.id);
+    check("shortlist filter: the table shows the list's subnets, says so in a chip, and comes into view", lf.rows === full.pass && lf.chip === full.id && lf.section === full.id && lf.pressed === "true" && lf.label === "Remove the table filter" && lf.inList && lf.top >= 0 && lf.top < 200, JSON.stringify({ ...lf, pass: full.pass }));
+    await press(sc, "[data-list-chip]");
+    lf = await sc.eval((id) => ({ rows: document.querySelectorAll("table.screener [data-sn]").length, chip: !!document.querySelector("[data-list-chip]"), pressed: document.querySelector(`[data-list-filter="${id}"]`).getAttribute("aria-pressed") }), full.id);
+    check("shortlist filter: the chip removes it", lf.rows === shape.rows && !lf.chip && lf.pressed === "false", JSON.stringify(lf));
+    const bars = await sc.eval((id) => { const fills = [...document.querySelectorAll(`[data-list="${id}"] .short-entry .fill`)].map((f) => f.getBoundingClientRect().width / f.parentElement.getBoundingClientRect().width); return { first: fills[0], falling: fills.every((w, i) => i === 0 || w <= fills[i - 1] + 0.001), inside: fills.every((w) => w >= 0 && w <= 1.001) }; }, full.id);
+    check("shortlist entry: its fill is its figure against the list's first, which is full", Math.abs(bars.first - 1) < 0.01 && bars.falling && bars.inside, JSON.stringify(bars));
     await press(sc, `[data-entry="${e1}"]`);
     await sc.eval(() => document.querySelector("[data-why] a").click());
     await sleep(500);
@@ -357,8 +473,8 @@ try {
   const far = await sc.eval(() => { const pools = [...document.querySelectorAll("table.screener [data-sn]")]; return pools[Math.floor(pools.length * 0.6)].dataset.sn; });
   await sc.goto(`${base}/screener#sn-${far}`, { settleMs: 2000 });
   t = await table(sc);
-  const linkRow = await sc.eval((n) => { const r = document.querySelector(`table.screener [data-sn="${n}"]`).getBoundingClientRect(); return { top: Math.round(r.top), onScreen: r.top > -1 && r.top < innerHeight }; }, far);
-  check(`screener deep link /screener#sn-${far}: the row is open and on screen`, t.open === far && t.source === "link" && t.panels.join() === far && linkRow.onScreen, JSON.stringify({ ...t, linkRow }));
+  const linkRow = await sc.eval((n) => { const r = document.querySelector(`table.screener [data-sn="${n}"]`).getBoundingClientRect(); const bar = document.querySelector(".screener-tools").getBoundingClientRect(); return { top: Math.round(r.top), bar: Math.round(bar.bottom), onScreen: r.top >= bar.bottom - 1 && r.top < innerHeight }; }, far);
+  check(`screener deep link /screener#sn-${far}: the row is open and on screen, clear of the tools`, t.open === far && t.source === "link" && t.panels.join() === far && linkRow.onScreen, JSON.stringify({ ...t, linkRow }));
   const other = t.first.find((n) => n !== far);
   await press(sc, `table.screener [data-sn="${other}"] td:nth-child(3)`);
   t = await table(sc);
@@ -374,6 +490,9 @@ try {
         age: document.querySelector("[data-age]").dataset.age,
         changes: document.querySelector("[data-changes]").dataset.changes,
         entries: [...document.querySelectorAll(".changes a")].map((x) => x.getAttribute("href")),
+        lines: document.querySelectorAll(".changes [data-change]").length,
+        warnFirst: (() => { const g = [...document.querySelectorAll(".changes li")].map((li) => !!li.querySelector("[data-warn]")); return g.lastIndexOf(true) < (g.indexOf(false) === -1 ? g.length : g.indexOf(false)); })(),
+        tableW: document.querySelector("table.screener").getBoundingClientRect().width,
         conflicting: cells(1), conflictNote: row(1).querySelector(".row-note")?.textContent,
         chainOnly: cells(2), chainNote: row(2).querySelector(".row-note")?.textContent,
         reasons: cells(7), unnamed: row(8).querySelector(".row-name").textContent,
@@ -383,15 +502,15 @@ try {
       };
     });
     check("test board: the stale label shows on a 7 hour old pass", tb.age === "stale", tb.age);
-    check("test board: 20 change entries, each a link to its row", tb.changes === "listed" && tb.entries.length === 20 && tb.entries.every((h) => /^#sn-\d+$/.test(h)), JSON.stringify(tb.entries.slice(0, 3)));
-    check("test board: a conflicting row shows no figure and says why", tb.conflicting.length === 14 && tb.conflicting.every((c) => c === "-") && /disagree/.test(tb.conflictNote ?? ""), JSON.stringify(tb.conflicting));
+    check("test board: 20 changes in one entry per subnet, the warned first, each a link to its row", tb.changes === "listed" && tb.lines === 20 && tb.entries.length === new Set(tb.entries).size && tb.entries.length < 20 && tb.warnFirst && tb.entries.every((h) => /^#sn-\d+$/.test(h)), JSON.stringify({ lines: tb.lines, entries: tb.entries }));
+    check("test board: a conflicting row shows no figure and says why", tb.conflicting.length === 16 && tb.conflicting.every((c) => c === "-") && /disagree/.test(tb.conflictNote ?? ""), JSON.stringify(tb.conflicting));
     check("test board: a chain-only row keeps its chain figures and marks the rest absent", /only/.test(tb.chainNote ?? "") && tb.chainOnly[0] !== "-" && tb.chainOnly.includes("-"), JSON.stringify(tb.chainOnly));
     check("test board: an absent figure is a dash, never a zero or an empty cell", tb.reasons.filter((c) => c === "-").length >= 8 && tb.reasons.every((c) => c !== ""), JSON.stringify(tb.reasons));
-    check("test board: a subnet with no name or a blank one is labelled, and a long name does not widen its column", tb.unnamed === "unnamed" && tb.blank.join() === "unnamed,unnamed" && tb.longNameW < 320, `${tb.unnamed}, ${tb.blank}, ${Math.round(tb.longNameW)}px`);
+    check("test board: a subnet with no name or a blank one is labelled, and a long name does not widen its column", tb.unnamed === "unnamed" && tb.blank.join() === "unnamed,unnamed" && tb.longNameW < 0.42 * tb.tableW, `${tb.unnamed}, ${tb.blank}, ${Math.round(tb.longNameW)}px of ${Math.round(tb.tableW)}px`);
     check("test board: a name from the chain is text on one line, never markup", tb.markup === 0 && tb.oneLine, `${tb.markup} elements, one line ${tb.oneLine}`);
     await press(sc, 'table.screener [data-sn="3"] td:nth-child(3)');
     const whole = await sc.eval(() => { const n = document.querySelector('table.screener [data-sn="3"] .row-name'); return { cut: n.scrollWidth > n.clientWidth + 1, title: n.title.length, w: Math.round(n.closest("td").getBoundingClientRect().width) }; });
-    check("test board: the open row shows a long name whole, in the same column width", !whole.cut && whole.title > 90 && whole.w < 320, JSON.stringify(whole));
+    check("test board: the open row shows a long name whole, in the same column width", !whole.cut && whole.title > 90 && Math.abs(whole.w - tb.longNameW) < 1, JSON.stringify(whole));
     await press(sc, 'table.screener [data-sn="1"] td:nth-child(3)');
     const conflictPanel = await sc.eval(() => { const p = document.querySelector('[data-panel="1"]'); return { figures: p.querySelectorAll("[data-figure]").length, text: p.textContent.trim() }; });
     check("test board: the conflicting row's panel holds the reason and no figure", conflictPanel.figures === 0 && /disagree/.test(conflictPanel.text), JSON.stringify(conflictPanel));
@@ -419,14 +538,25 @@ try {
       head: Math.round(document.querySelector("table.screener thead").getBoundingClientRect().width),
       order: getComputedStyle(document.querySelector(".screener-order")).display,
       shown: shown.map((c) => c.dataset.col ?? c.dataset.cell),
-      // The column groups' tone is for the table: a list row has one ground.
-      toned: shown.filter((c) => getComputedStyle(c).backgroundColor !== "rgba(0, 0, 0, 0)").length,
+      // The marks are for a column of figures: a list row has none.
+      marks: [...document.querySelectorAll("table.screener .mark")].filter((m) => m.getBoundingClientRect().width > 0).length,
+      views: getComputedStyle(document.querySelector(".tool-views")).display,
+      search: Math.round(document.querySelector(".tool-search").getBoundingClientRect().height),
+      searchFont: parseFloat(getComputedStyle(document.querySelector(".tool-search")).fontSize),
+      chipH: Math.min(...[...document.querySelectorAll(".tool-chip")].map((c) => Math.round(c.getBoundingClientRect().height))),
       rowH: Math.round(row.getBoundingClientRect().height),
       wide: [...document.querySelectorAll("table.screener [data-sn]")].filter((r) => r.getBoundingClientRect().right > innerWidth + 1).length,
       overflowX: document.documentElement.scrollWidth - innerWidth,
     };
   });
-  check("screener 390px: a list of subnet, 7 day change and flags, with an order control", list.head <= 1 && list.order !== "none" && list.shown.join() === "subnet,change7dPct,flags" && list.toned === 0 && list.rowH >= 44 && list.wide === 0 && list.overflowX <= 0, JSON.stringify(list));
+  check("screener 390px: a list of subnet, 7 day change and flags, with an order control", list.head <= 1 && list.order !== "none" && list.shown.join() === "subnet,change7dPct,flags" && list.marks === 0 && list.rowH >= 44 && list.wide === 0 && list.overflowX <= 0, JSON.stringify(list));
+  check("screener 390px: a search and the tests as 44px targets, no view control, no zoom on focus", list.views === "none" && list.search >= 44 && list.searchFont >= 16 && list.chipH >= 44 && list.overflowX <= 0, JSON.stringify({ views: list.views, search: list.search, searchFont: list.searchFont, chipH: list.chipH }));
+  await sp.eval(() => document.querySelector('.tool-filters [data-filter="no-warning"]').click());
+  await sleep(300);
+  const pf = await sp.eval(() => ({ rows: document.querySelectorAll("table.screener [data-sn]").length, warn: document.querySelectorAll("table.screener tr[data-warn]").length, n: +document.querySelector('.tool-filters [data-filter="no-warning"] .num').textContent, overflowX: document.documentElement.scrollWidth - innerWidth }));
+  check("screener 390px: a test filters the list, inside the screen", pf.rows === pf.n && pf.warn === 0 && pf.overflowX <= 0, JSON.stringify(pf));
+  await sp.eval(() => document.querySelector('.tool-filters [data-filter="no-warning"]').click());
+  await sleep(300);
   await sp.eval(() => { const s = document.querySelector("#screener-order"); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set; set.call(s, "lockedPct"); s.dispatchEvent(new Event("change", { bubbles: true })); });
   await sleep(300);
   t = await table(sp);

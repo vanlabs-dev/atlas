@@ -69,7 +69,20 @@ test("the screener payload holds the typed fields and no other", async () => {
 test("the screener page states its pass, its estimates and no rating of a subnet", () => {
   const html = readFileSync(join(NEXT, "server/app/screener.html"), "utf8");
   const text = html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
-  assert.equal((html.match(/role="columnheader"/g) ?? []).length, 15);
+  // 17 columns in the markup; the served view is Market, with the other ten marked off.
+  assert.equal((html.match(/role="columnheader"/g) ?? []).length, 17);
+  assert.equal((html.match(/<th [^>]*data-off=""/g) ?? []).length, 10);
+  assert.match(html, /<table [^>]*data-view="market"/);
+  // The tools: a search, five tests with their counts, three views; the marks say nothing to a screen reader.
+  assert.equal((html.match(/data-filter="[\w-]+"/g) ?? []).length, 5);
+  assert.deepEqual([...html.matchAll(/<button [^>]*data-view="(\w+)"/g)].map((m) => m[1]), ["market", "trading", "risk"]);
+  assert.match(html, /type="search"/);
+  assert.ok((html.match(/data-mark="/g) ?? []).length > 500);
+  assert.equal((html.match(/<span class="mark" data-mark="\w+" aria-hidden="true"/g) ?? []).length, (html.match(/data-mark="/g) ?? []).length);
+  // Six network figures, and one change entry per subnet.
+  assert.equal((html.match(/class="strip-value/g) ?? []).length, 6);
+  const groups = [...html.matchAll(/data-change-group="(\d+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(groups).size, groups.length);
   assert.ok((html.match(/data-sn="/g) ?? []).length > 100);
   assert.match(html, /data-pass-block="\d+"/);
   assert.match(text, /Chain block [\d,]+/);

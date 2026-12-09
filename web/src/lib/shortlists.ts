@@ -6,13 +6,13 @@
 
 import type { ScreenerRow } from "../data/types.ts";
 import { num } from "./format.ts";
-import { FLAGS, figure, figureText, flagReading, ordinal, ownerWarning, type FigureKey } from "./screener.ts";
+import { FLAGS, POOL_FLOOR_TAO, figure, figureText, flagReading, ordinal, ownerWarning, type FigureKey } from "./screener.ts";
 
 /** The figure a flag tests, named as a figure. */
 const FIGURE_OF_FLAG: Partial<Record<string, string>> = { flagOwnerShare: "Owner share", flagMinerBurn: "Miner burn", flagGamma: "Emission diverted to another subnet" };
 
 /** The pool floor of the lists that use one: a smaller pool moves too far on one trade. */
-export const SHORTLIST_POOL_TAO = 1000;
+export const SHORTLIST_POOL_TAO = POOL_FLOOR_TAO;
 /** Entries a list shows before the visitor asks for all of them. */
 export const SHORTLIST_FIRST = 4;
 
@@ -26,7 +26,7 @@ export interface Shortlist {
   by: FigureKey;
   /** The figure an entry leads with. */
   lead: FigureKey;
-  /** The words after the lead figure. */
+  /** The words under the name: what the entry's figure is. */
   rest: (row: ScreenerRow) => string;
 }
 
@@ -42,7 +42,7 @@ export const SHORTLISTS: Shortlist[] = [
     pass: (r) => pool(r) && atLeast(r.vsMedian7dPct, 10),
     by: "vsMedian7dPct",
     lead: "change7dPct",
-    rest: () => "in 7 days",
+    rest: () => "7-day price change",
   },
   {
     id: "turning",
@@ -69,9 +69,24 @@ export const SHORTLISTS: Shortlist[] = [
     pass: (r) => pool(r) && atLeast(r.lockedPct, 30),
     by: "lockedPct",
     lead: "lockedPct",
-    rest: () => "locked",
+    rest: () => "of alpha locked",
   },
 ];
+
+/** Whether a row is in a list: it has the list's figure, carries no warning and passes the test. */
+export const inShortlist = (list: Shortlist, r: ScreenerRow): boolean =>
+  r.status !== "conflicting" && r[list.by] !== null && ownerWarning(r) === null && list.pass(r);
+
+/** A list by its id, or null. */
+export const shortlist = (id: string | null): Shortlist | null => SHORTLISTS.find((l) => l.id === id) ?? null;
+
+/** An entry's bar: its figure against the list's best, 0 to 100. The first entry is the full length. */
+export function entryShare(list: Shortlist, row: ScreenerRow, passing: ScreenerRow[]): number {
+  const best = passing[0]?.[list.by] ?? null;
+  const v = row[list.by];
+  if (best === null || v === null || best <= 0) return 0;
+  return Math.max(0, Math.min(100, (100 * v) / best));
+}
 
 /**
  * The rows that pass a list's test, largest first by its figure; ties go by netuid.
@@ -79,7 +94,7 @@ export const SHORTLISTS: Shortlist[] = [
  */
 export function shortlistRows(list: Shortlist, rows: ScreenerRow[]): ScreenerRow[] {
   return rows
-    .filter((r) => r.status !== "conflicting" && r[list.by] !== null && ownerWarning(r) === null && list.pass(r))
+    .filter((r) => inShortlist(list, r))
     .sort((a, b) => (b[list.by] as number) - (a[list.by] as number) || a.netuid - b.netuid);
 }
 

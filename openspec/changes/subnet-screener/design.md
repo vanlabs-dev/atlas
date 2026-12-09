@@ -417,6 +417,31 @@ Decisions:
   change entries that state one fact are one entry. The reading comes
   from the subnet's row in the same pass, so the Pi's change entries
   are unchanged.
+- Six changes from a review (owner, 2026-12-10, render
+  `docs/greenfield/subnet-screener/renders/apply-review-proposal.html`).
+  The owner found the page "a boring black and white table". The
+  review measured why: no control but the sort, no mark on any figure,
+  15 columns of 11px figures with names cut, and a title that pushed
+  every block under the first screen. The owner approved all six:
+  1. A small header and a strip of six figures in one surface.
+  2. Shortlist entries as filled rows, the fill as wide as the figure
+     against the list's first; each list can filter the table.
+  3. The change list as one entry per subnet, the warned first.
+  4. Tools over the table: a search, five tests with counts, the view.
+  5. Three views of six columns (Market, Trading, Risk) in place of 15
+     columns. Owner share and miner burn become columns, in Risk.
+  6. A mark under each figure, on a scale fixed per column.
+  This replaces three earlier rules of D7 and D8: "15 columns at
+  1,600px", the four column groups with a tone, and "percentiles are
+  words, not bars". The rule against a score holds: a filter is one
+  stated fact of a row, a mark is one figure drawn, and nothing joins
+  figures. All of it is the web layer on the board's existing fields:
+  no new field, no Pi deploy. The view, the filters, the search and
+  the marks are pure functions in `web/src/lib/screener.ts`. A scale
+  is fixed per column so a length means the same in every pass; only
+  the pool's full length reads the board (the largest pool). The tools
+  stick from 1,280px, where they fit on one line; the phone keeps its
+  list and gains the search and the tests.
 
 ## Risks / Trade-offs
 

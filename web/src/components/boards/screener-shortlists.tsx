@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ScreenerRow } from "@/data/types";
 import { num, polarity } from "@/lib/format";
 import { OWNER_SHARE_WARN_PCT, figure, figureText, subnetName, warnedSubnets } from "@/lib/screener";
-import { SHORTLISTS, SHORTLIST_FIRST, entryId, shortlistRows, standouts, toggleEntry, type OpenEntry } from "@/lib/shortlists";
+import { SHORTLISTS, SHORTLIST_FIRST, entryId, entryShare, shortlistRows, standouts, toggleEntry, type OpenEntry } from "@/lib/shortlists";
 
 /** What stands out about one subnet, under its entry. */
 function Why({ id, row, rows }: { id: string; row: ScreenerRow; rows: ScreenerRow[] }) {
@@ -35,7 +35,16 @@ function Why({ id, row, rows }: { id: string; row: ScreenerRow; rows: ScreenerRo
  * entry opens what stands out about its subnet; one is open at a time
  * (src/lib/shortlists.ts). Nothing here moves.
  */
-export function ScreenerShortlists({ rows }: { rows: ScreenerRow[] }) {
+export function ScreenerShortlists({
+  rows,
+  filter,
+  onFilter,
+}: {
+  rows: ScreenerRow[];
+  /** The list whose test filters the table, by id, or null. */
+  filter: string | null;
+  onFilter: (id: string | null) => void;
+}) {
   const [open, setOpen] = useState<OpenEntry>(null);
   const [whole, setWhole] = useState<ReadonlySet<string>>(new Set());
   const leftOut = Object.keys(warnedSubnets(rows)).length;
@@ -47,7 +56,7 @@ export function ScreenerShortlists({ rows }: { rows: ScreenerRow[] }) {
       </h2>
       <p className="lede">
         Four tests on this pass, each with the subnets that pass it. A list is one test on the figures, not a verdict on a subnet. Press a
-        subnet to see what stands out about it.{" "}
+        subnet to see what stands out about it; a bar is its figure against the list&apos;s first.{" "}
         <span data-left-out={leftOut}>
           {leftOut === 0
             ? `A subnet whose owner takes ${OWNER_SHARE_WARN_PCT}% or more of its emission is left out of every list.`
@@ -80,15 +89,16 @@ export function ScreenerShortlists({ rows }: { rows: ScreenerRow[] }) {
                             aria-controls={`why-${list.id}-${r.netuid}`}
                             onClick={() => setOpen((o) => toggleEntry(o, id))}
                           >
+                            {/* The row's fill is its figure against the list's first. */}
+                            <i className="fill" aria-hidden="true" style={{ width: `${entryShare(list, r, passing)}%` }} />
                             <span className="fig num">{r.netuid}</span>
                             <span className="min-w-0">
                               <span className="name" dir="auto">
                                 {subnetName(r.name)}
                               </span>
-                              <span className="line num">
-                                <b className={lead.polar ? polarity(r[list.lead]) : ""}>{figureText(r, list.lead)}</b> {list.rest(r)}
-                              </span>
+                              <span className="line num">{list.rest(r)}</span>
                             </span>
+                            <b className={`val num ${lead.polar ? polarity(r[list.lead]) : ""}`}>{figureText(r, list.lead)}</b>
                           </button>
                           {isOpen ? <Why id={`why-${list.id}-${r.netuid}`} row={r} rows={rows} /> : null}
                         </li>
@@ -102,7 +112,9 @@ export function ScreenerShortlists({ rows }: { rows: ScreenerRow[] }) {
                 )}
                 {passing.length ? (
                   <p className="count">
-                    {num(passing.length)} {passing.length === 1 ? "subnet passes" : "subnets pass"}.{" "}
+                    <span>
+                      {num(passing.length)} {passing.length === 1 ? "passes" : "pass"}.
+                    </span>
                     {passing.length > SHORTLIST_FIRST ? (
                       <button
                         type="button"
@@ -120,6 +132,9 @@ export function ScreenerShortlists({ rows }: { rows: ScreenerRow[] }) {
                         {all ? `Show the first ${SHORTLIST_FIRST}` : `Show all ${num(passing.length)}`}
                       </button>
                     ) : null}
+                    <button type="button" data-list-filter={list.id} aria-pressed={filter === list.id} onClick={() => onFilter(filter === list.id ? null : list.id)}>
+                      {filter === list.id ? "Remove the table filter" : "Filter the table"}
+                    </button>
                   </p>
                 ) : null}
               </div>

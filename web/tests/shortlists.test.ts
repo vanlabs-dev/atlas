@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { parseBoard } from "../src/data/boards.ts";
 import type { ScreenerRow } from "../src/data/types.ts";
 import type { ScreenerChange } from "../src/data/types.ts";
-import { COLUMNS, COLUMN_GROUPS, FLAGS, OWNER_SHARE_WARN_PCT, changeWarns, flagWords, ownerWarning, warnedSubnets } from "../src/lib/screener.ts";
+import { FLAGS, OWNER_SHARE_WARN_PCT, changeWarns, flagWords, ownerWarning, warnedSubnets } from "../src/lib/screener.ts";
 import {
   SHORTLISTS,
   SHORTLIST_FIRST,
@@ -14,6 +14,9 @@ import {
   STANDOUT_MIN_SUBNETS,
   STANDOUT_RANKS,
   entryId,
+  entryShare,
+  inShortlist,
+  shortlist,
   shortlistRows,
   standouts,
   toggleEntry,
@@ -168,9 +171,16 @@ test("a warned subnet is in no shortlist, and a rise to the bound is marked", ()
   assert.equal(changeWarns({ ...rose(33), kind: "owner-changed" }), false);
 });
 
-test("the 14 figure columns stand in four groups, each in one run", () => {
-  const figures = COLUMNS.slice(1);
-  assert.equal(COLUMNS[0]!.group, null);
-  assert.deepEqual([...new Set(figures.map((c) => c.group))], COLUMN_GROUPS.map((g) => g.id));
-  assert.deepEqual(COLUMN_GROUPS.map((g) => figures.filter((c) => c.group === g.id).length), [5, 3, 3, 3]);
+test("an entry's bar is its figure against the list's first", () => {
+  const list = SHORTLISTS.find((l) => l.id === "locked")!;
+  const passing = [row({ netuid: 1, lockedPct: 80 }), row({ netuid: 2, lockedPct: 40 })];
+  assert.equal(entryShare(list, passing[0]!, passing), 100);
+  assert.equal(entryShare(list, passing[1]!, passing), 50);
+  assert.equal(entryShare(list, row({ lockedPct: null }), passing), 0);
+  assert.equal(entryShare(list, passing[0]!, []), 0);
+  assert.equal(shortlist("locked"), list);
+  assert.equal(shortlist(null), null);
+  assert.equal(shortlist("none"), null);
+  // The table's list filter is the list's own test: the same rows, whatever their order.
+  for (const l of SHORTLISTS) assert.deepEqual(board.rows.filter((r) => inShortlist(l, r)).map((r) => r.netuid).sort(), shortlistRows(l, board.rows).map((r) => r.netuid).sort(), l.id);
 });

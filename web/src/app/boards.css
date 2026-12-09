@@ -66,52 +66,66 @@
 /* ---------- Screener (DESIGN.md, "Screener") ---------- */
 
 /* The network strip: five figures, each with its source line. */
-.strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; }
-@media (min-width: 1024px) { .strip { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* The network strip: six figures in one surface, split by lines one pixel wide (the gaps show
+   the rule colour behind them). Label over value: the figures are 26px, not display type. */
+.strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border-radius: var(--radius); background: var(--rule); }
+@media (min-width: 640px) { .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1180px) { .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.strip > div { padding: 14px 18px 16px; background: var(--s1); }
+.strip dt { font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+.strip-value { margin-top: 3px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.strip-note { margin-top: 3px; font-size: 13px; line-height: 1.35; color: var(--ink-3); }
+/* The screener's legend runs on one line where it fits. */
+.warn-legend.wide { max-width: none; }
 
 /* The shortlists: the site's inverted band, gutter to gutter. Four stated tests, each with the
    subnets that pass. An entry opens what stands out about its subnet. Nothing here moves. */
 .shortlists {
-  margin-top: clamp(56px, 7vw, 96px);
+  margin-top: clamp(28px, 3vw, 40px);
   margin-left: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))); padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
   margin-right: calc(-1 * max(var(--gutter), env(safe-area-inset-right, 0px))); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
-  padding-top: clamp(32px, 4vw, 48px); padding-bottom: clamp(40px, 4.4vw, 58px);
+  padding-top: clamp(26px, 2.8vw, 36px); padding-bottom: clamp(36px, 4vw, 52px);
   background: var(--inv); color: var(--inv-ink); box-shadow: inset 0 -6px 0 var(--inv-red);
 }
-.shortlists .lede { margin-top: 14px; max-width: 64ch; color: var(--inv-2); }
+.shortlists .lede { margin-top: 10px; max-width: 110ch; font-size: 15px; color: var(--inv-2); }
 /* A list is three rows of the grid: its title, its test, its entries. The titles and the tests of
    one line of lists share their rows, so the entries start level whatever a title's length. */
 .shortlists-grid { display: grid; gap: 0 40px; grid-template-columns: minmax(0, 1fr); }
-.shortlists-grid > section { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; padding-top: 36px; }
+.shortlists-grid > section { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; padding-top: 26px; }
 @media (min-width: 640px) { .shortlists-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1280px) { .shortlists-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .shortlists h3 { font-size: 19px; font-weight: 750; line-height: 1.15; letter-spacing: -0.01em; }
 .shortlists .test { margin-top: 6px; font-size: 14px; line-height: 1.4; color: var(--inv-2); }
-.shortlists ol { margin-top: 14px; }
-/* An entry's tone runs 12px past its text on each side. */
-.shortlists ol > li { margin-inline: -12px; padding-inline: 12px; box-shadow: inset 0 1px 0 var(--inv-line); /* taste-skill-ignore: list rules (DESIGN.md) */ }
+.shortlists ol { margin-top: 12px; display: grid; gap: 2px; }
+/* An entry is a filled row; its fill, one step darker, is its figure against the list's first.
+   The row runs 12px past its text on each side. */
+.shortlists ol > li { margin-inline: -12px; border-radius: var(--radius); background: var(--inv-s); }
 .short-entry {
-  display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; width: 100%; min-height: 60px; padding: 9px 0;
-  text-align: left; touch-action: manipulation; transition: background-color 150ms ease;
+  position: relative; display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; align-items: center; column-gap: 8px;
+  width: 100%; min-height: 56px; padding: 6px 12px; overflow: hidden; border-radius: var(--radius);
+  text-align: left; touch-action: manipulation;
 }
-.short-entry:active { background: var(--inv-s2); }
-@media (hover: hover) and (pointer: fine) { .short-entry:hover { background: var(--inv-s); } }
-.shortlists li[data-entry-open] { background: var(--inv-s); }
-.short-entry .fig { font-size: 30px; -webkit-user-select: none; user-select: none; }
+.short-entry .fill { position: absolute; inset: 0 auto 0 0; background: var(--inv-s2); pointer-events: none; }
+.short-entry > :not(.fill) { position: relative; }
+/* A press, a hover and the open entry take a line, not a fill: the fill is the figure. */
+.short-entry:active, .shortlists li[data-entry-open] .short-entry { box-shadow: inset 0 0 0 1.5px var(--inv-ink); }
+@media (hover: hover) and (pointer: fine) { .short-entry:hover { box-shadow: inset 0 0 0 1.5px var(--inv-2); } .shortlists li[data-entry-open] .short-entry:hover { box-shadow: inset 0 0 0 1.5px var(--inv-ink); } }
+.short-entry .val { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.short-entry .fig { font-size: 26px; -webkit-user-select: none; user-select: none; }
 .short-entry .name { display: block; font-weight: 650; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shortlists li[data-entry-open] .name { white-space: normal; overflow-wrap: anywhere; }
-.short-entry .line { display: block; font-size: 14px; color: var(--inv-2); }
-.short-entry .line b { font-weight: 700; color: var(--inv-ink); }
+.short-entry .line { display: block; font-size: 13px; line-height: 1.35; color: var(--inv-2); }
 .shortlists .text-up { color: var(--inv-up); }
 .shortlists .text-down { color: var(--inv-down); }
-.shortlists .none { margin: 14px -12px 0; padding: 14px 12px 0; box-shadow: inset 0 1px 0 var(--inv-line); /* taste-skill-ignore: list rules (DESIGN.md) */ font-size: 14px; color: var(--inv-2); }
-.shortlists .count { margin: 0 -12px; padding: 12px 12px 0; box-shadow: inset 0 1px 0 var(--inv-line); /* taste-skill-ignore: list rules (DESIGN.md) */ font-size: 14px; color: var(--inv-2); }
+.shortlists .none { margin: 12px -12px 0; padding: 16px 12px; border-radius: var(--radius); background: var(--inv-s); font-size: 14px; color: var(--inv-2); }
+.shortlists .count { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; padding-top: 6px; font-size: 14px; color: var(--inv-2); }
+.shortlists .count button[aria-pressed="true"] { text-decoration-color: var(--inv-red); text-decoration-thickness: 2px; }
 .shortlists .count button, .short-why a {
   min-height: 44px; font-weight: 600; color: var(--inv-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--inv-2);
   touch-action: manipulation;
 }
 .shortlists .count button:active, .short-why a:active { text-decoration-color: currentColor; }
-.short-why { padding: 2px 0 14px 58px; font-size: 14px; }
+.short-why { padding: 8px 12px 14px 70px; font-size: 14px; }
 .short-why ul { margin-top: 6px; }
 .short-why li {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); gap: 0 12px; align-items: baseline; padding: 7px 0;
@@ -147,7 +161,7 @@
 
 /* Touch: a press acts at once (no wait for a double tap), and a held finger does not select a
    control's label. A subnet name stays selectable: it is content. */
-.screener-row, .screener .sort, .screener-order button, .screener-order select, .changes a { touch-action: manipulation; }
+.screener-row, .screener .sort, .screener-order button, .screener-order select, .changes a, .tool-views button { touch-action: manipulation; }
 .screener .sort, .screener-order button, .screener-order label { -webkit-user-select: none; user-select: none; }
 
 /* The table runs to the page gutter, past the 1600px measure. */
@@ -167,30 +181,82 @@
 .screener .sort-mark[data-dir="descending"] { transform: rotate(180deg); }
 /* The column in order carries the site's tab line under its label. A shadow, so it takes no room. */
 .screener th[aria-sort] .sort { box-shadow: inset 0 -2px 0 var(--accent); }
-/* The four groups of the figure columns: a name over each, and a tone behind every second one. */
-.screener-groups td { padding: 10px 10px 6px; font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; }
-.screener [data-shade] { background: var(--s1); }
-.screener-row:active td[data-shade], .screener-row[data-row-open] td[data-shade] { background: var(--s2); }
-@media (hover: hover) and (pointer: fine) { .screener-row:hover td[data-shade] { background: var(--s2); } }
+/* What to show (DESIGN.md, "Screener"): a search, the tests as toggles with the count that pass,
+   and the three views. A toggle that is on is an inverted block, the site's own device. */
+.screener-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 0 12px; }
+/* Where the tools fit on one line they stay in view while the rows scroll under them. Narrower,
+   they would take a third of the screen, so they scroll away. On a phone the order bar stays. */
+@media (min-width: 1280px) {
+  .screener-tools { position: sticky; top: 0; z-index: 20; background: var(--ground); }
+  /* A row that a link brings into view stops under the tools, not behind them. */
+  .screener-row { scroll-margin-top: 112px; }
+  /* The subnet takes the room the hidden columns left. */
+  .screener th:first-child { width: 38%; }
+}
+.tool-search {
+  width: 200px; height: 40px; padding: 0 12px; border-radius: var(--radius); background: var(--s1); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--rule); /* taste-skill-ignore: a field's edge (DESIGN.md) */
+  font: inherit; font-size: 16px; /* 16px: iOS does not zoom the page on focus */
+}
+.tool-search::placeholder { color: var(--ink-3); }
+.tool-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool-chip {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: var(--radius); white-space: nowrap;
+  font-size: 14px; color: var(--ink-2); touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  box-shadow: inset 0 0 0 1px var(--rule); /* taste-skill-ignore: a control's edge (DESIGN.md) */
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.tool-chip .num { color: var(--ink-3); }
+.tool-chip:active { background: var(--s2); }
+@media (hover: hover) and (pointer: fine) { .tool-chip:hover { color: var(--ink); background: var(--s1); } }
+.tool-chip[aria-pressed="true"] { background: var(--inv); color: var(--inv-ink); font-weight: 600; box-shadow: none; }
+.tool-chip[aria-pressed="true"] .num { color: var(--inv-2); }
+.tool-views { display: flex; gap: 22px; margin-left: auto; }
+.tool-views button { height: 40px; font-size: 15px; color: var(--ink-2); touch-action: manipulation; box-shadow: inset 0 -2px 0 transparent; transition: color 150ms ease; }
+@media (hover: hover) and (pointer: fine) { .tool-views button:hover { color: var(--ink); } }
+.tool-views button[aria-pressed="true"] { color: var(--ink); font-weight: 650; box-shadow: inset 0 -2px 0 var(--accent); }
+.tool-count { flex-basis: 100%; font-size: 13px; color: var(--ink-3); }
+.tool-count b { font-weight: 600; color: var(--ink); }
+.screener-section { scroll-margin-top: 16px; }
+.screener-none td { padding: 28px 14px 40px; color: var(--ink-2); white-space: normal; }
+.screener-none button { font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--ink-3); }
+
+/* The mark under a figure: its size at a glance, on a fixed scale (src/lib/screener.ts). The
+   figure is the text; the mark adds no fact. Neutral, but a change takes its green or red and
+   an owner share at the warning bound takes the warning's red. The column in order is in ink. */
+.screener .mark { position: relative; display: block; width: 96px; height: 4px; margin: 7px 0 0 auto; border-radius: 2px; background: var(--s2); }
+.screener .mark i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 2px; background: var(--ink-3); }
+.screener td[data-sorted] .mark i { background: var(--ink); }
+.screener .mark i[data-side="up"] { background: var(--up); }
+.screener .mark i[data-side="down"] { background: var(--down); }
+.screener .mark i[data-warn] { background: var(--down); }
+.screener .mark u { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--ink-3); }
+.screener .mark b { position: absolute; top: -3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--ink); }
+.screener .mark b[data-under] { background: var(--ground); box-shadow: inset 0 0 0 2px var(--ink-3); }
+.screener-row[data-row-open] .mark, .screener-row:active .mark { background: var(--rule); }
+@media (hover: hover) and (pointer: fine) { .screener-row:hover .mark { background: var(--rule); } }
+/* The panel: where a figure stands among the subnets that have it. */
+.rank-track { position: relative; display: block; width: 120px; height: 2px; margin: 9px 0 7px auto; background: var(--rule); }
+.rank-track b { position: absolute; top: -4px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--ink); }
 
 .screener-row { cursor: pointer; background: var(--ground); transition: background-color 150ms ease; }
 .screener-row:active { background: var(--s2); }
 @media (hover: hover) and (pointer: fine) { .screener-row:hover { background: var(--s1); } }
 .screener-row[data-row-open] { background: var(--s1); }
 /* The subnet cell: the netuid as a figure, the name, and the set flags in words under it. */
-.screener .row-open { display: inline-grid; grid-template-columns: 48px minmax(0, auto); column-gap: 10px; align-items: center; max-width: 100%; text-align: left; }
+.screener .row-open { display: inline-grid; grid-template-columns: 52px minmax(0, auto); column-gap: 10px; align-items: center; max-width: 100%; text-align: left; }
 .screener .row-id { grid-row: span 2; font-size: 27px; font-weight: 850; font-stretch: 85%; letter-spacing: -0.045em; line-height: 0.86; }
 /* The name and its warning dot on one line: the name gives way, the dot does not. */
 .screener .row-title { display: flex; align-items: flex-start; min-width: 0; }
 .screener .row-title .warn-dot { margin-top: 0.3em; }
-.screener .row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch; font-weight: 600; }
+.screener .row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 34ch; font-weight: 600; }
 .screener .row-warn { font-weight: 600; color: var(--down); }
-.screener .row-flags { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 26ch; font-size: 13px; line-height: 1.35; color: var(--ink-3); }
+.screener .row-flags { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52ch; font-size: 13px; line-height: 1.35; color: var(--ink-3); }
 /* The open row shows its name whole, on as many lines as it needs. */
 .screener-row[data-row-open] .row-name { white-space: normal; overflow-wrap: anywhere; }
-.screener .row-note { display: block; margin: 2px 0 0 58px; font-size: 13px; color: var(--ink-2); }
+.screener .row-note { display: block; margin: 2px 0 0 62px; font-size: 13px; color: var(--ink-2); }
 /* The panel and its row are one surface. */
-.screener-panel > td { padding: 12px 10px 44px; background: var(--s1); white-space: normal; }
+.screener-panel > td { padding: 12px 14px 44px; background: var(--s1); white-space: normal; }
 
 /* Motion (DESIGN.md, "Screener"): a panel opened with a pointer fades in as one piece, from its row.
    No stagger inside it, and the close is instant: a row is opened many times in one visit. */
@@ -206,13 +272,16 @@
   box-shadow: inset 0 1px 0 var(--rule); /* taste-skill-ignore: list rules (DESIGN.md) */
 }
 .detail-fig > :last-child { max-width: 22ch; }
+.detail-fig > dd { min-width: 120px; }
 
 @media (min-width: 640px) {
+  /* A view shows six of the columns; the rest are in the table and off screen. */
+  .screener [data-off] { display: none; }
   /* The subnet column stays in view while the figures scroll sideways. */
   .screener th:first-child, .screener td[data-cell="subnet"] { position: sticky; left: 0; z-index: 1; background: inherit; }
   .screener thead tr { background: var(--ground); }
   /* The panel is as wide as the view, not as the scrolled table. */
-  .detail-grid, .screener-panel > td > p { position: sticky; left: 10px; width: min(100%, calc(100vw - 2 * var(--gutter) - 40px)); }
+  .detail-grid, .screener-panel > td > p { position: sticky; left: 14px; width: min(100%, calc(100vw - 2 * var(--gutter) - 40px)); }
 }
 
 .screener-order {
@@ -235,8 +304,17 @@
   /* A row is the subnet, its 7-day change and its flag count; every other figure is in the panel. */
   .rowlist.screener tr.screener-row { flex-wrap: nowrap; align-items: center; gap: 16px; padding-top: 12px; padding-bottom: 12px; min-height: 64px; }
   .rowlist.screener td[data-cell="fig"] { display: none; }
-  /* The group tone belongs to the table's columns, not to a list row. */
-  .rowlist.screener td[data-shade], .rowlist.screener .screener-row:active td[data-shade], .rowlist.screener .screener-row[data-row-open] td[data-shade] { background: none; }
+  /* A list row has no marks: they are for a column of figures. */
+  .rowlist.screener .mark { display: none; }
+  /* The tools on a phone: the search on its own line, the tests in one row that scrolls sideways.
+     The order control below stands for the views. */
+  .screener-tools { gap: 10px; padding-bottom: 10px; }
+  .tool-search { width: 100%; height: 44px; }
+  .tool-filters { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); max-width: 100vw; }
+  .tool-filters::-webkit-scrollbar { display: none; }
+  .tool-chip { height: 44px; flex: none; }
+  .tool-views { display: none; }
+  .rowlist.screener tr.screener-none { display: block; padding: 0 var(--gutter); }
   .rowlist.screener td[data-col="change7dPct"], .rowlist.screener td[data-col="flags"] { display: block; flex: none; min-width: 52px; text-align: right; font-weight: 600; }
   .rowlist.screener td[data-cell="subnet"] { display: block; min-width: 0; }
   /* Always two lines, the name then the netuid: a row's height must not turn on whether both fit

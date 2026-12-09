@@ -9,12 +9,26 @@ import type { ScreenerChange, ScreenerReason, ScreenerRow } from "../src/data/ty
 import {
   COLUMNS,
   FIGURES,
+  FILTERS,
+  FIRST_TABLE,
   FLAGS,
   GROUPS,
+  NO_SCREEN,
+  POOL_FLOOR_TAO,
   SCREENER_STALE_HOURS,
+  VIEWS,
   cellText,
   changeText,
+  groupChanges,
+  inView,
   listedChanges,
+  mark,
+  matches,
+  pickColumn,
+  pickView,
+  poolScale,
+  screenRows,
+  toggleFilter,
   subnetName,
   figureText,
   flagCount,
@@ -33,12 +47,150 @@ const entry = (over: Partial<ScreenerChange>): ScreenerChange => ({
   netuid: 7, name: "Seven", kind: "registered", state: null, fromValue: null, toValue: null, at: null, previousName: null, ...over,
 });
 
-test("the table has the 15 columns of the design, in order", () => {
+test("the table holds 17 columns, and each view shows the subnet and six of them", () => {
   assert.deepEqual(COLUMNS.map((c) => c.id), [
     "subnet", "poolTao", "alphaPrice", "change7dPct", "change30dPct", "drawdownPct", "buy100Pct", "sell100Pct",
-    "flow7dPct", "sellSupplyPct", "chainBuysPct", "gateRatio", "liquidationRatio", "lockedPct", "flags",
+    "flow7dPct", "sellSupplyPct", "chainBuysPct", "gateRatio", "ownerSharePct", "minerBurnPct", "lockedPct", "liquidationRatio", "flags",
   ]);
-  assert.equal(new Set(COLUMNS.map((c) => c.label)).size, 15);
+  assert.equal(new Set(COLUMNS.map((c) => c.label)).size, 17);
+  assert.deepEqual(VIEWS.map((v) => v.id), ["market", "trading", "risk"]);
+  for (const v of VIEWS) {
+    assert.equal(v.columns.length, 6, v.id);
+    assert.equal(COLUMNS.filter((c) => inView(v.id, c.id)).length, 7, v.id);
+    // A view's columns stand in the table's order, so hiding the rest moves none.
+    const at = v.columns.map((c) => COLUMNS.findIndex((x) => x.id === c));
+    assert.deepEqual(at, [...at].sort((x, y) => x - y), v.id);
+  }
+  // Every figure column is in a view.
+  const shown = new Set(VIEWS.flatMap((v) => v.columns));
+  assert.deepEqual(COLUMNS.slice(1).filter((c) => !shown.has(c.id)), []);
+});
+
+test("the view and the sort move together", () => {
+  assert.deepEqual(FIRST_TABLE, { view: "market", sort: { column: "poolTao", dir: "desc" } });
+  // A view that shows the sorted column keeps the sort.
+  assert.deepEqual(pickView(FIRST_TABLE, "trading"), { view: "trading", sort: FIRST_TABLE.sort });
+  // A view that does not: its first column leads, largest first.
+  assert.deepEqual(pickView(FIRST_TABLE, "risk"), { view: "risk", sort: { column: "gateRatio", dir: "desc" } });
+  assert.deepEqual(pickView({ view: "risk", sort: { column: "subnet", dir: "asc" } }, "market").sort, { column: "subnet", dir: "asc" });
+  // A header press sorts and stays; the same column again reverses.
+  const once = pickColumn(FIRST_TABLE, "change7dPct");
+  assert.deepEqual(once, { view: "market", sort: { column: "change7dPct", dir: "desc" } });
+  assert.equal(pickColumn(once, "change7dPct").sort.dir, "asc");
+  // A column of another view (the phone's order control) brings its view.
+  assert.equal(pickColumn(FIRST_TABLE, "sell100Pct").view, "trading");
+  assert.equal(pickColumn(FIRST_TABLE, "ownerSharePct").view, "risk");
+  assert.equal(pickColumn({ view: "risk", sort: FIRST_TABLE.sort }, "lockedPct").view, "risk");
+});
+
+test("a search matches a number or a part of a name", () => {
+  const r = row({ netuid: 64, name: "Chutes" });
+  assert.equal(matches(r, ""), true);
+  assert.equal(matches(r, "  "), true);
+  assert.equal(matches(r, "chu"), true);
+  assert.equal(matches(r, "UTES "), true);
+  assert.equal(matches(r, "64"), true);
+  assert.equal(matches(r, "6"), true);
+  assert.equal(matches(r, "4"), false);
+  assert.equal(matches(r, "zeus"), false);
+  // A number in a name is found too.
+  assert.equal(matches(row({ netuid: 3, name: "Sub 64 labs" }), "64"), true);
+  assert.equal(matches(row({ netuid: 9, name: null }), "9"), true);
+});
+
+test("the filters state their tests, and an absent figure does not pass", () => {
+  assert.deepEqual(FILTERS.map((f) => f.id), ["no-warning", "over-gate", "pool", "up-7d", "no-flags"]);
+  const pass = (id: string, over: Partial<ScreenerRow>) => FILTERS.find((f) => f.id === id)!.pass(row(over));
+  assert.equal(pass("no-warning", { ownerSharePct: 32.9 }), true);
+  assert.equal(pass("no-warning", { ownerSharePct: 33 }), false);
+  assert.equal(pass("over-gate", { gateRatio: 1 }), true);
+  assert.equal(pass("over-gate", { gateRatio: 0.99 }), false);
+  assert.equal(pass("over-gate", { gateRatio: null }), false);
+  assert.equal(pass("pool", { poolTao: POOL_FLOOR_TAO }), true);
+  assert.equal(pass("pool", { poolTao: POOL_FLOOR_TAO - 1 }), false);
+  assert.equal(pass("pool", { poolTao: null }), false);
+  assert.equal(pass("up-7d", { change7dPct: 0.1 }), true);
+  assert.equal(pass("up-7d", { change7dPct: 0 }), false);
+  assert.equal(pass("up-7d", { change7dPct: null }), false);
+  const clear = Object.fromEntries(FLAGS.map((f) => [f.key, false]));
+  assert.equal(pass("no-flags", clear), true);
+  assert.equal(pass("no-flags", { ...clear, [FLAGS[0]!.key]: true }), false);
+  assert.match(FILTERS[2]!.label, /1,000 TAO or more/);
+});
+
+test("the table shows the rows that pass the search, every filter that is on, and the list", () => {
+  const rows = [
+    row({ netuid: 1, name: "Alpha", gateRatio: 2, change7dPct: 4 }),
+    row({ netuid: 2, name: "Beta", gateRatio: 0.5, change7dPct: 4 }),
+    row({ netuid: 3, name: "Alphabet", gateRatio: 3, change7dPct: -4 }),
+  ];
+  const ids = (out: ScreenerRow[]) => out.map((r) => r.netuid);
+  assert.deepEqual(ids(screenRows(rows, NO_SCREEN)), [1, 2, 3]);
+  assert.deepEqual(ids(screenRows(rows, { ...NO_SCREEN, query: "alpha" })), [1, 3]);
+  let s = toggleFilter(NO_SCREEN, "over-gate");
+  assert.deepEqual(ids(screenRows(rows, s)), [1, 3]);
+  s = toggleFilter(s, "up-7d");
+  assert.deepEqual([...s.filters], ["over-gate", "up-7d"]);
+  assert.deepEqual(ids(screenRows(rows, s)), [1]);
+  // A second press switches a filter off, and the first state is not changed.
+  assert.deepEqual([...toggleFilter(s, "over-gate").filters], ["up-7d"]);
+  assert.equal(NO_SCREEN.filters.size, 0);
+  // A shortlist's test joins the filters; a subnet a link named stays whatever they say.
+  assert.deepEqual(ids(screenRows(rows, NO_SCREEN, (r) => r.netuid > 1)), [2, 3]);
+  assert.deepEqual(ids(screenRows(rows, s, (r) => r.netuid > 1)), []);
+  assert.deepEqual(ids(screenRows(rows, s, null, 2)), [1, 2]);
+});
+
+test("a mark is the figure's size on a fixed scale", () => {
+  const m = (column: Parameters<typeof mark>[1], over: Partial<ScreenerRow>, max = 10000) => mark(row(over), column, max);
+  // No mark for the subnet, the price, the flag count or an absent figure.
+  assert.equal(m("subnet", {}), null);
+  assert.equal(m("alphaPrice", { alphaPrice: 0.02 }), null);
+  assert.equal(m("flags", {}), null);
+  assert.equal(m("poolTao", { poolTao: null }), null);
+  // The pool on a square root: a quarter of the largest pool is half the length.
+  assert.deepEqual(m("poolTao", { poolTao: 2500 }), { kind: "bar", pct: 50 });
+  assert.deepEqual(m("poolTao", { poolTao: 10000 }), { kind: "bar", pct: 100 });
+  assert.equal(poolScale([row({ poolTao: 40 }), row({ poolTao: 900 }), row({ poolTao: null })]), 900);
+  assert.equal(poolScale([]), 1);
+  // A change runs from the middle: half the track is the span, and more is cut at the end.
+  assert.deepEqual(m("change7dPct", { change7dPct: 10 }), { kind: "change", pct: 25, side: "up" });
+  assert.deepEqual(m("change7dPct", { change7dPct: -80 }), { kind: "change", pct: 50, side: "down" });
+  assert.deepEqual(m("change7dPct", { change7dPct: 0.04 }), { kind: "change", pct: 0.1, side: "none" });
+  assert.deepEqual(m("change30dPct", { change30dPct: -25 }), { kind: "change", pct: 25, side: "down" });
+  assert.deepEqual(m("flow7dPct", { flow7dPct: 20 }), { kind: "change", pct: 50, side: "up" });
+  // The drop from the high is a length; a share is itself.
+  assert.deepEqual(m("drawdownPct", { drawdownPct: -62 }), { kind: "bar", pct: 62 });
+  assert.deepEqual(m("lockedPct", { lockedPct: 31 }), { kind: "bar", pct: 31 });
+  assert.deepEqual(m("sell100Pct", { sell100Pct: 2.5 }), { kind: "bar", pct: 50 });
+  assert.deepEqual(m("buy100Pct", { buy100Pct: 0.1 }), { kind: "bar", pct: 10 });
+  assert.deepEqual(m("sell100Pct", { sell100Pct: 40 }), { kind: "bar", pct: 100 });
+  // The gate bar is the middle; under it the dot is hollow.
+  assert.deepEqual(m("gateRatio", { gateRatio: 1 }), { kind: "gate", at: 50, under: false });
+  assert.deepEqual(m("gateRatio", { gateRatio: 10 }), { kind: "gate", at: 86, under: false });
+  const under = m("gateRatio", { gateRatio: 0.1 });
+  assert.ok(under?.kind === "gate" && under.under && Math.abs(under.at - 14) < 1e-9);
+  assert.deepEqual(m("gateRatio", { gateRatio: 0 }), { kind: "gate", at: 0, under: true });
+  // Owner share: lines at 18% and 33%, and red from the warning bound.
+  assert.deepEqual(m("ownerSharePct", { ownerSharePct: 18 }), { kind: "share", pct: 36, lines: [36, 66], warn: false });
+  assert.deepEqual(m("ownerSharePct", { ownerSharePct: 33 }), { kind: "share", pct: 66, lines: [36, 66], warn: true });
+  assert.deepEqual(m("ownerSharePct", { ownerSharePct: 80 }), { kind: "share", pct: 100, lines: [36, 66], warn: true });
+  assert.deepEqual(m("minerBurnPct", { minerBurnPct: 72 }), { kind: "share", pct: 72, lines: [50], warn: false });
+});
+
+test("the change list has one entry per subnet, the warned first", () => {
+  const groups = groupChanges([
+    entry({ netuid: 9, name: "Nine", kind: "owner-changed" }),
+    entry({ netuid: 4, name: "Four", kind: "miner-burn-high", state: "set" }),
+    entry({ netuid: 9, name: "Nine", kind: "owner-share-high", state: "set" }),
+    entry({ netuid: 9, name: "Nine", kind: "owner-share-rose", fromValue: 18, toValue: 33 }),
+    entry({ netuid: 2, name: "Two", kind: "registered" }),
+  ]);
+  assert.deepEqual(groups.map((g) => g.netuid), [9, 2, 4]);
+  assert.deepEqual(groups.map((g) => g.warns), [true, false, false]);
+  // The warning entry leads its subnet, and the flag that states the same rise is left out.
+  assert.deepEqual(groups[0]!.entries.map((c) => c.kind), ["owner-share-rose", "owner-changed"]);
+  assert.deepEqual(groupChanges([]), []);
 });
 
 test("every number of a row is a figure of the panel, once, in a named group", () => {
