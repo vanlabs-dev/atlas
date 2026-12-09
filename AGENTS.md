@@ -94,7 +94,10 @@ only when the change needs explaining, wrapped at 72.
 No AI attribution anywhere: no `Co-Authored-By` tags, no "Generated with"
 lines, in commits or PR bodies.
 
-Never push, force-push, or open a PR unprompted. Propose the command.
+Commit and push to `main` without asking when a piece of work is done
+(operator decision, 2026-12-10). Run `git pull --ff-only` first: the two
+Pi jobs push to `main` too. Never force-push. Do not open a PR
+unprompted; propose the command.
 
 After changing a component directory, a spec or a systemd timer, run
 `python3 tools/readme_sync.py`. It rewrites the generated tables in
