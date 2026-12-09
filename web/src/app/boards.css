@@ -181,6 +181,7 @@
 .screener .row-open { display: inline-grid; grid-template-columns: 48px minmax(0, auto); column-gap: 10px; align-items: center; max-width: 100%; text-align: left; }
 .screener .row-id { grid-row: span 2; font-size: 27px; font-weight: 850; font-stretch: 85%; letter-spacing: -0.045em; line-height: 0.86; }
 .screener .row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch; font-weight: 600; }
+.screener .row-warn { font-weight: 600; color: var(--down); }
 .screener .row-flags { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 26ch; font-size: 13px; line-height: 1.35; color: var(--ink-3); }
 /* The open row shows its name whole, on as many lines as it needs. */
 .screener-row[data-row-open] .row-name { white-space: normal; overflow-wrap: anywhere; }
@@ -231,14 +232,18 @@
   /* A row is the subnet, its 7-day change and its flag count; every other figure is in the panel. */
   .rowlist.screener tr.screener-row { flex-wrap: nowrap; align-items: center; gap: 16px; padding-top: 12px; padding-bottom: 12px; min-height: 64px; }
   .rowlist.screener td[data-cell="fig"] { display: none; }
+  /* The group tone belongs to the table's columns, not to a list row. */
+  .rowlist.screener td[data-shade], .rowlist.screener .screener-row:active td[data-shade], .rowlist.screener .screener-row[data-row-open] td[data-shade] { background: none; }
   .rowlist.screener td[data-col="change7dPct"], .rowlist.screener td[data-col="flags"] { display: block; flex: none; min-width: 52px; text-align: right; font-weight: 600; }
   .rowlist.screener td[data-cell="subnet"] { display: block; min-width: 0; }
   /* Always two lines, the name then the netuid: a row's height must not turn on whether both fit
      on one line, which differs between the fallback face and Archivo. */
   .rowlist.screener .row-open { display: flex; flex-wrap: wrap; gap: 0 8px; width: 100%; }
   .rowlist.screener .row-open .num { order: 1; flex-basis: 100%; font-size: 14px; font-weight: 400; font-stretch: 100%; letter-spacing: 0; line-height: 1.5; color: var(--ink-3); }
-  /* The flag count is in the row; the words are in the panel. */
+  /* The flag count is in the row; the words are in the panel. A warned row keeps its warning, on a line of its own. */
   .rowlist.screener .row-flags { display: none; }
+  .rowlist.screener tr[data-warn] .row-flags { display: block; order: 2; flex-basis: 100%; max-width: 100%; font-size: 0; }
+  .rowlist.screener .row-warn { font-size: 13px; }
   .rowlist.screener .row-open .num::before { content: "SN "; }
   .rowlist.screener .row-name { max-width: 100%; }
   .rowlist.screener .row-note { margin-left: 0; font-weight: 400; }

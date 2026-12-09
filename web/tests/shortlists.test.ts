@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseBoard } from "../src/data/boards.ts";
 import type { ScreenerRow } from "../src/data/types.ts";
-import { COLUMNS, COLUMN_GROUPS, FLAGS, flagWords } from "../src/lib/screener.ts";
+import type { ScreenerChange } from "../src/data/types.ts";
+import { COLUMNS, COLUMN_GROUPS, FLAGS, OWNER_SHARE_WARN_PCT, changeWarns, flagWords, ownerWarning } from "../src/lib/screener.ts";
 import {
   SHORTLISTS,
   SHORTLIST_FIRST,
@@ -136,6 +137,32 @@ test("the set flags read in words under a name", () => {
   assert.equal(flagWords(row({ flagGamma: true, flagNew: true })), "emission diverted, new");
   assert.equal(flagWords(row(Object.fromEntries(FLAGS.map((f) => [f.key, null])))), null);
   assert.equal(new Set(FLAGS.map((f) => f.short)).size, FLAGS.length);
+});
+
+test("an owner share of 33% or more is the page's one warning", () => {
+  assert.equal(OWNER_SHARE_WARN_PCT, 33);
+  assert.equal(ownerWarning(row({ ownerSharePct: 33 })), "owner takes 33% of emission");
+  assert.equal(ownerWarning(row({ ownerSharePct: 40.25 })), "owner takes 40.3% of emission");
+  assert.equal(ownerWarning(row({ ownerSharePct: 33 }), true), "owner takes 33%");
+  for (const v of [32.99, 30.14, 18, 0, null]) assert.equal(ownerWarning(row({ ownerSharePct: v })), null, String(v));
+  // The warning states the share, so the flag's own words step aside.
+  assert.equal(flagWords(row({ ownerSharePct: 33, flagOwnerShare: true, flagNew: true })), "new");
+  assert.equal(flagWords(row({ ownerSharePct: 33, flagOwnerShare: true })), "no flags");
+  assert.equal(flagWords(row({ ownerSharePct: 26, flagOwnerShare: true })), "owner share high");
+});
+
+test("the warning stands first in what stands out, and a rise to the bound is marked", () => {
+  const rows = ladder("change7dPct");
+  const warned = row({ netuid: 99, change7dPct: 41, ownerSharePct: 33, flagOwnerShare: true, flagNew: true });
+  const out = standouts(warned, [...rows, warned]);
+  assert.deepEqual([out[0]!.id, out[0]!.label, out[0]!.warn], ["warning", "Warning: owner takes 33% of emission", true]);
+  assert.deepEqual(out.filter((s) => s.rank === "flag").map((s) => s.id), ["flagNew"]);
+  assert.equal(standouts(row({ netuid: 98, ownerSharePct: 26, flagOwnerShare: true }), rows).some((s) => s.warn), false);
+  const rose = (toValue: number | null): ScreenerChange => ({ netuid: 7, name: "Seven", kind: "owner-share-rose", state: null, fromValue: 18, toValue, at: null, previousName: null });
+  assert.equal(changeWarns(rose(33)), true);
+  assert.equal(changeWarns(rose(26)), false);
+  assert.equal(changeWarns(rose(null)), false);
+  assert.equal(changeWarns({ ...rose(33), kind: "owner-changed" }), false);
 });
 
 test("the 14 figure columns stand in four groups, each in one run", () => {

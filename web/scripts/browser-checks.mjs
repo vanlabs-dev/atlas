@@ -296,6 +296,24 @@ try {
   });
   let sl = await lists(sc);
   check("shortlists 1,600px: four lists that start level, each with its first 4 passing subnets or a sentence", sl.lists.map((l) => l.id).join() === "beating,turning,gate,locked" && sl.lists.every((l) => (l.pass ? l.shown === Math.min(l.pass, 4) && !l.empty : l.shown === 0 && l.empty)) && new Set(sl.tops).size === 1 && sl.open === "" && sl.why.length === 0, JSON.stringify(sl.lists));
+  // the owner share warning: red words on the row and on each shortlist entry of that subnet
+  const warned = (p) => p.eval(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.color = "var(--down)";
+    const red = getComputedStyle(probe).color;
+    probe.remove();
+    const rows = [...document.querySelectorAll("table.screener tr[data-warn]")];
+    const on = (n) => !!document.querySelector(`table.screener tr[data-sn="${n}"][data-warn]`);
+    return {
+      rows: rows.length,
+      said: rows.every((r) => { const w = r.querySelector(".row-warn"); const b = w?.getBoundingClientRect(); return w && /^owner takes [\d.,]+%$/.test(w.textContent) && getComputedStyle(w).color === red && b.width > 0 && b.right <= innerWidth + 1; }),
+      stray: document.querySelectorAll("table.screener tr:not([data-warn]) .row-warn").length,
+      entries: [...document.querySelectorAll(".short-entry")].filter((e) => !!e.closest("li").querySelector("[data-warn]") !== on(e.dataset.entry.split(":")[1])).length,
+    };
+  });
+  const w16 = await warned(sc);
+  if (w16.rows) check("screener warning 1,600px: an owner share of 33% or more is red words on its row and its shortlist entries, and on no other", w16.said && w16.stray === 0 && w16.entries === 0, JSON.stringify(w16));
+  else console.log("NOTE no subnet's owner takes 33% on this board: the warning checks are not run");
   const full = sl.lists.find((l) => l.pass > 4) ?? sl.lists.find((l) => l.pass > 1);
   if (full) {
     const [e1, e2] = await sc.eval((id) => [...document.querySelectorAll(`[data-list="${id}"] .short-entry`)].slice(0, 2).map((x) => x.dataset.entry), full.id);
@@ -397,12 +415,14 @@ try {
       head: Math.round(document.querySelector("table.screener thead").getBoundingClientRect().width),
       order: getComputedStyle(document.querySelector(".screener-order")).display,
       shown: shown.map((c) => c.dataset.col ?? c.dataset.cell),
+      // The column groups' tone is for the table: a list row has one ground.
+      toned: shown.filter((c) => getComputedStyle(c).backgroundColor !== "rgba(0, 0, 0, 0)").length,
       rowH: Math.round(row.getBoundingClientRect().height),
       wide: [...document.querySelectorAll("table.screener [data-sn]")].filter((r) => r.getBoundingClientRect().right > innerWidth + 1).length,
       overflowX: document.documentElement.scrollWidth - innerWidth,
     };
   });
-  check("screener 390px: a list of subnet, 7 day change and flags, with an order control", list.head <= 1 && list.order !== "none" && list.shown.join() === "subnet,change7dPct,flags" && list.rowH >= 44 && list.wide === 0 && list.overflowX <= 0, JSON.stringify(list));
+  check("screener 390px: a list of subnet, 7 day change and flags, with an order control", list.head <= 1 && list.order !== "none" && list.shown.join() === "subnet,change7dPct,flags" && list.toned === 0 && list.rowH >= 44 && list.wide === 0 && list.overflowX <= 0, JSON.stringify(list));
   await sp.eval(() => { const s = document.querySelector("#screener-order"); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set; set.call(s, "lockedPct"); s.dispatchEvent(new Event("change", { bubbles: true })); });
   await sleep(300);
   t = await table(sp);
@@ -413,6 +433,8 @@ try {
   t = await table(sp);
   const panel = await sp.eval(() => { const p = document.querySelector("[data-panel]"); const b = p.getBoundingClientRect(); const wide = [...p.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().right > innerWidth + 1).length; return { left: Math.round(b.left), right: Math.round(b.right), wide, figures: p.querySelectorAll("[data-figure]").length }; });
   check("screener 390px: a tapped row opens its panel inside the screen", t.open === tapped && panel.left >= 0 && panel.right <= 390 && panel.wide === 0 && t.overflowX <= 0, JSON.stringify({ ...t, panel }));
+  const w390 = await warned(sp);
+  if (w390.rows) check("screener warning 390px: a warned row keeps its warning in the list, inside the screen", w390.said && w390.stray === 0, JSON.stringify(w390));
   const firstEntry = await sp.eval(() => document.querySelector(".short-entry")?.dataset.entry ?? null);
   if (firstEntry) {
     await sp.eval((e) => document.querySelector(`[data-entry="${e}"]`).click(), firstEntry);

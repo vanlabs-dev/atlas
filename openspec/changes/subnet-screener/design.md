@@ -397,6 +397,16 @@ Decisions:
 - One more state machine: the open shortlist entry (`data-open` on the
   section). An entry opens and closes at once; the page's motion stays
   at two items.
+- One warning (owner, 2026-12-10, after the first look at the live
+  lists): a subnet whose owner takes 33% or more of its emission is
+  flagged as bad. On the board of 2026-12-09T19:20Z that was 11 of 136
+  subnets, two of them in the first four of "Held tight". It is the
+  one exception to "no fact is marked good or bad", and it is the
+  owner's call: the rule against a score and a buy or sell label
+  stands. The bound is `ownerSharePct >= 33` in the web layer, read
+  from the board, so no new flag on the Pi and no deploy there. The
+  existing flag "owner share above 18%" stays as it is. A warned
+  subnet stays in the lists with its warning; it is not removed.
 
 ## Risks / Trade-offs
 

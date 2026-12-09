@@ -155,11 +155,32 @@ export function flagCount(row: ScreenerRow): number | null {
   return read.length ? read.filter(Boolean).length : null;
 }
 
-/** The set flags of a row in words, "no flags" when none is set, or null when no flag was read. */
+/** The owner share of emission, in percent, from which the page warns. The chain's default is 18. */
+export const OWNER_SHARE_WARN_PCT = 33;
+
+/**
+ * The one fact the page marks as bad (owner, 2026-12-10): the owner takes
+ * OWNER_SHARE_WARN_PCT or more of the subnet's emission. The words follow
+ * "Warning:", or in their short form stand first in a row's flag words; null
+ * when it does not apply.
+ */
+export function ownerWarning(row: ScreenerRow, short = false): string | null {
+  const v = row.ownerSharePct;
+  return v !== null && v >= OWNER_SHARE_WARN_PCT ? `owner takes ${num(v, 1)}%${short ? "" : " of emission"}` : null;
+}
+
+/**
+ * The set flags of a row in words, "no flags" when none is set, or null when no flag was read.
+ * A row with the owner warning leaves out "owner share high": the warning states the share.
+ */
 export function flagWords(row: ScreenerRow): string | null {
   if (flagCount(row) === null) return null;
-  return FLAGS.filter((f) => row[f.key]).map((f) => f.short).join(", ") || "no flags";
+  const warned = ownerWarning(row) !== null;
+  return FLAGS.filter((f) => row[f.key] && !(warned && f.key === "flagOwnerShare")).map((f) => f.short).join(", ") || "no flags";
 }
+
+/** A change entry that the page marks in red: the owner share rose to the warning bound or past it. */
+export const changeWarns = (c: ScreenerChange): boolean => c.kind === "owner-share-rose" && c.toValue !== null && c.toValue >= OWNER_SHARE_WARN_PCT;
 
 // ---------- change list ----------
 

@@ -58,6 +58,36 @@ whose flags were not read SHALL show no flag words.
 - **WHEN** a row has every flag read and none set
 - **THEN** the row reads "no flags" under its name
 
+### Requirement: The screener warns of an owner share of 33% or more
+The page SHALL mark a subnet whose owner share of emission is 33% or
+more with a warning that states the share. The warning SHALL show on
+the subnet's table row, on each shortlist entry of that subnet, first
+in its list of what stands out, in its detail panel, and on a change
+entry whose owner share rose to 33% or more. Below 640px the row SHALL
+still show the warning. A subnet under the bound, or with no owner
+share read, SHALL show no warning. The page SHALL mark no other fact as
+good or bad.
+
+#### Scenario: At the bound
+- **WHEN** a subnet's owner share is 33%
+- **THEN** its row reads "owner takes 33%" in the warning colour before its other flag words
+
+#### Scenario: Under the bound
+- **WHEN** a subnet's owner share is 32.99%
+- **THEN** its row shows no warning
+
+#### Scenario: A warned subnet in a shortlist
+- **WHEN** a subnet with an owner share of 33% passes a shortlist's test
+- **THEN** it stays in the list and its entry reads "Warning: owner takes 33% of emission"
+
+#### Scenario: The share rose to the bound
+- **WHEN** the change list holds "Owner share rose from 18% to 33%"
+- **THEN** that entry is in the warning colour
+
+#### Scenario: Phone
+- **WHEN** a visitor opens `/screener` at 390px wide
+- **THEN** a warned row shows its warning inside the screen
+
 ### Requirement: The screener has shortlists
 The page SHALL show shortlists above the change list. Each shortlist
 SHALL state one test in words and SHALL list the subnets of the board
@@ -113,8 +143,9 @@ the 10 highest or the 10 lowest of the subnets that have the figure, and
 30 or more subnets have it. The list SHALL state each such figure with
 its value and its place in words, then each set flag, then a link that
 opens the subnet's row in the table. When more than 10 subnets share a
-figure, that figure SHALL NOT stand out for any of them. The list SHALL
-NOT mark a fact as good or bad. One entry is open at a time, and the
+figure, that figure SHALL NOT stand out for any of them. Apart from the
+owner share warning, the list SHALL NOT mark a fact as good or bad. One
+entry is open at a time, and the
 open entry SHALL be readable in the DOM. An entry SHALL open and close
 with no animation.
 

@@ -1921,3 +1921,23 @@ block 9,687,232 with 9, 5, 31 and 13 subnets in the four lists.
 **Open.** The four tests and their bounds (10 points, 50%, 1%, 30%,
 the 1,000 TAO pool floor) are a first draft for the owner to tune on
 live data.
+
+## Owner share warning on the screener (2026-12-10, change: subnet-screener)
+
+The owner's rule, given after the first look at the live shortlists: a
+subnet whose owner changed the owner cut to 33% is flagged as bad.
+
+- **Rule.** `ownerSharePct >= 33` on the board (`OWNER_SHARE_WARN_PCT`
+  in `web/src/lib/screener.ts`). 33% was the highest share on the board
+  of 2026-12-09T19:20Z: 11 of 136 subnets, against 106 at the chain's
+  default of 18%.
+- **Where it shows.** Red words on the table row, on each shortlist
+  entry of the subnet, first in "What stands out", in the row's panel,
+  and on a change entry whose owner share rose to 33% or more.
+- **What it changes.** This is the first fact the public page marks as
+  bad. The rule "no score, no rating, no buy or sell label" stands; "no
+  fact is marked good or bad" now has this one exception, by the
+  owner's decision. A further warning needs the same decision.
+- **Not done.** A warned subnet is not removed from the shortlists: the
+  owner asked for a flag, not a filter. The Pi's flag "owner share
+  above 18%" is unchanged, so the change needed no Pi deploy.

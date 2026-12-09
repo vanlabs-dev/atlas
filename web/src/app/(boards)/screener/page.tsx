@@ -5,7 +5,7 @@ import { ScreenerTable } from "@/components/boards/screener-table";
 import { getScreener } from "@/data/screener";
 import { day, num, signed } from "@/lib/format";
 import { BAR_MODE, usd } from "@/lib/network";
-import { SCREENER_STALE_HOURS, changeText, reasonText, subnetName } from "@/lib/screener";
+import { SCREENER_STALE_HOURS, changeText, changeWarns, reasonText, subnetName } from "@/lib/screener";
 import { boardMetadata } from "@/lib/site";
 
 export const metadata: Metadata = boardMetadata("/screener");
@@ -112,7 +112,9 @@ export default async function ScreenerPage() {
                       <span className="font-semibold" dir="auto">
                         {subnetName(c.name)}
                       </span>
-                      <span className="block text-ink-2">{changeText(c)}</span>
+                      <span className={`block ${changeWarns(c) ? "font-semibold text-down" : "text-ink-2"}`} data-warn={changeWarns(c) ? "" : undefined}>
+                        {changeText(c)}
+                      </span>
                     </span>
                   </a>
                 </li>

@@ -318,7 +318,7 @@ not charts, give the page its hierarchy.
   lowest, with its place in words ("2nd highest of 132"), then each
   set flag, then a link to the subnet's row in the table. One entry is
   open at a time. The facts are good and bad together, in the panel's
-  figure order; none is marked.
+  figure order; none is marked but the warning below.
 - A list is one test on the board's own figures. No list and no
   column combines figures into one number, and no title uses a word
   of advice (the served-page test holds the word list).
@@ -344,8 +344,17 @@ not charts, give the page its hierarchy.
 - Colour: only the price changes take green and red, by the same rule
   as the other boards; on the band they take `--inv-up` and
   `--inv-down`, which read on its ground. Every other figure is ink.
-  No figure is marked good or bad: the page gives no score, no rating
-  and no buy or sell label.
+  The page gives no score, no rating and no buy or sell label.
+- One warning (owner, 2026-12-10). A subnet whose owner takes 33% or
+  more of its emission is marked as bad: the words "owner takes 33%"
+  in the down colour, semibold. They stand first in the row's flag
+  words, on each shortlist entry of that subnet ("Warning: owner takes
+  33% of emission"), first in "What stands out", at the head of the
+  row's panel, and on a change entry whose owner share rose to 33% or
+  more. On a phone a warned row keeps the words on a line of its own.
+  Words only: no icon, no field, no row tone. No other fact is marked
+  good or bad; a second warning is the owner's decision, not a
+  styling choice.
 - Absent is a dash in ink-3, never a zero and never an empty cell. The
   panel says why in a sentence. A conflicting row shows no figure at
   all and one line under its name.
@@ -383,6 +392,7 @@ keys; what the phone's bars pass over; and the screener (15 columns at
 1,600px, the sort by mouse and keyboard, two rows opened in turn, a
 link to a row, the four shortlists, an entry opened by mouse and
 keyboard, the whole list on request, the entry's link to its row, the
+owner share warning on its rows and entries at 1,600px and 390px, the
 390px list, the six bottom bar labels, reduced
 motion, and on the test board of `scripts/mock-store.mjs` the
 conflicting row, every absent reason and the change entries).

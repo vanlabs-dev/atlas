@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { ScreenerRow } from "@/data/types";
 import { num, polarity } from "@/lib/format";
-import { figure, figureText, subnetName } from "@/lib/screener";
+import { figure, figureText, ownerWarning, subnetName } from "@/lib/screener";
 import { SHORTLISTS, SHORTLIST_FIRST, entryId, shortlistRows, standouts, toggleEntry, type OpenEntry } from "@/lib/shortlists";
 
 /** What stands out about one subnet, under its entry. */
@@ -15,10 +15,10 @@ function Why({ id, row, rows }: { id: string; row: ScreenerRow; rows: ScreenerRo
       {items.length ? (
         <ul>
           {items.map((s) => (
-            <li key={s.id} data-standout={s.id}>
+            <li key={s.id} data-standout={s.id} data-warn={s.warn ? "" : undefined} className={s.warn ? "font-semibold text-down" : undefined}>
               <span>{s.label}</span>
               {s.value ? <b className={`num ${polarity(s.polar)}`}>{s.value}</b> : null}
-              <span className="rank num">{s.rank}</span>
+              {s.rank ? <span className="rank num">{s.rank}</span> : null}
             </li>
           ))}
         </ul>
@@ -46,7 +46,7 @@ export function ScreenerShortlists({ rows }: { rows: ScreenerRow[] }) {
       </h2>
       <p className="lede">
         Four tests on this pass, each with the subnets that pass it. A list is one test on the figures, not a verdict on a subnet. Press a
-        subnet to see what stands out about it.
+        subnet to see what stands out about it. A warning in red marks a subnet whose owner takes 33% or more of its emission.
       </p>
       <div className="shortlists-grid">
         {SHORTLISTS.map((list) => {
@@ -64,6 +64,7 @@ export function ScreenerShortlists({ rows }: { rows: ScreenerRow[] }) {
                     {shown.map((r) => {
                       const id = entryId(list.id, r.netuid);
                       const isOpen = open === id;
+                      const warning = ownerWarning(r);
                       return (
                         <li key={r.netuid} data-entry-open={isOpen ? "" : undefined}>
                           <button
@@ -82,6 +83,12 @@ export function ScreenerShortlists({ rows }: { rows: ScreenerRow[] }) {
                               <span className="line num">
                                 <b className={lead.polar ? polarity(r[list.lead]) : ""}>{figureText(r, list.lead)}</b> {list.rest(r)}
                               </span>
+                              {/* The open entry states it first in its list. */}
+                              {warning && !isOpen ? (
+                                <span className="line font-semibold text-down" data-warn="">
+                                  Warning: {warning}
+                                </span>
+                              ) : null}
                             </span>
                           </button>
                           {isOpen ? <Why id={`why-${list.id}-${r.netuid}`} row={r} rows={rows} /> : null}

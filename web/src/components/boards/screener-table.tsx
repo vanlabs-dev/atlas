@@ -18,6 +18,7 @@ import {
   flagWords,
   openRow,
   ordinal,
+  ownerWarning,
   reasonText,
   rowPercentile,
   sortAttr,
@@ -66,8 +67,14 @@ function Detail({ row, rows, network }: { row: ScreenerRow; rows: ScreenerRow[];
   if (row.status === "conflicting") {
     return <p className="max-w-[60ch] text-ink-2">{reasonText("conflicting")} The pass stores the chain values; the next pass checks again.</p>;
   }
+  const warning = ownerWarning(row);
   return (
     <div className="detail-grid">
+      {warning ? (
+        <p className="detail-wide font-semibold text-down" data-warn="">
+          Warning: {warning}.
+        </p>
+      ) : null}
       {row.status === "chain-only" ? (
         <p className="detail-wide text-ink-2">The provider panel was not usable for this subnet in this pass. Figures that need it are absent.</p>
       ) : null}
@@ -222,6 +229,7 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
               const note = STATUS_NOTE[r.status];
               const flags = flagCount(r);
               const words = flagWords(r);
+              const warning = ownerWarning(r);
               return (
                 <Fragment key={r.netuid}>
                   <tr
@@ -230,6 +238,7 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
                     data-sn={r.netuid}
                     data-status={r.status}
                     data-row-open={isOpen ? "" : undefined}
+                    data-warn={warning ? "" : undefined}
                     className="screener-row"
                     onClick={(e) => {
                       // A drag that selects text is not a press on the row.
@@ -248,9 +257,11 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
                           {subnetName(r.name)}
                         </span>
                         {/* The set flags in words; a row with no flag read has its note instead. */}
+                        {/* The owner warning stands first, in red, so a cut line still shows it. */}
                         {words ? (
-                          <span className="row-flags" title={words}>
-                            {words}
+                          <span className="row-flags" title={warning ? `Warning: ${warning}${words === "no flags" ? "" : `, ${words}`}` : words}>
+                            {warning ? <span className="row-warn">{ownerWarning(r, true)}</span> : null}
+                            {warning ? (words === "no flags" ? "" : `, ${words}`) : words}
                           </span>
                         ) : null}
                       </button>
