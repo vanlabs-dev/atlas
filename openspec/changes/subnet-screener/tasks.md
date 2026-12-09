@@ -65,6 +65,6 @@ Session 4b: groups 5 to 8, in a fresh context.
 ## 8. Integration and close
 
 - [x] 8.1 `python3 tools/run_tests.py`, `uvx ruff@0.17.6 check`, and in `web/`: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:build` all pass
-- [ ] 8.2 On the operator's yes, push the web work; after the Vercel deploy, `npm run check:browser -- https://www.subnt.dev` passes and `/screener` shows the Pi's latest pass time and block
-- [ ] 8.3 Record the rollout in `docs/decisions.md`: the deploy, the first live board, the first tolerance values with a dated follow-up to set the final ones from a week of passes, and the follow-up changes (holder scan, Supporter section, event ledger, validation)
+- [x] 8.2 On the operator's yes, push the web work; after the Vercel deploy, `npm run check:browser -- https://www.subnt.dev` passes and `/screener` shows the Pi's latest pass time and block
+- [x] 8.3 Record the rollout in `docs/decisions.md`: the deploy, the first live board, the first tolerance values with a dated follow-up to set the final ones from a week of passes, and the follow-up changes (holder scan, Supporter section, event ledger, validation)
 - [ ] 8.4 Ask the owner to run `/emil:learn-taste` before the session is cleared, so the design corrections reach `web/DESIGN.md`

@@ -1806,3 +1806,70 @@ uploaded` with the other four boards.
 
 The tolerances stay at their first values. A week of pass summaries
 sets the final ones (task 8.3).
+
+## Subnet screener web rollout (2026-12-08 UTC, change: subnet-screener)
+
+The `/screener` page is live on subnt.dev. This closes the first change
+of the investor dashboard.
+
+**Order.**
+
+| Step | When (UTC) | What |
+|---|---|---|
+| Pi deploy | 2026-12-08T00:08:22Z | `tools/atlas_deploy.py apply` moved the Pi from `c5091b2` to `9478e23`: the change list gains the `renamed` entry and `previousName`. Operator's yes given in the session. |
+| Web push | 2026-12-08T05:23Z | `64acc97` to `349689c` on `main`, after the operator's yes. The push started the Vercel deploy. |
+| Live check | 2026-12-08, after the deploy | `npm run check:browser -- https://www.subnt.dev` passed. |
+| Live check | 2026-12-09T19:26Z | The same command passed again. The page, read at 19:03Z, showed the pass of 18:21:17Z at block 9,686,349, the Pi's latest pass at that time. |
+
+**First live board.** The page went live a few minutes after the push
+with the pass of 04:16:51Z, block 9,674,927: 135 rows, one conflicting
+(netuid 135, moving price). The site reads the store again every 15
+minutes, so a pass reaches the page up to 15 minutes after its publish.
+
+**Passes so far.** 47 passes from 2026-12-07T22:58Z to
+2026-12-09T19:20Z: two by hand, the rest by the timer, none missed. Of
+6,348 rows, 5 conflicted (0.08%) and none was chain-only.
+
+**Tolerances.** They stay at their first values: pool TAO and pool
+alpha 5%, moving price 1%, protocol alpha 1%, alpha emission 0.1%.
+Follow-up, due on or after 2026-12-15: read a week of pass summaries
+(the largest deviation of each pass, and the count of conflicting rows)
+and set the final values. One conflict was a trade between the two
+reads on a small pool (netuid 58, 5.7%). The other four were the moving
+price of netuid 135 in its first 12 hours (1.2% to 3.4% apart).
+
+**Seen, outside this change.** The hourly gate pass of
+2026-12-07T23:16Z, the first after netuid 135 registered, reported
+`share_error: "MinerBurned failed for netuid 135: absent from dense
+map"` and `shares: "unavailable"`. The next pass read the shares
+again. The health log holds the same single failure for netuids 131,
+132 and 133. The first two screener passes stored no `MinerBurned`
+value for netuid 135 and did not fail. On the board of
+2026-12-09T19:20Z the gate ratio is absent (`input-missing`) on 3 of
+136 rows (netuids 109, 134 and 136). A gate pass that keeps its shares
+when one new subnet has no value yet is a change of its own.
+
+**What the page does not prove yet.**
+
+- The change list is live since a pass was 24 hours old (about
+  2026-12-08T22:58Z); the board of 2026-12-09T19:20Z holds 17 entries.
+  The browser checks for change entries, a conflicting row and every
+  absent reason ran against the test board of
+  `web/scripts/mock-store.mjs`, not against live data.
+- No check ran on a real phone. The touch rules (no stuck hover, no
+  double-tap wait, no label selection) are read from computed styles in
+  an emulated phone.
+- With a slow connection and a cold cache, the font swap can re-wrap one
+  sentence above the table at a few widths (375px and 430px on the test
+  board), which moves the table once by one line. The table, the strip
+  and the header no longer change height at any tested width. Removing
+  the swap entirely needs `display: "optional"` on the font, an owner
+  decision about the first view on a slow connection.
+- Flow figures read "history too short" for the first 7 and 30 days.
+
+**Follow-up changes, in the planned order.** The holder scan (who
+holds each subnet's alpha, on the Pi); the login-backed Supporter
+section (wallet detail, dump impact, owner net flow); the event ledger;
+and validation of the figures against outcomes. Each is its own
+OpenSpec change. The public board keeps the rule of this one: no wallet
+address, no holder identity, no composite score.
