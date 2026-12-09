@@ -25,6 +25,6 @@
 
 - [x] 4.1 Push; on the Pi, deploy this change itself with `git pull --ff-only` (state the commits pulled), then run `python3 tools/atlas_deploy.py plan`. Verify: plan lists the three July system copies as stale, `atlas-subnt.*` as masked, and the four wrapped MCP entries.
 - [x] 4.2 Operator: back up `~/.hermes/config.yaml`, rewrite the four Atlas MCP entries to direct commands (keep every other key), `/restart` in Telegram. Verify: the four server processes run the repo scripts directly and one Telegram question uses `knowledge_search`. (2026-12-07: processes verified; the operator waived the Telegram question.)
-- [ ] 4.3 Move `~/.local/lib/atlas-maintenance-control` aside, remove `~/.config/atlas-maintenance/readers.json` and `~/.local/state/atlas-readers/` once 4.2 holds for a day. Verify: `plan` reports no MCP finding.
+- [x] 4.3 Move `~/.local/lib/atlas-maintenance-control` aside, remove `~/.config/atlas-maintenance/readers.json` and `~/.local/state/atlas-readers/` once 4.2 holds for a day. Verify: `plan` reports no MCP finding. (Run by the operator 2026-12-10; the four servers still run.)
 - [x] 4.4 Operator `sudo`: remove the stale system copies and `daemon-reload`. Verify: `plan` exits 0.
-- [ ] 4.5 Add a `docs/decisions.md` entry (deploy step, wrapper removed, unit classification) and record F2 and F3 done in the audit tracker. Verify: entry committed.
+- [x] 4.5 Add a `docs/decisions.md` entry (deploy step, wrapper removed, unit classification) and record F2 and F3 done in the audit tracker. Verify: entry committed.

@@ -145,6 +145,7 @@ site code deploys to Vercel from `main`.
 | [`model-call-lockdown`](openspec/specs/model-call-lockdown/spec.md) | Defines the one profile every `claude -p` call of Atlas starts from. |
 | [`model-validation`](openspec/specs/model-validation/spec.md) | Validate the agent's model against a scripted battery for tool use, context length, latency and honest refusal. |
 | [`ops-health-watch`](openspec/specs/ops-health-watch/spec.md) | An out-of-band health watch that runs outside Hermes and the alert scan. |
+| [`pi-deploy`](openspec/specs/pi-deploy/spec.md) | Deploy `main` to the Pi on purpose. |
 | [`pulse-briefing`](openspec/specs/pulse-briefing/spec.md) | Delivers a scheduled Telegram briefing that reads the network and subnet state Atlas already records and reports it as change since the last edition, so the operator samples the pulse on a rhythm instead of receiving an event stream. |
 | [`runtime-upgrade`](openspec/specs/runtime-upgrade/spec.md) | Brings Atlas up to date on the Pi, without an operator, when the live runtime spec changes, with every gate enforced in code rather than in a model prompt. |
 | [`shared-plumbing`](openspec/specs/shared-plumbing/spec.md) | Defines what the shared modules in `common/` do for every component. |
