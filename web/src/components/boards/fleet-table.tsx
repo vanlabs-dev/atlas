@@ -4,9 +4,11 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { FilterTabs, useListTop } from "@/components/filter-tabs";
 import { row, table, td, th } from "@/components/board-shell";
 import { Lane } from "@/components/lane";
+import { WarnDot } from "@/components/warn-dot";
 import type { FleetRow, SubnetActivity } from "@/data/types";
 import { num, polarity, signed } from "@/lib/format";
 import { gapPlaces, whyText } from "@/lib/fleet";
+import type { Warned } from "@/lib/screener";
 import { FLEET_FILTERS, fleetFilter, hashNetuid, inFilter, type FilterChoice, type FleetFilter } from "@/state/fleet-filter";
 
 const subscribeHash = (cb: () => void) => {
@@ -14,7 +16,7 @@ const subscribeHash = (cb: () => void) => {
   return () => window.removeEventListener("hashchange", cb);
 };
 
-export function FleetTable({ rows, activity }: { rows: FleetRow[]; activity: SubnetActivity[] }) {
+export function FleetTable({ rows, activity, warned }: { rows: FleetRow[]; activity: SubnetActivity[]; warned: Warned }) {
   // A link such as /fleet#sn20 opens the tab that holds that subnet's row. The tab on show is
   // decided in src/state/fleet-filter.ts from the hash and the visitor's last choice: the newer wins.
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
@@ -65,6 +67,7 @@ export function FleetTable({ rows, activity }: { rows: FleetRow[]; activity: Sub
                 <td role="cell" data-cell="subnet" className={td}>
                   <span className="num mr-2.5 text-ink-3">{r.netuid}</span>
                   {r.name ?? "unnamed"}
+                  <WarnDot warning={warned[r.netuid]} />
                 </td>
                 <td role="cell" data-cell="score" data-label="Score" className={`${td} num text-right`}>{r.score}</td>
                 <td role="cell" data-cell="words" className={`${td} text-ink-2`}>{whyText(r.why, r.divergence)}</td>

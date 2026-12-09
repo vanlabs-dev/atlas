@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { Panel, row, table, td, th } from "@/components/board-shell";
 import { BoardHeader } from "@/components/board-header";
 import { BarChart } from "@/components/boards/bar-chart";
+import { WarnDot, WarnLegend } from "@/components/warn-dot";
 import { getMining } from "@/data/mining";
 import { getNetwork } from "@/data/network";
+import { getWarned } from "@/data/warnings";
 import { day, num, polarity, signed } from "@/lib/format";
 import { BAR_MODE, CROSSING, emissionMovers, type Mover, paramRows, seriesTitle, usd } from "@/lib/network";
 import { boardMetadata } from "@/lib/site";
@@ -15,7 +17,7 @@ const SHOWN = 10;
 const tdWrap = td.replace("whitespace-nowrap", "whitespace-normal");
 
 export default async function NetworkPage() {
-  const [{ generatedAt, readAt, data }, mining] = await Promise.all([getNetwork(), getMining()]);
+  const [{ generatedAt, readAt, data }, mining, warned] = await Promise.all([getNetwork(), getMining(), getWarned()]);
   const names = new Map(mining.data.map((m) => [m.netuid, m.name]));
   const { vitals, gate, crossings, emission, emissionSince, params } = data;
   const first = vitals[0] ?? null;
@@ -39,6 +41,9 @@ export default async function NetworkPage() {
   const shownParams = paramRows(params).slice(0, SHOWN);
   const movers = emissionMovers(emission, 5);
   const nameOf = (n: number) => names.get(n) ?? "unnamed";
+  // The subnets this page names: the emission movers, the settings that changed, the gate crossings.
+  const named = [...movers.up, ...movers.down, ...shownParams, ...crossings].map((x) => x.netuid);
+  const anyWarned = named.some((n) => n !== null && warned[n]);
   const moverList = (title: string, list: Mover[]) => (
     <div className="min-w-0">
       <h3 className="text-body text-ink-2">{title}</h3>
@@ -46,7 +51,10 @@ export default async function NetworkPage() {
         {list.map((m) => (
           <li key={m.netuid} className="flex items-baseline justify-between gap-4 border-t border-rule py-4">
             <div className="min-w-0">
-              <div>{nameOf(m.netuid)}</div>
+              <div>
+                {nameOf(m.netuid)}
+                <WarnDot warning={warned[m.netuid]} />
+              </div>
               <div className="num text-small text-ink-3">
                 SN {m.netuid} · {num(m.then, 2)}% to {num(m.now, 2)}%
               </div>
@@ -60,7 +68,9 @@ export default async function NetworkPage() {
 
   return (
     <>
-      <BoardHeader title="Network pulse" finding={finding} at={generatedAt} readAt={readAt} />
+      <BoardHeader title="Network pulse" finding={finding} at={generatedAt} readAt={readAt}>
+        <WarnLegend show={anyWarned} className="mt-4" />
+      </BoardHeader>
       {/* On a phone the vitals are a list: the name and its change on the left, the figure on the right. */}
       <section aria-label="Chain vitals" className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-4">
         {kpis.map((k) => (
@@ -155,7 +165,10 @@ export default async function NetworkPage() {
                 {shownParams.map((r) => (
                   <tr key={`${r.netuid}-${r.setting}`} className={row}>
                     <td className={`${tdWrap} align-top`}>
-                      <div>{r.netuid === null ? "Whole network" : (names.get(r.netuid) ?? "unnamed")}</div>
+                      <div>
+                        {r.netuid === null ? "Whole network" : (names.get(r.netuid) ?? "unnamed")}
+                        {r.netuid === null ? null : <WarnDot warning={warned[r.netuid]} />}
+                      </div>
                       <div className="num text-small text-ink-3">
                         {r.netuid === null ? null : `SN ${r.netuid}`}
                         <span className="sm:hidden">{r.netuid === null ? "" : " · "}{day(r.observedAt)}</span>
@@ -185,7 +198,10 @@ export default async function NetworkPage() {
             {crossings.map((c, i) => (
               <li key={i} className="border-t border-rule py-4">
                 <div className="flex items-baseline justify-between gap-4">
-                  <div>{nameOf(c.netuid)}</div>
+                  <div>
+                    {nameOf(c.netuid)}
+                    <WarnDot warning={warned[c.netuid]} />
+                  </div>
                   <div className="num text-small text-ink-3">{day(c.observedAt)}</div>
                 </div>
                 <div className={c.direction === "fell-below" ? "text-down" : "text-up"}>{CROSSING[c.direction] ?? c.direction}</div>

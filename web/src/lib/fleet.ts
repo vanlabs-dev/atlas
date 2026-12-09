@@ -38,5 +38,5 @@ export function gapText(divergence: number | null): string {
 export function lastCommitText(days: number | null): string {
   if (days === null) return "no commits read";
   if (days === 0) return "last commit on the data day";
-  return `last commit ${days} ${days === 1 ? "day" : "days"} before the data`;
+  return `last commit ${days} ${days === 1 ? "day" : "days"} before the data day`;
 }

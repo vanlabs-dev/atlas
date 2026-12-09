@@ -100,6 +100,7 @@
   --radius: 3px;
   /* The frame: one gutter, the top bar, and the phone's bottom bar (0 from md up). */
   --gutter: clamp(16px, 4vw, 64px);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --header-h: 56px;
   --tabbar-h: 56px;
 }
@@ -208,6 +209,21 @@
   padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
   padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
 }
+
+/* The warning dot (DESIGN.md, "The warning dot"): after a subnet's name, raised toward the
+   top of the letters. The dot itself never moves; a ring of its own colour leaves it and
+   fades, on transform and opacity only, so the pulse costs no layout and no paint. */
+.warn-dot { position: relative; display: inline-block; flex: none; width: 7px; height: 7px; margin-left: 5px; border-radius: 50%; background: var(--down); vertical-align: 0.5em; }
+.warn-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--down); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .warn-dot::after { animation: warn-ping 2400ms var(--ease-out) infinite; }
+}
+@keyframes warn-ping {
+  from { transform: scale(1); opacity: 0.5; }
+  60%, to { transform: scale(2.6); opacity: 0; }
+}
+.warn-legend { max-width: 62ch; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.warn-legend .warn-dot { margin: 0 8px 0 3px; vertical-align: 0.12em; }
 
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { parseBoard } from "../src/data/boards.ts";
 import type { ScreenerRow } from "../src/data/types.ts";
 import type { ScreenerChange } from "../src/data/types.ts";
-import { COLUMNS, COLUMN_GROUPS, FLAGS, OWNER_SHARE_WARN_PCT, changeWarns, flagWords, ownerWarning } from "../src/lib/screener.ts";
+import { COLUMNS, COLUMN_GROUPS, FLAGS, OWNER_SHARE_WARN_PCT, changeWarns, flagWords, ownerWarning, warnedSubnets } from "../src/lib/screener.ts";
 import {
   SHORTLISTS,
   SHORTLIST_FIRST,
@@ -148,16 +148,19 @@ test("an owner share of 33% or more is the page's one warning", () => {
   // The warning states the share, so the flag's own words step aside.
   assert.equal(flagWords(row({ ownerSharePct: 33, flagOwnerShare: true, flagNew: true })), "new");
   assert.equal(flagWords(row({ ownerSharePct: 33, flagOwnerShare: true })), "no flags");
-  assert.equal(flagWords(row({ ownerSharePct: 26, flagOwnerShare: true })), "owner share high");
+  assert.equal(flagWords(row({ ownerSharePct: 26, flagOwnerShare: true })), "owner share 26%");
+  assert.equal(flagWords(row({ ownerSharePct: null, flagOwnerShare: true })), "owner share high");
+  assert.equal(flagWords(row({ minerBurnPct: 72.04, flagMinerBurn: true, gammaSharePct: 40, flagGamma: true })), "40% of emission diverted, miner burn 72%");
 });
 
-test("the warning stands first in what stands out, and a rise to the bound is marked", () => {
-  const rows = ladder("change7dPct");
-  const warned = row({ netuid: 99, change7dPct: 41, ownerSharePct: 33, flagOwnerShare: true, flagNew: true });
-  const out = standouts(warned, [...rows, warned]);
-  assert.deepEqual([out[0]!.id, out[0]!.label, out[0]!.warn], ["warning", "Warning: owner takes 33% of emission", true]);
-  assert.deepEqual(out.filter((s) => s.rank === "flag").map((s) => s.id), ["flagNew"]);
-  assert.equal(standouts(row({ netuid: 98, ownerSharePct: 26, flagOwnerShare: true }), rows).some((s) => s.warn), false);
+test("a warned subnet is in no shortlist, and a rise to the bound is marked", () => {
+  // Each row passes every test; the owner share alone decides.
+  const passing = (netuid: number, ownerSharePct: number | null) =>
+    row({ netuid, ownerSharePct, poolTao: 5000, vsMedian7dPct: 40, drawdownPct: -60, change7dPct: 12, gateRatio: 2, sell100Pct: 0.2, lockedPct: 55 });
+  const rows = [passing(1, 18), passing(2, 33), passing(3, 32.99), passing(4, 100), passing(5, null)];
+  for (const list of SHORTLISTS) assert.deepEqual(shortlistRows(list, rows).map((r) => r.netuid).sort(), [1, 3, 5], list.id);
+  assert.deepEqual(warnedSubnets(rows), { 2: "owner takes 33% of emission", 4: "owner takes 100% of emission" });
+  assert.deepEqual(warnedSubnets([passing(1, 18)]), {});
   const rose = (toValue: number | null): ScreenerChange => ({ netuid: 7, name: "Seven", kind: "owner-share-rose", state: null, fromValue: 18, toValue, at: null, previousName: null });
   assert.equal(changeWarns(rose(33)), true);
   assert.equal(changeWarns(rose(26)), false);

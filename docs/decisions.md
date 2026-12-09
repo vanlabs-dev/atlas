@@ -1938,6 +1938,15 @@ subnet whose owner changed the owner cut to 33% is flagged as bad.
   bad. The rule "no score, no rating, no buy or sell label" stands; "no
   fact is marked good or bad" now has this one exception, by the
   owner's decision. A further warning needs the same decision.
-- **Not done.** A warned subnet is not removed from the shortlists: the
-  owner asked for a flag, not a filter. The Pi's flag "owner share
-  above 18%" is unchanged, so the change needed no Pi deploy.
+- **No Pi change.** The Pi's flag "owner share above 18%" is
+  unchanged, so the change needed no Pi deploy.
+- **Revised the same day (owner).** A warned subnet is removed from
+  every shortlist; the band states how many are left out. The warning
+  also shows on every page as a red pulsing dot after the subnet's
+  name, with one line under the page title that says what the dot
+  means. The first version kept warned subnets in the lists with red
+  words; the owner chose removal when asked.
+- **Wording (owner, same day).** "No longer: miner burn above 50%" did
+  not read well, and a bound is not a reading. A flag on a figure now
+  states the figure, and two change entries that state one fact are
+  one entry. Not pushed yet: the owner has more changes to make first.

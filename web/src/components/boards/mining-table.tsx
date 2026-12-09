@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { FilterTabs, useListTop } from "@/components/filter-tabs";
 import { row, table, td, th } from "@/components/board-shell";
+import { WarnDot } from "@/components/warn-dot";
 import type { MiningRow } from "@/data/types";
+import type { Warned } from "@/lib/screener";
 import { num, pct } from "@/lib/format";
 import { codeText, inMiningFilter, MINING_FILTERS, reason, standing, type MiningFilter } from "@/lib/mining";
 
-export function MiningTable({ rows }: { rows: MiningRow[] }) {
+export function MiningTable({ rows, warned }: { rows: MiningRow[]; warned: Warned }) {
   const [filter, setFilter] = useState<MiningFilter>("all");
   const [top, resetTop] = useListTop<HTMLDivElement>();
   const shown = rows.filter(inMiningFilter(filter));
@@ -47,6 +49,7 @@ export function MiningTable({ rows }: { rows: MiningRow[] }) {
                   <td role="cell" data-cell="subnet" className={td}>
                     <span className="num mr-2.5 text-ink-3">{r.netuid}</span>
                     {r.name ?? "unnamed"}
+                    <WarnDot warning={warned[r.netuid]} />
                   </td>
                   <td role="cell" data-cell="words" className={`${td} ${r.verdict === "possible" ? "" : "text-ink-2"}`}>{codeText(r)}</td>
                   <td role="cell" data-cell="fig" data-label="Burn" className={`${td} num text-right`}>{pct(r.minerBurnPct)}</td>

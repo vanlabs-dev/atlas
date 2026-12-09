@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { Figures } from "@/components/board-shell";
 import { BoardHeader } from "@/components/board-header";
 import { MiningTable } from "@/components/boards/mining-table";
+import { WarnLegend } from "@/components/warn-dot";
 import { getMining } from "@/data/mining";
+import { getWarned } from "@/data/warnings";
 import { headline, order, readBlock } from "@/lib/mining";
 import { boardMetadata } from "@/lib/site";
 
 export const metadata: Metadata = boardMetadata("/mining");
 
 export default async function MiningPage() {
-  const { generatedAt, readAt, data } = await getMining();
+  const [{ generatedAt, readAt, data }, warned] = await Promise.all([getMining(), getWarned()]);
   const rows = order(data);
   const block = readBlock(rows);
   const fullBurn = rows.filter((r) => (r.minerBurnPct ?? 0) >= 99.95).length;
@@ -24,8 +26,10 @@ export default async function MiningPage() {
 
   return (
     <>
-      <BoardHeader title="Mining triage" finding={headline(rows)} at={generatedAt} readAt={readAt} />
-      <MiningTable rows={rows} />
+      <BoardHeader title="Mining triage" finding={headline(rows)} at={generatedAt} readAt={readAt}>
+        <WarnLegend show={rows.some((r) => warned[r.netuid])} className="mt-4" />
+      </BoardHeader>
+      <MiningTable rows={rows} warned={warned} />
       <div className="mt-[clamp(72px,9vw,120px)] grid gap-12 lg:grid-cols-[4fr_8fr] lg:gap-16">
         <Figures
           items={[

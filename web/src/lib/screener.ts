@@ -136,18 +136,67 @@ export function reasonText(reason: ScreenerReason, days?: number): string {
 
 // ---------- flags ----------
 
-/** `short` is the flag in two or three words, for the line under a subnet's name. */
-export const FLAGS: { key: FlagKey; kind: ScreenerChangeKind; label: string; short: string; source: "chain" | "provider" }[] = [
-  { key: "flagOwnerShare", kind: "owner-share-high", label: "Owner share above 18%", short: "owner share high", source: "provider" },
-  { key: "flagGamma", kind: "gamma-diverted", label: "Emission diverted to another subnet", short: "emission diverted", source: "provider" },
-  { key: "flagMinerBurn", kind: "miner-burn-high", label: "Miner burn above 50%", short: "miner burn high", source: "chain" },
-  { key: "flagEmissionOff", kind: "emission-off", label: "TAO injection off", short: "TAO injection off", source: "chain" },
-  { key: "flagRegistrationOff", kind: "registration-off", label: "Registration off", short: "registration off", source: "chain" },
-  { key: "flagTransfersOff", kind: "transfers-off", label: "Transfers off", short: "transfers off", source: "chain" },
-  { key: "flagNullConsensus", kind: "null-consensus", label: "Null consensus", short: "null consensus", source: "chain" },
-  { key: "flagNew", kind: "new-subnet", label: "Registered in the last 90 days", short: "new", source: "chain" },
-  { key: "flagContested", kind: "contested", label: "Top conviction holder is not the owner", short: "contested", source: "provider" },
+/**
+ * A flag is a test on the chain or the provider. `label` is the test in words. A flag on a
+ * figure names it in `value` and its bound in `bound`: the page then states the reading
+ * itself ("miner burn 72%"), since the test only says which side of the bound it is on.
+ * `short` is the flag in two or three words, for the line under a subnet's name.
+ */
+export interface Flag {
+  key: FlagKey;
+  kind: ScreenerChangeKind;
+  label: string;
+  short: string;
+  source: "chain" | "provider";
+  /** The figure the flag tests, when it tests one. */
+  value?: "ownerSharePct" | "minerBurnPct" | "gammaSharePct";
+  /** The test on that figure, in words: "above 18%". */
+  bound?: string;
+  /** The change entry when the flag is set, and when it is cleared. `v` is the reading now, or null. */
+  set: (v: string | null) => string;
+  cleared: (v: string | null) => string;
+}
+
+export const FLAGS: Flag[] = [
+  {
+    key: "flagOwnerShare", kind: "owner-share-high", label: "Owner share above 18%", short: "owner share high", source: "provider",
+    value: "ownerSharePct", bound: "above 18%",
+    set: (v) => (v ? `Owner share rose above 18%, to ${v}` : "Owner share rose above 18%"),
+    cleared: (v) => (v ? `Owner share fell to ${v}` : "Owner share is no longer above 18%"),
+  },
+  {
+    key: "flagGamma", kind: "gamma-diverted", label: "Emission diverted to another subnet", short: "emission diverted", source: "provider",
+    value: "gammaSharePct", bound: "any share",
+    set: (v) => (v ? `Now diverts ${v} of its emission to another subnet` : "Now diverts emission to another subnet"),
+    cleared: () => "No longer diverts emission to another subnet",
+  },
+  {
+    key: "flagMinerBurn", kind: "miner-burn-high", label: "Miner burn above 50%", short: "miner burn high", source: "chain",
+    value: "minerBurnPct", bound: "above 50%",
+    set: (v) => (v ? `Miner burn rose above 50%, to ${v}` : "Miner burn rose above 50%"),
+    cleared: (v) => (v ? `Miner burn fell to ${v}, from above 50%` : "Miner burn fell to 50% or under"),
+  },
+  { key: "flagEmissionOff", kind: "emission-off", label: "TAO injection off", short: "TAO injection off", source: "chain", set: () => "TAO injection turned off", cleared: () => "TAO injection turned back on" },
+  { key: "flagRegistrationOff", kind: "registration-off", label: "Registration off", short: "registration off", source: "chain", set: () => "Registration turned off", cleared: () => "Registration turned back on" },
+  { key: "flagTransfersOff", kind: "transfers-off", label: "Transfers off", short: "transfers off", source: "chain", set: () => "Transfers turned off", cleared: () => "Transfers turned back on" },
+  { key: "flagNullConsensus", kind: "null-consensus", label: "Null consensus", short: "null consensus", source: "chain", set: () => "Epoch consensus is now null", cleared: () => "Epoch consensus is no longer null" },
+  { key: "flagNew", kind: "new-subnet", label: "Registered in the last 90 days", short: "new", source: "chain", set: () => "Registered in the last 90 days", cleared: () => "Now more than 90 days old" },
+  { key: "flagContested", kind: "contested", label: "Top conviction holder is not the owner", short: "contested", source: "provider", set: () => "Top conviction holder is not the owner", cleared: () => "Top conviction holder is the owner again" },
 ];
+
+/** The reading a flag tests, as text ("72%"), or null when the flag tests no figure or the figure is absent. */
+export function flagReading(f: Flag, row: ScreenerRow | null | undefined): string | null {
+  const v = f.value && row ? row[f.value] : null;
+  // A set flag with a reading of 0 contradicts itself: the row then states the flag alone.
+  return v === null || v === undefined || (v === 0 && row?.[f.key]) ? null : `${num(v, 1)}%`;
+}
+
+/** A set flag in the row's words, with its reading when it has one: "miner burn 72%". */
+function flagShort(f: Flag, row: ScreenerRow): string {
+  const v = flagReading(f, row);
+  if (!v) return f.short;
+  return f.key === "flagGamma" ? `${v} of emission diverted` : `${f.short.replace(/ high$/, "")} ${v}`;
+}
 
 /** Set flags of a row, or null when no flag was read (a conflicting row). */
 export function flagCount(row: ScreenerRow): number | null {
@@ -176,7 +225,19 @@ export function ownerWarning(row: ScreenerRow, short = false): string | null {
 export function flagWords(row: ScreenerRow): string | null {
   if (flagCount(row) === null) return null;
   const warned = ownerWarning(row) !== null;
-  return FLAGS.filter((f) => row[f.key] && !(warned && f.key === "flagOwnerShare")).map((f) => f.short).join(", ") || "no flags";
+  return FLAGS.filter((f) => row[f.key] && !(warned && f.key === "flagOwnerShare")).map((f) => flagShort(f, row)).join(", ") || "no flags";
+}
+
+/** Netuid to the warning's words, for the subnets that carry it. A plain object: it crosses to client components. */
+export type Warned = Record<number, string>;
+
+export function warnedSubnets(rows: ScreenerRow[]): Warned {
+  const out: Warned = {};
+  for (const r of rows) {
+    const w = ownerWarning(r);
+    if (w) out[r.netuid] = w;
+  }
+  return out;
 }
 
 /** A change entry that the page marks in red: the owner share rose to the warning bound or past it. */
@@ -184,16 +245,38 @@ export const changeWarns = (c: ScreenerChange): boolean => c.kind === "owner-sha
 
 // ---------- change list ----------
 
-const FLAG_BY_KIND = new Map(FLAGS.map((f) => [f.kind, f.label]));
+const FLAG_BY_KIND = new Map(FLAGS.map((f) => [f.kind, f]));
+
+/**
+ * The change entries the page lists. Two entries of one subnet can state one fact: the share
+ * that rose is also the flag "owner share above 18%" turning on, and a registration is also
+ * the flag "registered in the last 90 days" turning on. The flag entry is then left out.
+ */
+export function listedChanges(changes: ScreenerChange[]): ScreenerChange[] {
+  const has = (netuid: number, kind: ScreenerChangeKind) => changes.some((c) => c.netuid === netuid && c.kind === kind);
+  return changes.filter((c) => {
+    if (c.state !== "set") return true;
+    if (c.kind === "owner-share-high") return !has(c.netuid, "owner-share-rose");
+    if (c.kind === "new-subnet") return !has(c.netuid, "registered");
+    return true;
+  });
+}
 
 /** The name on show. An owner can leave it unset, empty or blank on chain. */
 export const subnetName = (name: string | null): string => name?.trim() || "unnamed";
 
-/** One change entry in words. No address, and no direction cue. */
-export function changeText(c: ScreenerChange): string {
+/**
+ * One change entry in words. No address, and no direction cue. `row` is the subnet's row in
+ * this pass: a flag on a figure then states the reading now, not only the bound it crossed.
+ */
+export function changeText(c: ScreenerChange, row?: ScreenerRow | null): string {
   const flag = FLAG_BY_KIND.get(c.kind);
-  // An acronym keeps its capitals: "No longer: TAO injection off".
-  if (flag) return c.state === "cleared" ? `No longer: ${/^[A-Z]{2}/.test(flag) ? flag : flag.charAt(0).toLowerCase() + flag.slice(1)}` : flag;
+  if (flag) {
+    // The reading must agree with the entry: a set flag with the flag now off states no figure.
+    const agrees = row ? row[flag.key] === (c.state !== "cleared") : false;
+    const v = agrees ? flagReading(flag, row) : null;
+    return c.state === "cleared" ? flag.cleared(v) : flag.set(v);
+  }
   switch (c.kind) {
     case "owner-share-rose":
       return c.fromValue !== null && c.toValue !== null

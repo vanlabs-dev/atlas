@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { WarnDot } from "@/components/warn-dot";
 import type { ScreenerNetwork, ScreenerRow } from "@/data/types";
 import { num, polarity } from "@/lib/format";
 import {
@@ -15,6 +16,7 @@ import {
   figure,
   figureText,
   flagCount,
+  flagReading,
   flagWords,
   openRow,
   ordinal,
@@ -129,6 +131,7 @@ function Detail({ row, rows, network }: { row: ScreenerRow; rows: ScreenerRow[];
                 </span>
                 <span className={`text-right ${on ? "font-semibold" : "text-ink-2"}`}>
                   {yesNo(on)}
+                  {on && flagReading(f, row) ? `, ${flagReading(f, row)}` : ""}
                   {on === null ? <span className="block text-small text-ink-3">{reasonText("input-missing")}</span> : null}
                 </span>
               </li>
@@ -253,15 +256,18 @@ export function ScreenerTable({ rows, network }: { rows: ScreenerRow[]; network:
                       <button type="button" aria-expanded={isOpen} aria-controls={`sn-${r.netuid}-panel`} className="row-open">
                         <span className="row-id num">{r.netuid}</span>
                         {/* dir: a right-to-left name keeps its own order beside the netuid. title: the whole name, when the column cuts it. */}
-                        <span className="row-name" dir="auto" title={subnetName(r.name)}>
-                          {subnetName(r.name)}
+                        <span className="row-title">
+                          <span className="row-name" dir="auto" title={subnetName(r.name)}>
+                            {subnetName(r.name)}
+                          </span>
+                          <WarnDot warning={warning} />
                         </span>
                         {/* The set flags in words; a row with no flag read has its note instead. */}
                         {/* The owner warning stands first, in red, so a cut line still shows it. */}
                         {words ? (
                           <span className="row-flags" title={warning ? `Warning: ${warning}${words === "no flags" ? "" : `, ${words}`}` : words}>
                             {warning ? <span className="row-warn">{ownerWarning(r, true)}</span> : null}
-                            {warning ? (words === "no flags" ? "" : `, ${words}`) : words}
+                            <span className="row-rest">{warning ? (words === "no flags" ? "" : `, ${words}`) : words}</span>
                           </span>
                         ) : null}
                       </button>

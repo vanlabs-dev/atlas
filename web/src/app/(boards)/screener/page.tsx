@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { BoardHeader } from "@/components/board-header";
 import { ScreenerShortlists } from "@/components/boards/screener-shortlists";
 import { ScreenerTable } from "@/components/boards/screener-table";
+import { WarnDot, WarnLegend } from "@/components/warn-dot";
 import { getScreener } from "@/data/screener";
 import { day, num, signed } from "@/lib/format";
 import { BAR_MODE, usd } from "@/lib/network";
-import { SCREENER_STALE_HOURS, changeText, changeWarns, reasonText, subnetName } from "@/lib/screener";
+import { SCREENER_STALE_HOURS, changeText, changeWarns, listedChanges, reasonText, subnetName, warnedSubnets } from "@/lib/screener";
 import { boardMetadata } from "@/lib/site";
 
 export const metadata: Metadata = boardMetadata("/screener");
@@ -16,7 +17,10 @@ const plural = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? 
 
 export default async function ScreenerPage() {
   const { generatedAt, readAt, data } = await getScreener();
-  const { network: n, rows, changes } = data;
+  const { network: n, rows } = data;
+  const changes = data.changes === null ? null : listedChanges(data.changes);
+  const rowOf = new Map(rows.map((r) => [r.netuid, r]));
+  const warned = warnedSubnets(rows);
 
   const trend =
     n.median7dPct === null
@@ -70,6 +74,7 @@ export default async function ScreenerPage() {
         <p className="mt-1 text-small text-ink-3" data-pass-block={n.blockNumber}>
           {passLine}
         </p>
+        <WarnLegend show={Object.keys(warned).length > 0} className="mt-4" />
       </BoardHeader>
 
       <dl aria-label="Network" className="strip">
@@ -112,8 +117,9 @@ export default async function ScreenerPage() {
                       <span className="font-semibold" dir="auto">
                         {subnetName(c.name)}
                       </span>
+                      <WarnDot warning={warned[c.netuid]} />
                       <span className={`block ${changeWarns(c) ? "font-semibold text-down" : "text-ink-2"}`} data-warn={changeWarns(c) ? "" : undefined}>
-                        {changeText(c)}
+                        {changeText(c, rowOf.get(c.netuid))}
                       </span>
                     </span>
                   </a>

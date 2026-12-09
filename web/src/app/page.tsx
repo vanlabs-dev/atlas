@@ -10,6 +10,8 @@ import { LeadPanel, type LeadRow } from "@/components/home/lead-panel";
 import { BandBlock } from "@/components/home/band-block";
 import { CountUp, Reveal } from "@/components/home/reveal";
 import { DataAge } from "@/components/data-age";
+import { WarnDot, WarnLegend } from "@/components/warn-dot";
+import { getWarned } from "@/data/warnings";
 import { day, num, signed } from "@/lib/format";
 import { COLD, lastCommitText } from "@/lib/fleet";
 import { pageMetadata } from "@/lib/site";
@@ -21,12 +23,13 @@ const tone = (v: number | null) => (v === null || v === 0 ? "" : v < 0 ? "dn" : 
 const arrow = (v: number | null) => (v === null || v === 0 ? "" : v < 0 ? "▼ " : "▲ ");
 
 export default async function Home() {
-  const [fleet, mining, network, upgrades, anchor] = await Promise.all([
+  const [fleet, mining, network, upgrades, anchor, warned] = await Promise.all([
     getFleet(),
     getMining(),
     getNetwork(),
     getUpgrades(),
     getBlockAnchor(),
+    getWarned(),
   ]);
   const { rows, counts, activity } = fleet.data;
   const at = fleet.generatedAt;
@@ -52,7 +55,7 @@ export default async function Home() {
   const total = sum(read.map((s) => s.c30 ?? 0));
   const lead = rows[0];
   const lr = (r: (typeof rows)[number]): LeadRow => ({
-    n: r.netuid, name: r.name, score: r.score, why: r.why, daily: byDaily.get(r.netuid) ?? null,
+    n: r.netuid, name: r.name, warning: warned[r.netuid] ?? null, score: r.score, why: r.why, daily: byDaily.get(r.netuid) ?? null,
     c7: r.commits7, c30: r.commits30, a30: r.authors30, dsc: r.daysSinceCommit, m7: r.momentum7d, m30: r.momentum30d, gap: r.divergence,
   });
 
@@ -66,6 +69,8 @@ export default async function Home() {
   const watch = rows.slice(3, 12);
   const cold = rows.filter((r) => r.cold).slice(0, 6);
   const busy = [...read].sort((a, b) => c7(b.daily!) - c7(a.daily!)).slice(0, 6);
+  // The subnets this page names in a list or a panel: the legend shows when one of them carries the warning.
+  const homeWarned = [...top, ...busy].some((s) => warned[s.n]) || [...rows.slice(0, 12), ...cold].some((r) => warned[r.netuid]);
 
   const specs = upgrades.data.events.slice(-8);
   const gaps = specs.map((e, i) => (i ? Math.round((Date.parse(e.observedAt.slice(0, 10)) - Date.parse(specs[i - 1].observedAt.slice(0, 10))) / 864e5) : 0));
@@ -148,6 +153,7 @@ export default async function Home() {
           <strong>{read.length} repositories</strong>.
         </p>
         <DataAge at={at} readAt={fleet.readAt} />
+        <WarnLegend show={homeWarned} className="mt-4" />
         <div className="acts">
           <Link className="btn" href="/fleet">
             Open the fleet board
@@ -178,7 +184,10 @@ export default async function Home() {
             <Reveal className="seg">
               {top.map((s, i) => (
                 <div key={s.n} className={i === 0 ? "top" : ""} style={{ flex: s.c30 ?? 0, transitionDelay: `${i * 70}ms` }} title={`${s.name}, ${num(s.c30)} commits`}>
-                  <b>{s.name}</b>
+                  <b>
+                    {s.name}
+                    <WarnDot warning={warned[s.n]} />
+                  </b>
                   <span>{num(s.c30)}</span>
                 </div>
               ))}
@@ -191,7 +200,10 @@ export default async function Home() {
             <ul className="seglegend">
               {top5.map((s) => (
                 <li key={s.n}>
-                  <b>{s.name}</b>
+                  <b>
+                    {s.name}
+                    <WarnDot warning={warned[s.n]} />
+                  </b>
                   <span>{num(s.c30)}</span>
                 </li>
               ))}
@@ -244,7 +256,10 @@ export default async function Home() {
                     <li key={s.netuid} className="wrow">
                       <Link href={`/fleet#sn${s.netuid}`} data-ui="">
                         <div>
-                          <div className="n">{s.name ?? "unnamed"}</div>
+                          <div className="n">
+                            {s.name ?? "unnamed"}
+                            <WarnDot warning={warned[s.netuid]} />
+                          </div>
                           <div className="s">
                             SN {s.netuid} · {last}
                           </div>
@@ -296,7 +311,10 @@ export default async function Home() {
               {cold.map((s) => (
                 <li key={s.netuid} className="prow">
                   <div>
-                    <div className="n">{s.name}</div>
+                    <div className="n">
+                      {s.name}
+                      <WarnDot warning={warned[s.netuid]} />
+                    </div>
                     <div className="w">
                       SN {s.netuid} · price 30 d{" "}
                       <span className={tone(s.momentum30d)}>
@@ -322,7 +340,10 @@ export default async function Home() {
                 return (
                   <li key={s.n} className="prow" data-ui="">
                     <div>
-                      <div className="n">{s.name}</div>
+                      <div className="n">
+                        {s.name}
+                        <WarnDot warning={warned[s.n]} />
+                      </div>
                       <div className="w">
                         {num(c7(s.daily!))} commits · {a30 ?? "no"} {a30 === 1 ? "author" : "authors"} in 30 days
                       </div>

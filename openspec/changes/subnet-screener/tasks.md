@@ -77,4 +77,7 @@ Session 4b: groups 5 to 8, in a fresh context.
 - [x] 9.4 Extend `tests/served/payload.test.ts` (the four lists are in the built page, no word of advice); `npm test` and `npm run test:build` pass
 - [x] 9.5 Update `web/DESIGN.md` ("Screener", the phone, the motion list, the checks to keep) and `web/README.md` (the screener, the state machines); record the choice and the render paths in `docs/decisions.md`
 - [x] 9.7 Add the owner share warning (33% or more): `ownerWarning` and `changeWarns` in `web/src/lib/screener.ts` with tests, the red words on the row, the shortlist entry, "What stands out", the panel and the change entry, the phone row, the served test and the browser checks; update `web/DESIGN.md`, `web/README.md` and `docs/decisions.md`; push and check the live page
+- [x] 9.8 Remove warned subnets from every shortlist and state the count left out; add the warning dot and its legend to the screener, fleet, mining, network and home pages (`web/src/components/warn-dot.tsx`, `web/src/data/warnings.ts`) with the pulse and its reduced-motion state; unit, served and browser checks
+- [x] 9.9 Reword the flags and the change list: readings in place of bounds (`flagReading`, `flagWords`, `changeText(change, row)`), one entry per fact (`listedChanges`), singular forms on the upgrades page, no "0 GB VRAM" on the mining page
+- [ ] 9.10 Push 9.8 and 9.9 when the owner says so, then check the live pages
 - [x] 9.6 Push; after the Vercel deploy, `npm run check:browser -- https://www.subnt.dev` passes and the lists show subnets of the Pi's latest pass

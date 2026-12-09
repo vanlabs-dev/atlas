@@ -14,6 +14,7 @@ import {
   SCREENER_STALE_HOURS,
   cellText,
   changeText,
+  listedChanges,
   subnetName,
   figureText,
   flagCount,
@@ -107,9 +108,34 @@ test("each change entry reads in words, with no address and no direction cue", (
     assert.doesNotMatch(t, /0x[0-9a-f]{8}|5[A-HJ-NP-Za-km-z1-9]{40}/, t);
     assert.ok(!kinds.includes(t as never), `${t} has no wording`);
   }
-  assert.equal(changeText(entry({ kind: "miner-burn-high", state: "set" })), "Miner burn above 50%");
-  assert.equal(changeText(entry({ kind: "miner-burn-high", state: "cleared" })), "No longer: miner burn above 50%");
-  assert.equal(changeText(entry({ kind: "emission-off", state: "cleared" })), "No longer: TAO injection off");
+  // A flag on a figure states the reading of this pass; with no row, or a row that disagrees, only the bound.
+  const burn = (state: "set" | "cleared", r?: Parameters<typeof row>[0]) => changeText(entry({ kind: "miner-burn-high", state }), r ? row(r) : undefined);
+  assert.equal(burn("set", { minerBurnPct: 72.04, flagMinerBurn: true }), "Miner burn rose above 50%, to 72%");
+  assert.equal(burn("cleared", { minerBurnPct: 31.5, flagMinerBurn: false }), "Miner burn fell to 31.5%, from above 50%");
+  assert.equal(burn("cleared", { minerBurnPct: 0, flagMinerBurn: false }), "Miner burn fell to 0%, from above 50%");
+  assert.equal(burn("set"), "Miner burn rose above 50%");
+  assert.equal(burn("cleared"), "Miner burn fell to 50% or under");
+  assert.equal(burn("set", { minerBurnPct: 20, flagMinerBurn: false }), "Miner burn rose above 50%");
+  assert.equal(burn("cleared", { minerBurnPct: null, flagMinerBurn: false }), "Miner burn fell to 50% or under");
+  assert.equal(changeText(entry({ kind: "owner-share-high", state: "set" }), row({ ownerSharePct: 24.5, flagOwnerShare: true })), "Owner share rose above 18%, to 24.5%");
+  assert.equal(changeText(entry({ kind: "owner-share-high", state: "cleared" }), row({ ownerSharePct: 18, flagOwnerShare: false })), "Owner share fell to 18%");
+  assert.equal(changeText(entry({ kind: "gamma-diverted", state: "set" }), row({ gammaSharePct: 40, flagGamma: true })), "Now diverts 40% of its emission to another subnet");
+  assert.equal(changeText(entry({ kind: "gamma-diverted", state: "cleared" }), row({ gammaSharePct: 0, flagGamma: false })), "No longer diverts emission to another subnet");
+  assert.equal(changeText(entry({ kind: "emission-off", state: "cleared" })), "TAO injection turned back on");
+  assert.equal(changeText(entry({ kind: "emission-off", state: "set" })), "TAO injection turned off");
+  for (const kind of kinds) assert.doesNotMatch(changeText(entry({ kind, state: "cleared" })), /^No longer:/, kind);
+  // One fact, one entry: the flag entry gives way to the entry that states the figures.
+  const twice = [
+    entry({ netuid: 96, kind: "owner-share-high", state: "set" }),
+    entry({ netuid: 96, kind: "owner-share-rose", fromValue: 18, toValue: 33 }),
+    entry({ netuid: 97, kind: "owner-share-high", state: "set" }),
+    entry({ netuid: 98, kind: "owner-share-high", state: "cleared" }),
+    entry({ netuid: 98, kind: "owner-share-rose", fromValue: 12, toValue: 15 }),
+    entry({ netuid: 136, kind: "registered" }),
+    entry({ netuid: 136, kind: "new-subnet", state: "set" }),
+    entry({ netuid: 130, kind: "miner-burn-high", state: "cleared" }),
+  ];
+  assert.deepEqual(listedChanges(twice).map((c) => `${c.netuid}:${c.kind}`), ["96:owner-share-rose", "97:owner-share-high", "98:owner-share-high", "98:owner-share-rose", "136:registered", "130:miner-burn-high"]);
   assert.equal(changeText(entry({ kind: "owner-share-rose", fromValue: 18, toValue: 30.25 })), "Owner share rose from 18% to 30.3%");
   assert.equal(changeText(entry({ kind: "renamed", previousName: "Alpha AI" })), "Renamed from Alpha AI");
   assert.equal(changeText(entry({ kind: "renamed" })), "Renamed");

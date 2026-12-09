@@ -405,8 +405,18 @@ Decisions:
   owner's call: the rule against a score and a buy or sell label
   stands. The bound is `ownerSharePct >= 33` in the web layer, read
   from the board, so no new flag on the Pi and no deploy there. The
-  existing flag "owner share above 18%" stays as it is. A warned
-  subnet stays in the lists with its warning; it is not removed.
+  existing flag "owner share above 18%" stays as it is.
+- Revised the same day by the owner: a warned subnet is removed from
+  every shortlist, and the band says how many are left out. The warning
+  also shows on every page as a red dot after the subnet's name, with
+  one line under the page title that says what the dot means. The dot
+  pulses (a fading ring on transform and opacity; still under reduced
+  motion). Each page reads the warned set from the screener board.
+- Wording (owner, 2026-12-10): a flag on a figure states the figure
+  ("miner burn 72%"; "Miner burn fell to 31%, from above 50%"), and two
+  change entries that state one fact are one entry. The reading comes
+  from the subnet's row in the same pass, so the Pi's change entries
+  are unchanged.
 
 ## Risks / Trade-offs
 

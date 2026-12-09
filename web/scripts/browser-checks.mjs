@@ -222,7 +222,8 @@ try {
       panels: [...t.querySelectorAll("[data-panel]")].map((x) => x.dataset.panel),
       expanded: [...t.querySelectorAll('.row-open[aria-expanded="true"]')].map((b) => b.closest("[data-sn]").dataset.sn),
       first: [...t.querySelectorAll("[data-sn]")].slice(0, 3).map((r) => r.dataset.sn),
-      moving: document.getAnimations().filter((a) => t.contains(a.effect?.target)).length,
+      // The warning dot's ring runs on its own; nothing else in the table may move.
+      moving: document.getAnimations().filter((a) => t.contains(a.effect?.target) && !a.effect.target.matches(".warn-dot")).length,
       overflowX: document.documentElement.scrollWidth - innerWidth,
     };
   });
@@ -296,7 +297,7 @@ try {
   });
   let sl = await lists(sc);
   check("shortlists 1,600px: four lists that start level, each with its first 4 passing subnets or a sentence", sl.lists.map((l) => l.id).join() === "beating,turning,gate,locked" && sl.lists.every((l) => (l.pass ? l.shown === Math.min(l.pass, 4) && !l.empty : l.shown === 0 && l.empty)) && new Set(sl.tops).size === 1 && sl.open === "" && sl.why.length === 0, JSON.stringify(sl.lists));
-  // the owner share warning: red words on the row and on each shortlist entry of that subnet
+  // the owner share warning: red words and the dot on the row, and the subnet in no shortlist
   const warned = (p) => p.eval(() => {
     const probe = document.body.appendChild(document.createElement("i"));
     probe.style.color = "var(--down)";
@@ -307,12 +308,15 @@ try {
     return {
       rows: rows.length,
       said: rows.every((r) => { const w = r.querySelector(".row-warn"); const b = w?.getBoundingClientRect(); return w && /^owner takes [\d.,]+%$/.test(w.textContent) && getComputedStyle(w).color === red && b.width > 0 && b.right <= innerWidth + 1; }),
-      stray: document.querySelectorAll("table.screener tr:not([data-warn]) .row-warn").length,
-      entries: [...document.querySelectorAll(".short-entry")].filter((e) => !!e.closest("li").querySelector("[data-warn]") !== on(e.dataset.entry.split(":")[1])).length,
+      dots: rows.every((r) => { const d = r.querySelector(".row-title .warn-dot"); const b = d?.getBoundingClientRect(); return d && /^Warning: owner takes/.test(d.getAttribute("aria-label")) && getComputedStyle(d).backgroundColor === red && Math.round(b.width) === 7 && b.left >= 0 && b.right <= innerWidth; }),
+      stray: document.querySelectorAll("table.screener tr:not([data-warn]) .row-warn, table.screener tr:not([data-warn]) .warn-dot").length,
+      entries: [...document.querySelectorAll(".short-entry")].filter((e) => on(e.dataset.entry.split(":")[1])).length,
+      leftOut: Number(document.querySelector("[data-left-out]")?.dataset.leftOut),
+      legend: document.querySelectorAll("[data-warn-legend]").length,
     };
   });
   const w16 = await warned(sc);
-  if (w16.rows) check("screener warning 1,600px: an owner share of 33% or more is red words on its row and its shortlist entries, and on no other", w16.said && w16.stray === 0 && w16.entries === 0, JSON.stringify(w16));
+  if (w16.rows) check("screener warning 1,600px: an owner share of 33% or more is red words and a dot on its row and on no other, the subnet is in no shortlist, and the page says so", w16.said && w16.dots && w16.stray === 0 && w16.entries === 0 && w16.leftOut === w16.rows && w16.legend === 1, JSON.stringify(w16));
   else console.log("NOTE no subnet's owner takes 33% on this board: the warning checks are not run");
   const full = sl.lists.find((l) => l.pass > 4) ?? sl.lists.find((l) => l.pass > 1);
   if (full) {
@@ -434,7 +438,7 @@ try {
   const panel = await sp.eval(() => { const p = document.querySelector("[data-panel]"); const b = p.getBoundingClientRect(); const wide = [...p.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().right > innerWidth + 1).length; return { left: Math.round(b.left), right: Math.round(b.right), wide, figures: p.querySelectorAll("[data-figure]").length }; });
   check("screener 390px: a tapped row opens its panel inside the screen", t.open === tapped && panel.left >= 0 && panel.right <= 390 && panel.wide === 0 && t.overflowX <= 0, JSON.stringify({ ...t, panel }));
   const w390 = await warned(sp);
-  if (w390.rows) check("screener warning 390px: a warned row keeps its warning in the list, inside the screen", w390.said && w390.stray === 0, JSON.stringify(w390));
+  if (w390.rows) check("screener warning 390px: a warned row keeps its warning and its dot in the list, inside the screen", w390.said && w390.dots && w390.stray === 0 && w390.entries === 0 && w390.legend === 1, JSON.stringify(w390));
   const firstEntry = await sp.eval(() => document.querySelector(".short-entry")?.dataset.entry ?? null);
   if (firstEntry) {
     await sp.eval((e) => document.querySelector(`[data-entry="${e}"]`).click(), firstEntry);
@@ -482,6 +486,40 @@ try {
   }));
   check("screener, reduced motion: the change list and the panel are in their finished state", still.entries === 0 && still.panel && still.running === 0, JSON.stringify(still));
   await sr.close();
+
+  // ---- the warning dot on every page (DESIGN.md, "The warning dot") ----
+  // The screener says which subnets carry the warning; each other page must dot those names and no other.
+  const wd = await browser.newPage({ width: 1280, height: 900 });
+  await wd.goto(base + "/screener", { settleMs: 1500 });
+  const warnedSet = await wd.eval(() => [...document.querySelectorAll("table.screener tr[data-warn]")].map((r) => r.dataset.sn));
+  const dotsOn = (p, set) => p.eval((set) => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.color = "var(--down)";
+    const red = getComputedStyle(probe).color;
+    probe.remove();
+    const dots = [...document.querySelectorAll("[data-warn-dot]")];
+    // A table row states its netuid: its name has a dot exactly when the screener warns of it.
+    const rows = [...document.querySelectorAll('tbody tr[id^="sn"]')].filter((r) => r.getBoundingClientRect().height > 0);
+    return {
+      dots: dots.length,
+      legend: document.querySelectorAll("[data-warn-legend]").length,
+      rows: rows.length,
+      wrongRows: rows.filter((r) => !!r.querySelector("[data-warn-dot]") !== set.includes(r.id.replace(/\D/g, ""))).length,
+      bad: dots.filter((d) => { const b = d.getBoundingClientRect(); return !/^Warning: owner takes [\d.,]+% of emission$/.test(d.getAttribute("aria-label")) || getComputedStyle(d).backgroundColor !== red || (b.width > 0 && (Math.round(b.width) !== 7 || b.left < 0 || b.right > innerWidth)); }).length,
+      // The pulse: a ring on transform and opacity only; the dot itself does not move.
+      pulse: dots.length === 0 || document.getAnimations().filter((a) => a.effect?.target?.matches?.(".warn-dot")).every((a) => a.effect.pseudoElement === "::after" && a.animationName === "warn-ping" && a.effect.getKeyframes().every((k) => Object.keys(k).filter((x) => !["offset", "easing", "composite", "computedOffset"].includes(x)).sort().join() === "opacity,transform")),
+      overflowX: document.documentElement.scrollWidth - innerWidth,
+    };
+  }, set);
+  if (warnedSet.length) {
+    for (const [path, mobile] of [["/fleet", false], ["/mining", false], ["/network", false], ["/", false], ["/fleet", true], ["/mining", true], ["/network", true], ["/", true]]) {
+      await wd.setViewport(mobile ? { width: 390, height: 844, dsf: 2, mobile: true } : { width: 1280, height: 900 });
+      await wd.goto(base + path, { settleMs: 1500 });
+      const r = await dotsOn(wd, warnedSet);
+      check(`warning dot ${path} ${mobile ? "390px" : "1,280px"}: a dot after each warned name and no other, in the screen, with the legend when a dot shows`, r.wrongRows === 0 && r.bad === 0 && r.pulse && r.legend === (r.dots ? 1 : 0) && r.overflowX <= 0, JSON.stringify(r));
+    }
+  }
+  await wd.close();
 
   // ---- security policy (src/lib/security-headers.ts) ----
   // The site's own pages must not trip the policy, and markup that reaches the

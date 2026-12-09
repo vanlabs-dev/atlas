@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useSyncExternalStore } from "react";
 import { signed } from "@/lib/format";
 import { gapPlaces, whyText } from "@/lib/fleet";
+import { WarnDot } from "@/components/warn-dot";
 import { CYCLE_MS, CYCLE_START, cyclePhase, cycleStep } from "@/state/lead-cycle";
 
 export interface LeadRow {
   n: number;
   name: string | null;
+  /** The owner share warning's words, or null. */
+  warning: string | null;
   score: number;
   why: string | null;
   daily: number[] | null;
@@ -157,6 +160,7 @@ export function LeadPanel({ heads, generatedAt }: { heads: LeadRow[]; generatedA
           <div>
             <h3>
               {s.name}
+              <WarnDot warning={s.warning} />
               <span>SN {s.n}</span>
             </h3>
             <p>

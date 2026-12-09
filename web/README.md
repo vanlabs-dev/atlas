@@ -109,10 +109,17 @@ subnets.
 - A figure that the pass could not give is `null` with a reason. The
   cell shows a dash, never a zero, and sorts last in both directions.
   The panel states the reason in words.
-- The page marks one fact as bad: an owner share of 33% or more
-  (`OWNER_SHARE_WARN_PCT`, `ownerWarning` and `changeWarns` in
-  `src/lib/screener.ts`). It is computed from `ownerSharePct` on the
-  board, so the bound changes in one place and needs no Pi deploy.
+- The site marks one fact as bad: an owner share of 33% or more
+  (`OWNER_SHARE_WARN_PCT`, `ownerWarning`, `warnedSubnets` and
+  `changeWarns` in `src/lib/screener.ts`). It is computed from
+  `ownerSharePct` on the board, so the bound changes in one place and
+  needs no Pi deploy. A warned subnet is in no shortlist
+  (`shortlistRows`). Every page that names a subnet reads the warned
+  set (`src/data/warnings.ts`) and puts a dot after the name, with one
+  line that says what the dot means (`src/components/warn-dot.tsx`).
+- A flag on a figure states the reading: `flagReading`, `flagWords`
+  and `changeText(change, row)`. `listedChanges` drops a flag entry
+  that repeats another entry of the same subnet.
 - The page shows no score or rating of a subnet, no order of subnets
   other than by one figure, and no buy or sell label.
   `tests/served/payload.test.ts` checks the built page for both, and

@@ -78,9 +78,15 @@ test("the screener page states its pass, its estimates and no rating of a subnet
   // The shortlists: four stated tests, each with entries or the sentence for none.
   assert.deepEqual([...html.matchAll(/data-list="(\w+)"/g)].map((m) => m[1]), ["beating", "turning", "gate", "locked"]);
   assert.match(text, /not a verdict on a subnet/);
-  // The one warning: the fixture holds subnets whose owner takes 33%.
-  assert.match(html, /<tr[^>]*data-warn=""/);
-  assert.match(text, /owner takes 33% of emission/);
+  // The one warning: the fixture holds subnets whose owner takes 33%. Each has the dot, the
+  // page says what the dot means, and none of them is in a shortlist.
+  const warned = [...html.matchAll(/<tr id="sn-(\d+)"[^>]*data-warn=""/g)].map((m) => m[1]);
+  assert.ok(warned.length > 0);
+  assert.equal([...html.matchAll(/<i [^>]*aria-label="Warning: owner takes [\d.,]+% of emission"[^>]*data-warn-dot=""/g)].length >= warned.length, true);
+  assert.match(text, /A red dot after a name is a warning: the owner takes 33% or more/);
+  assert.match(html, new RegExp(`data-left-out="${warned.length}"`));
+  const listed = [...html.matchAll(/data-entry="\w+:(\d+)"/g)].map((m) => m[1]);
+  assert.deepEqual(listed.filter((n) => warned.includes(n)), []);
   if (html.includes('data-changes="unavailable"')) {
     assert.match(text, /No comparison pass exists/);
     assert.doesNotMatch(text, /No flag, owner, name or gate state changed/);

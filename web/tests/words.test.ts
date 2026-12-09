@@ -28,7 +28,7 @@ test("the gap carries no direction", () => {
 test("cold and last-commit wording never says today", () => {
   assert.match(COLD, /30 days or more in the tracked repository/);
   for (const d of [null, 0, 1, 12]) assert.doesNotMatch(lastCommitText(d), /today/i);
-  assert.equal(lastCommitText(1), "last commit 1 day before the data");
+  assert.equal(lastCommitText(1), "last commit 1 day before the data day");
 });
 
 test("missing values print as a bare dash", () => {

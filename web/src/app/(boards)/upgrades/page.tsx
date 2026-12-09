@@ -156,7 +156,7 @@ export default async function UpgradesPage() {
               <div className="max-sm:flex max-sm:items-baseline max-sm:gap-x-3">
                 <div className="num font-display text-[28px] leading-none">{e.newSpec}</div>
                 <div className="num mt-1.5 text-small text-ink-3 max-sm:mt-0">{day(e.observedAt)}</div>
-                {gap === null ? null : <div className="num text-small text-ink-3">{num(gap, 1)} days later</div>}
+                {gap === null ? null : <div className="num text-small text-ink-3">{num(gap, 1)} {num(gap, 1) === "1" ? "day" : "days"} later</div>}
               </div>
               <div className="min-w-0">
                 {r ? (
@@ -194,7 +194,7 @@ export default async function UpgradesPage() {
                     <i className="block h-full bg-accent" style={{ width: `${Math.max(1, (100 * chainFiles(r)) / maxChain)}%` }} />
                   </div>
                   <div className="mt-2 text-small text-ink-3">
-                    {num(r.commits)} commits · +{num(r.adds)} / −{num(r.dels)} lines
+                    {num(r.commits)} {r.commits === 1 ? "commit" : "commits"} · +{num(r.adds)} / −{num(r.dels)} lines
                   </div>
                 </div>
               ) : (

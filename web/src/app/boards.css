@@ -180,6 +180,9 @@
 /* The subnet cell: the netuid as a figure, the name, and the set flags in words under it. */
 .screener .row-open { display: inline-grid; grid-template-columns: 48px minmax(0, auto); column-gap: 10px; align-items: center; max-width: 100%; text-align: left; }
 .screener .row-id { grid-row: span 2; font-size: 27px; font-weight: 850; font-stretch: 85%; letter-spacing: -0.045em; line-height: 0.86; }
+/* The name and its warning dot on one line: the name gives way, the dot does not. */
+.screener .row-title { display: flex; align-items: flex-start; min-width: 0; }
+.screener .row-title .warn-dot { margin-top: 0.3em; }
 .screener .row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch; font-weight: 600; }
 .screener .row-warn { font-weight: 600; color: var(--down); }
 .screener .row-flags { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 26ch; font-size: 13px; line-height: 1.35; color: var(--ink-3); }
@@ -242,9 +245,10 @@
   .rowlist.screener .row-open .num { order: 1; flex-basis: 100%; font-size: 14px; font-weight: 400; font-stretch: 100%; letter-spacing: 0; line-height: 1.5; color: var(--ink-3); }
   /* The flag count is in the row; the words are in the panel. A warned row keeps its warning, on a line of its own. */
   .rowlist.screener .row-flags { display: none; }
-  .rowlist.screener tr[data-warn] .row-flags { display: block; order: 2; flex-basis: 100%; max-width: 100%; font-size: 0; }
-  .rowlist.screener .row-warn { font-size: 13px; }
+  .rowlist.screener tr[data-warn] .row-flags { display: block; order: 2; flex-basis: 100%; max-width: 100%; }
+  .rowlist.screener .row-rest { display: none; }
   .rowlist.screener .row-open .num::before { content: "SN "; }
+  .rowlist.screener .row-title { max-width: 100%; }
   .rowlist.screener .row-name { max-width: 100%; }
   .rowlist.screener .row-note { margin-left: 0; font-weight: 400; }
   .rowlist.screener tr.screener-panel { display: block; padding: 4px var(--gutter) 32px; background: var(--s1); }

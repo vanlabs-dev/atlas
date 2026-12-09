@@ -80,7 +80,8 @@ export function codeText(r: MiningRow): string {
     const n = r.gpuMentionFiles ?? 0;
     return n > 0 ? `${base}; GPU mentioned in ${n} ${n === 1 ? "file" : "files"}` : base;
   }
-  if (r.verdict === "needs-gpu" && r.gpuFloor) return `${base}, ${r.gpuFloor.replace(/\s*\(.*\)$/, "")}`;
+  // A floor of "0 GB VRAM" is a scan that found no size: say only that a GPU is needed.
+  if (r.verdict === "needs-gpu" && r.gpuFloor && !/^0(\.0+)?\s*GB/i.test(r.gpuFloor)) return `${base}, ${r.gpuFloor.replace(/\s*\(.*\)$/, "")}`;
   return base;
 }
 

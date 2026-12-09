@@ -318,7 +318,7 @@ not charts, give the page its hierarchy.
   lowest, with its place in words ("2nd highest of 132"), then each
   set flag, then a link to the subnet's row in the table. One entry is
   open at a time. The facts are good and bad together, in the panel's
-  figure order; none is marked but the warning below.
+  figure order; none is marked.
 - A list is one test on the board's own figures. No list and no
   column combines figures into one number, and no title uses a word
   of advice (the served-page test holds the word list).
@@ -346,15 +346,35 @@ not charts, give the page its hierarchy.
   `--inv-down`, which read on its ground. Every other figure is ink.
   The page gives no score, no rating and no buy or sell label.
 - One warning (owner, 2026-12-10). A subnet whose owner takes 33% or
-  more of its emission is marked as bad: the words "owner takes 33%"
-  in the down colour, semibold. They stand first in the row's flag
-  words, on each shortlist entry of that subnet ("Warning: owner takes
-  33% of emission"), first in "What stands out", at the head of the
-  row's panel, and on a change entry whose owner share rose to 33% or
-  more. On a phone a warned row keeps the words on a line of its own.
-  Words only: no icon, no field, no row tone. No other fact is marked
-  good or bad; a second warning is the owner's decision, not a
-  styling choice.
+  more of its emission is marked as bad, and it is in no shortlist; the
+  band says how many subnets that leaves out. On the screener the words
+  "owner takes 33%" stand first in the row's flag words, in the down
+  colour, semibold; the row's panel opens with the warning; a change
+  entry whose owner share rose to 33% or more is in the same colour. On
+  a phone a warned row keeps the words on a line of its own. No other
+  fact is marked good or bad; a second warning is the owner's decision,
+  not a styling choice.
+- The warning dot (owner, 2026-12-10). On every page, a warned subnet
+  has a red dot after its name, raised toward the top of the letters:
+  7px, `--down`, with the warning as its accessible name and its
+  tooltip (`src/components/warn-dot.tsx`; the set of warned subnets
+  comes from the screener board, `src/data/warnings.ts`). A page that
+  shows a dot says what it means once, under its title: "A red dot
+  after a name is a warning: the owner takes 33% or more of that
+  subnet's emission." A page with no dot shows no such line. The dot
+  itself never moves. A ring of its own colour leaves it and fades,
+  2.4s, `--ease-out`, on transform and opacity only; this is the dot's
+  own motion and the one loop on the site's boards. With reduced
+  motion the dot is still. The home field's labels are drawn by script
+  and carry no dot; the lead panel's tabs do not either (the panel's
+  heading does).
+- A flag on a figure states the figure. The words under a name read
+  "miner burn 72%", not "miner burn high"; "What stands out" and the
+  panel give the reading beside the test; a change entry reads "Miner
+  burn rose above 50%, to 72%" or "Miner burn fell to 31%, from above
+  50%". No entry starts with "No longer:". Two change entries that
+  state one fact are one entry (`listedChanges`): the share that rose
+  is not also listed as the flag "owner share above 18%".
 - Absent is a dash in ink-3, never a zero and never an empty cell. The
   panel says why in a sentence. A conflicting row shows no figure at
   all and one line under its name.
@@ -367,7 +387,7 @@ not charts, give the page its hierarchy.
 - The change list is text: netuid, name, what changed. An entry is a
   link to its row. With no comparison pass the section says that
   changes cannot be listed; it never reads as "nothing changed".
-- Motion, two items only. The change list arrives once: the first four
+- Motion, two items and the warning dot's ring. The change list arrives once: the first four
   entries rise 6px in turn with shrinking gaps (0, 40, 70, 90ms) and the
   rest land together at 100ms, 200ms each, all inside 300ms. A panel
   opened with a pointer fades in as one piece over 160ms, 4px down from
@@ -392,7 +412,9 @@ keys; what the phone's bars pass over; and the screener (15 columns at
 1,600px, the sort by mouse and keyboard, two rows opened in turn, a
 link to a row, the four shortlists, an entry opened by mouse and
 keyboard, the whole list on request, the entry's link to its row, the
-owner share warning on its rows and entries at 1,600px and 390px, the
+owner share warning on its rows at 1,600px and 390px, no warned subnet
+in a shortlist, the warning dot and its legend on every page at 1,280px
+and 390px, the
 390px list, the six bottom bar labels, reduced
 motion, and on the test board of `scripts/mock-store.mjs` the
 conflicting row, every absent reason and the change entries).

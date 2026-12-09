@@ -6,7 +6,10 @@
 
 import type { ScreenerRow } from "../data/types.ts";
 import { num } from "./format.ts";
-import { FLAGS, figure, figureText, ordinal, ownerWarning, type FigureKey } from "./screener.ts";
+import { FLAGS, figure, figureText, flagReading, ordinal, ownerWarning, type FigureKey } from "./screener.ts";
+
+/** The figure a flag tests, named as a figure. */
+const FIGURE_OF_FLAG: Partial<Record<string, string>> = { flagOwnerShare: "Owner share", flagMinerBurn: "Miner burn", flagGamma: "Emission diverted to another subnet" };
 
 /** The pool floor of the lists that use one: a smaller pool moves too far on one trade. */
 export const SHORTLIST_POOL_TAO = 1000;
@@ -70,10 +73,13 @@ export const SHORTLISTS: Shortlist[] = [
   },
 ];
 
-/** The rows that pass a list's test, largest first by its figure; ties go by netuid. */
+/**
+ * The rows that pass a list's test, largest first by its figure; ties go by netuid.
+ * A subnet with the owner warning is in no list (owner, 2026-12-10).
+ */
 export function shortlistRows(list: Shortlist, rows: ScreenerRow[]): ScreenerRow[] {
   return rows
-    .filter((r) => r.status !== "conflicting" && r[list.by] !== null && list.pass(r))
+    .filter((r) => r.status !== "conflicting" && r[list.by] !== null && ownerWarning(r) === null && list.pass(r))
     .sort((a, b) => (b[list.by] as number) - (a[list.by] as number) || a.netuid - b.netuid);
 }
 
@@ -110,23 +116,18 @@ export interface Standout {
   rank: string;
   /** The figure itself when it takes green and red. */
   polar: number | null;
-  /** The page's warning: it stands first, in red. */
-  warn?: true;
 }
 
 const place = (rank: number, word: string, count: number) => `${rank === 1 ? "" : `${ordinal(rank)} `}${word} of ${num(count)}`;
 
 /**
- * What stands out about one subnet: the owner warning when it applies, each
- * figure where the subnet is among the STANDOUT_RANKS highest or lowest of
- * the subnets that have it, then each set flag. Apart from the warning the
- * facts are unmarked, good and bad together, in the panel's figure order.
+ * What stands out about one subnet: each figure where it is among the
+ * STANDOUT_RANKS highest or lowest of the subnets that have it, then each
+ * set flag. Facts only, good and bad together, in the panel's figure order.
  */
 export function standouts(row: ScreenerRow, rows: ScreenerRow[]): Standout[] {
   const out: Standout[] = [];
   if (row.status === "conflicting") return out;
-  const warning = ownerWarning(row);
-  if (warning) out.push({ id: "warning", label: `Warning: ${warning}`, value: "", rank: "", polar: null, warn: true });
   for (const end of ENDS) {
     const v = row[end.key];
     if (v === null) continue;
@@ -144,8 +145,12 @@ export function standouts(row: ScreenerRow, rows: ScreenerRow[]): Standout[] {
     const f = figure(end.key);
     out.push({ id: end.key, label: f.label, value: figureText(row, end.key), rank: word, polar: f.polar ? v : null });
   }
-  // The warning already states the owner share.
-  for (const f of FLAGS) if (row[f.key] && !(warning && f.key === "flagOwnerShare")) out.push({ id: f.key, label: f.label, value: "", rank: "flag", polar: null });
+  // A flag on a figure states the reading; its test stands where a figure's rank does.
+  for (const f of FLAGS) {
+    if (!row[f.key]) continue;
+    const v = flagReading(f, row);
+    out.push(v && f.bound ? { id: f.key, label: FIGURE_OF_FLAG[f.key] ?? f.label, value: v, rank: `flag: ${f.bound}`, polar: null } : { id: f.key, label: f.label, value: "", rank: "flag", polar: null });
+  }
   return out;
 }
 
