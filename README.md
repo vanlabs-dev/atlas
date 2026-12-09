@@ -136,15 +136,18 @@ site code deploys to Vercel from `main`.
 | [`hardening-apply`](openspec/specs/hardening-apply/spec.md) | Apply operator-approved hardening items to the device, one at a time, each verified afterwards. |
 | [`hardening-assessment`](openspec/specs/hardening-assessment/spec.md) | Assess the device's security posture, read-only, against the eleven ATLAS-ENV-003 areas and report findings without changing anything. |
 | [`hermes-baseline`](openspec/specs/hermes-baseline/spec.md) | Verify a manually installed Hermes agent (version, model, tool registration, approval gating) with a read-only check. |
+| [`job-unit-sandbox`](openspec/specs/job-unit-sandbox/spec.md) | Defines the systemd sandbox settings of the first three Atlas job units, and the rule that no unit sets a memory limit while the device cannot enforce one. |
 | [`knowledge-base`](openspec/specs/knowledge-base/spec.md) | Serve a validated, dated Bittensor corpus to Hermes through the read-only `atlas-kb` tools, measured against a fixed question battery. |
 | [`live-data`](openspec/specs/live-data/spec.md) | Serve current Bittensor data on the device, fail-closed. |
 | [`mcp-server-base`](openspec/specs/mcp-server-base/spec.md) | Defines what the four Atlas MCP servers (`atlas-kb`, `atlas-repo`, `atlas-live`, `atlas-fleet`) do the same way through one shared implementation. |
 | [`memory-session-recall`](openspec/specs/memory-session-recall/spec.md) | Verify that Hermes memory and session recall work with approval gating on and no secrets retained. |
 | [`mining-triage`](openspec/specs/mining-triage/spec.md) | Join what the fleet's clones say a subnet's code requires to what the chain says it pays, and rank subnets by what a NEW INDEPENDENT MINER could earn. |
+| [`model-call-lockdown`](openspec/specs/model-call-lockdown/spec.md) | Defines the one profile every `claude -p` call of Atlas starts from. |
 | [`model-validation`](openspec/specs/model-validation/spec.md) | Validate the agent's model against a scripted battery for tool use, context length, latency and honest refusal. |
 | [`ops-health-watch`](openspec/specs/ops-health-watch/spec.md) | An out-of-band health watch that runs outside Hermes and the alert scan. |
 | [`pulse-briefing`](openspec/specs/pulse-briefing/spec.md) | Delivers a scheduled Telegram briefing that reads the network and subnet state Atlas already records and reports it as change since the last edition, so the operator samples the pulse on a rhythm instead of receiving an event stream. |
 | [`runtime-upgrade`](openspec/specs/runtime-upgrade/spec.md) | Brings Atlas up to date on the Pi, without an operator, when the live runtime spec changes, with every gate enforced in code rather than in a model prompt. |
+| [`shared-plumbing`](openspec/specs/shared-plumbing/spec.md) | Defines what the shared modules in `common/` do for every component. |
 | [`signal-effectiveness-gate`](openspec/specs/signal-effectiveness-gate/spec.md) | Governs which alert classes are allowed to page the operator, by requiring every netuid-scoped class to be measured against the fleet baseline before it earns an instant tier and to keep being measured after it loses one. |
 | [`site-data-publish`](openspec/specs/site-data-publish/spec.md) | Composes the public subnt.dev boards from the Atlas stores on the Pi and publishes them to the hosted store the site reads, so that the site shows current Atlas data without a commit or a deploy. |
 | [`source-file-size`](openspec/specs/source-file-size/spec.md) | Defines the size limit on a source file (3,000 lines) and the rules a split of `atlas_live` or `atlas_telegram` follows. |

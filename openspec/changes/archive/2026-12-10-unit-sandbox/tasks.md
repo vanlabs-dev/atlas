@@ -23,4 +23,5 @@
       `NoNewPrivileges=yes` and `PrivateTmp=yes` for the three units
 - [x] 4.2 One site publish, one chain-head poll and one alerts pass end
       with exit 0
-- [ ] 4.3 One alert rewrite is `used`, not a `model-error` fallback
+- [x] 4.3 One alert rewrite is `used`, not a `model-error` fallback
+      (four since the deploy, the first on 2026-12-07T20:18Z, all `used`)
