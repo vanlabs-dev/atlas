@@ -25,7 +25,8 @@
 
 - [x] 5.1 Deploy to the Pi (2026-12-07; first passes pruned 18,819
       `chain_params` rows and 20,000 `metric_branch_tips` rows)
-- [ ] 5.2 After two passes: the pass summaries show `pruned`, and no row
+- [x] 5.2 After two passes: the pass summaries show `pruned`, and no row
       of `metric_branch_tips` is older than 30 days except the last one
-      of a subnet
+      of a subnet (read 2026-12-09: 4 older rows, each the last of its
+      subnet)
 - [ ] 5.3 Store sizes flat for 7 days
