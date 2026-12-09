@@ -8,10 +8,11 @@ meta:
   subtensor_commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
   newest_tag: "v499"
   newest_tag_live: true
-  last_updated: "2026-12-08T23:48:37Z"
-  content_changed: "2026-12-08T23:48:37Z"
-  content_hash: "8dc2331cf34f7d17f2acf729e7bb4cfd9657f11fd3e0cc7e30c8dd75594009b4"
-  pending_on_main: []
+  last_updated: "2026-12-09T20:46:27Z"
+  content_changed: "2026-12-09T20:46:27Z"
+  content_hash: "37d8b323606c6743feaa8a5c0f0a3654d4c5c5919e93ed17f0cc56b256f9c7e6"
+  pending_on_main:
+    - "#3420 RaoFoundation/ci/release-tweet-thread"
   verified_through: null
   queued_items: {}
   changelog:

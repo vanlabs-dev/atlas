@@ -4,9 +4,10 @@ subtensor_tag: "v499"
 subtensor_commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
 newest_tag: "v499"
 newest_tag_live: true
-last_updated: "2026-12-08T23:48:37Z"
-content_changed: "2026-12-08T23:48:37Z"
-pending_on_main: []
+last_updated: "2026-12-09T20:46:27Z"
+content_changed: "2026-12-09T20:46:27Z"
+pending_on_main:
+  - "#3420 RaoFoundation/ci/release-tweet-thread"
 ---
 
 # Bittensor chain grounding
