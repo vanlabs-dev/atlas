@@ -6,13 +6,22 @@ meta:
   spec_version: 499
   subtensor_tag: "v499"
   subtensor_commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-  newest_tag: "v499"
-  newest_tag_live: true
-  last_updated: "2026-12-09T20:46:27Z"
-  content_changed: "2026-12-09T20:46:27Z"
-  content_hash: "37d8b323606c6743feaa8a5c0f0a3654d4c5c5919e93ed17f0cc56b256f9c7e6"
+  newest_tag: "v500"
+  newest_tag_live: false
+  last_updated: "2026-12-09T21:47:29Z"
+  content_changed: "2026-12-09T21:47:29Z"
+  content_hash: "5a75f119728bec69891d79b12f9e5101798b016c0442d965a49c0e714953155d"
   pending_on_main:
+    - "main states spec 500 (live is 499)"
+    - "#3399 RaoFoundation/release-500"
     - "#3420 RaoFoundation/ci/release-tweet-thread"
+    - "#3397 RaoFoundation/pq-key-migration"
+    - "#3418 mcjkula/fix/release-500-sdk-safety"
+    - "#3412 RaoFoundation/fix/release-500-registration-cap"
+    - "#3411 RaoFoundation/fix/release-500-shield-retry"
+    - "#3410 RaoFoundation/fix/release-500-coldkey-swap-compat"
+    - "#3404 mcjkula/feat/tx-remark"
+    - "+2 more PRs"
   verified_through: null
   queued_items: {}
   changelog:
