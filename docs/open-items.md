@@ -1,7 +1,7 @@
 # Open items
 
 Operator steps, decisions and debts that are still open. Last checked
-2026-12-08. The rollout checks of a change in progress are in its
+2026-12-10. The rollout checks of a change in progress are in its
 `tasks.md`; `openspec list` shows the changes.
 
 ## Operator steps

@@ -9,7 +9,7 @@ https://raw.githubusercontent.com/vanlabs-dev/atlas/main/GROUNDING.md
 ```
 
 Change `chain-grounding` (2026-11-27). Spec:
-[`openspec/changes/chain-grounding/`](../openspec/changes/chain-grounding/).
+[`openspec/specs/chain-grounding/spec.md`](../openspec/specs/chain-grounding/spec.md).
 
 ## How a run works
 
