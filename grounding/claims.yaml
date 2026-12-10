@@ -8,20 +8,20 @@ meta:
   subtensor_commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
   newest_tag: "v500"
   newest_tag_live: false
-  last_updated: "2026-12-09T21:47:29Z"
-  content_changed: "2026-12-09T21:47:29Z"
-  content_hash: "5a75f119728bec69891d79b12f9e5101798b016c0442d965a49c0e714953155d"
+  last_updated: "2026-12-10T15:45:30Z"
+  content_changed: "2026-12-10T15:45:30Z"
+  content_hash: "e589dac10938244db6145a8ef46560d73cb273b78d765c0f2629a66847ada112"
   pending_on_main:
-    - "main states spec 500 (live is 499)"
+    - "main states spec 501 (live is 499)"
+    - "#3423 RaoFoundation/release-501"
+    - "#3429 RaoFoundation/unarbossix/501-bind-sudo-pq-existing-wallet"
+    - "#3415 mcjkula/fix/release-500-swap-sdk-followups"
+    - "#3428 RaoFoundation/ci/release-501-audit"
+    - "#3426 RaoFoundation/unarbossix/501-followup-fixes"
+    - "#3427 RaoFoundation/ci/sccache-no-idle-timeout"
+    - "#3425 RaoFoundation/ci/core-wheels-native-arm"
     - "#3399 RaoFoundation/release-500"
-    - "#3420 RaoFoundation/ci/release-tweet-thread"
-    - "#3397 RaoFoundation/pq-key-migration"
-    - "#3418 mcjkula/fix/release-500-sdk-safety"
-    - "#3412 RaoFoundation/fix/release-500-registration-cap"
-    - "#3411 RaoFoundation/fix/release-500-shield-retry"
-    - "#3410 RaoFoundation/fix/release-500-coldkey-swap-compat"
-    - "#3404 mcjkula/feat/tx-remark"
-    - "+2 more PRs"
+    - "+9 more PRs"
   verified_through: null
   queued_items: {}
   changelog:
