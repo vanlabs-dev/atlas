@@ -4,9 +4,11 @@ subtensor_tag: "v501"
 subtensor_commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
 newest_tag: "v501"
 newest_tag_live: true
-last_updated: "2026-12-10T21:53:49Z"
-content_changed: "2026-12-10T21:53:49Z"
-pending_on_main: []
+last_updated: "2026-12-10T22:47:30Z"
+content_changed: "2026-12-10T22:47:30Z"
+pending_on_main:
+  - "main states spec 502 (live is 501)"
+  - "#3379 RaoFoundation/lending-v2.3-shorts"
 ---
 
 # Bittensor chain grounding
