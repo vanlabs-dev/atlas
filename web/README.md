@@ -82,6 +82,32 @@ hours (6 hours on the screener, whose pass is hourly). The server HTML
 computes the label from when the page read its data; the browser
 recomputes it on load.
 
+## Subnet logos
+
+Each subnet owner writes a logo address into the chain identity. The Pi
+fetches those images once a day, checks them and stores them in the
+Supabase table `subnet_logos` (`sitedata/README.md`, "Logos"). The site
+never asks an owner's host for anything.
+
+- `src/data/logos.ts` `getLogos()` reads which subnets have a logo
+  (netuid, type, content hash; no image), cached like a board. With no
+  store, no table, or a failed read it answers "none": every page then
+  shows letter tiles. A failed logo read never fails a page.
+- `src/app/logos/[netuid]/[hash]/route.ts` serves one image. The address
+  holds the first 16 hex characters of the image's hash, so a served
+  logo never changes and is cached for a year; a new image has a new
+  address. Before a byte is served, `src/data/logos-core.ts` checks the
+  hash, the type (PNG, JPEG, WebP, SVG), the size (1 MiB) and the first
+  bytes, and refuses an SVG that holds script. A mismatch is a 404 for
+  60 seconds; a store that is down is a 502, not cached.
+- `src/components/subnet-logo.tsx` shows it. A raster logo goes through
+  `next/image` (32 and 48 pixels wide); an SVG is shown as stored.
+  `next.config.ts` lets the optimizer resize `/logos/**` and nothing
+  else, local or remote.
+- The mock store (`scripts/mock-store.mjs`) holds three logos: a PNG on
+  subnet 3, an SVG on subnet 4, and an SVG with script on subnet 5 that
+  the site must refuse.
+
 ## The screener
 
 `/screener` is four shortlists and one table of every subnet, read from
@@ -208,6 +234,14 @@ The search and the five tests work there too; the views do not show.
 policy, no framing, and a Permissions Policy for the device features the
 site does not use.
 
+`next.config.ts` has two header rules. Every page and file has the policy
+described below. A subnet logo (`/logos/...`) has the same headers with a
+policy of its own, `default-src 'none'; style-src 'unsafe-inline'; sandbox`:
+a logo is an image an owner chose, and a visitor who opens its address
+must get a document that loads nothing and runs nothing. A rule in
+`next.config.ts` wins over a header a route sets, so the policy is set
+there and not in the route.
+
 The pages are prerendered and carry their data in inline scripts that
 change with the data, so the policy cannot use script hashes, and a nonce
 would need a fresh render for every request. Inline script elements stay
@@ -234,8 +268,10 @@ Rules that follow:
   there as a policy violation, not in `npm test`.
 
 `tests/headers.test.ts` checks the policy text and runs the policy
-script. `tests/served/headers.test.ts` starts the built site and reads the
-headers on every kind of route. `npm run check:browser` loads every page,
+script. `tests/logos.test.ts` checks the logo policy and that the two
+rules divide the paths between them. `tests/served/headers.test.ts`
+starts the built site and reads the headers on every kind of route, a
+logo address among them. `npm run check:browser` loads every page,
 uses every control, and then writes hostile markup to prove it stays inert.
 
 ## Metadata

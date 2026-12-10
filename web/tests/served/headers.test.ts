@@ -7,7 +7,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { createServer, type AddressInfo } from "node:net";
 import { join } from "node:path";
-import { TRUSTED_TYPES_SCRIPT, securityHeaders } from "../../src/lib/security-headers.ts";
+import { LOGO_CSP, TRUSTED_TYPES_SCRIPT, securityHeaders } from "../../src/lib/security-headers.ts";
 import { SITE_URL } from "../../src/lib/site.ts";
 
 const WEB = join(import.meta.dirname, "../..");
@@ -71,6 +71,26 @@ test("every kind of route is served with the security headers", async () => {
     await res.arrayBuffer();
     assert.equal(res.status, status, path);
     for (const { key, value } of securityHeaders()) assert.equal(res.headers.get(key), value, `${path}: ${key}`);
+  }
+});
+
+test("a logo address has the logo policy, and with no store it serves nothing", async () => {
+  // This build has no store, so no logo exists; the headers are those of every logo answer.
+  for (const path of ["/logos/3/0123456789abcdef", "/logos/3/0123456789ABCDEF", "/logos/x/0123456789abcdef", "/logos/3/..%2f..%2fscreener"]) {
+    const res = await fetch(base + path, { redirect: "manual" });
+    const body = await res.arrayBuffer();
+    assert.equal(res.status, 404, path);
+    for (const { key, value } of securityHeaders(false, LOGO_CSP)) assert.equal(res.headers.get(key), value, `${path}: ${key}`);
+    if (path === "/logos/3/0123456789abcdef") {
+      assert.equal(body.byteLength, 0, "no body");
+      assert.equal(res.headers.get("cache-control"), "public, max-age=60, s-maxage=60");
+    }
+  }
+  // The optimizer resizes a logo and nothing else: no other local file, no other host.
+  for (const url of ["/icon.svg", "/apple-icon.png", "https://example.org/a.png", "//example.org/a.png"]) {
+    const res = await fetch(`${base}/_next/image?url=${encodeURIComponent(url)}&w=48&q=75`);
+    await res.arrayBuffer();
+    assert.equal(res.status, 400, url);
   }
 });
 

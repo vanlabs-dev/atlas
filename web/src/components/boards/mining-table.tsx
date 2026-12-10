@@ -6,10 +6,12 @@ import { row, table, td, th } from "@/components/board-shell";
 import { WarnDot } from "@/components/warn-dot";
 import type { MiningRow } from "@/data/types";
 import type { Warned } from "@/lib/screener";
+import { SubnetLogo } from "@/components/subnet-logo";
+import type { LogoMap } from "@/data/logos-core";
 import { num, pct } from "@/lib/format";
 import { codeText, inMiningFilter, MINING_FILTERS, reason, standing, type MiningFilter } from "@/lib/mining";
 
-export function MiningTable({ rows, warned }: { rows: MiningRow[]; warned: Warned }) {
+export function MiningTable({ rows, warned, logos }: { rows: MiningRow[]; warned: Warned; logos: LogoMap }) {
   const [filter, setFilter] = useState<MiningFilter>("all");
   const [top, resetTop] = useListTop<HTMLDivElement>();
   const shown = rows.filter(inMiningFilter(filter));
@@ -47,7 +49,8 @@ export function MiningTable({ rows, warned }: { rows: MiningRow[]; warned: Warne
                 <tr key={r.netuid} id={`sn${r.netuid}`} role="row" className={row} data-standing={standing(r)}>
                   <td role="cell" data-cell="rank" className={`${td} num text-right text-ink-3`}>{r.rank ?? "-"}</td>
                   <td role="cell" data-cell="subnet" className={td}>
-                    <span className="num mr-2.5 text-ink-3">{r.netuid}</span>
+                    <span className="num mr-2.5 inline-block min-w-[3ch] text-ink-3">{r.netuid}</span>
+                    <SubnetLogo netuid={r.netuid} name={r.name} logo={logos[r.netuid]} />
                     {r.name ?? "unnamed"}
                     <WarnDot warning={warned[r.netuid]} />
                   </td>

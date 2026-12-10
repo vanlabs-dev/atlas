@@ -4,7 +4,9 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { FilterTabs, useListTop } from "@/components/filter-tabs";
 import { row, table, td, th } from "@/components/board-shell";
 import { Lane } from "@/components/lane";
+import { SubnetLogo } from "@/components/subnet-logo";
 import { WarnDot } from "@/components/warn-dot";
+import type { LogoMap } from "@/data/logos-core";
 import type { FleetRow, SubnetActivity } from "@/data/types";
 import { num, polarity, signed } from "@/lib/format";
 import { gapPlaces, whyText } from "@/lib/fleet";
@@ -16,7 +18,7 @@ const subscribeHash = (cb: () => void) => {
   return () => window.removeEventListener("hashchange", cb);
 };
 
-export function FleetTable({ rows, activity, warned }: { rows: FleetRow[]; activity: SubnetActivity[]; warned: Warned }) {
+export function FleetTable({ rows, activity, warned, logos }: { rows: FleetRow[]; activity: SubnetActivity[]; warned: Warned; logos: LogoMap }) {
   // A link such as /fleet#sn20 opens the tab that holds that subnet's row. The tab on show is
   // decided in src/state/fleet-filter.ts from the hash and the visitor's last choice: the newer wins.
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
@@ -65,7 +67,8 @@ export function FleetTable({ rows, activity, warned }: { rows: FleetRow[]; activ
             {shown.map((r) => (
               <tr key={r.netuid} id={`sn${r.netuid}`} data-sn={r.netuid} data-linked={hash === `#sn${r.netuid}` ? "" : undefined} role="row" className={row}>
                 <td role="cell" data-cell="subnet" className={td}>
-                  <span className="num mr-2.5 text-ink-3">{r.netuid}</span>
+                  <span className="num mr-2.5 inline-block min-w-[3ch] text-ink-3">{r.netuid}</span>
+                  <SubnetLogo netuid={r.netuid} name={r.name} logo={logos[r.netuid]} />
                   {r.name ?? "unnamed"}
                   <WarnDot warning={warned[r.netuid]} />
                 </td>

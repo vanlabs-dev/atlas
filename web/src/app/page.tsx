@@ -10,7 +10,9 @@ import { LeadPanel, type LeadRow } from "@/components/home/lead-panel";
 import { BandBlock } from "@/components/home/band-block";
 import { CountUp, Reveal } from "@/components/home/reveal";
 import { DataAge } from "@/components/data-age";
+import { SubnetLogo } from "@/components/subnet-logo";
 import { WarnDot, WarnLegend } from "@/components/warn-dot";
+import { getLogos } from "@/data/logos";
 import { getWarned } from "@/data/warnings";
 import { day, num, signed } from "@/lib/format";
 import { COLD, lastCommitText } from "@/lib/fleet";
@@ -23,13 +25,14 @@ const tone = (v: number | null) => (v === null || v === 0 ? "" : v < 0 ? "dn" : 
 const arrow = (v: number | null) => (v === null || v === 0 ? "" : v < 0 ? "▼ " : "▲ ");
 
 export default async function Home() {
-  const [fleet, mining, network, upgrades, anchor, warned] = await Promise.all([
+  const [fleet, mining, network, upgrades, anchor, warned, logos] = await Promise.all([
     getFleet(),
     getMining(),
     getNetwork(),
     getUpgrades(),
     getBlockAnchor(),
     getWarned(),
+    getLogos(),
   ]);
   const { rows, counts, activity } = fleet.data;
   const at = fleet.generatedAt;
@@ -257,6 +260,7 @@ export default async function Home() {
                       <Link href={`/fleet#sn${s.netuid}`} data-ui="">
                         <div>
                           <div className="n">
+                            <SubnetLogo netuid={s.netuid} name={s.name} logo={logos[s.netuid]} />
                             {s.name ?? "unnamed"}
                             <WarnDot warning={warned[s.netuid]} />
                           </div>
@@ -312,6 +316,7 @@ export default async function Home() {
                 <li key={s.netuid} className="prow">
                   <div>
                     <div className="n">
+                      <SubnetLogo netuid={s.netuid} name={s.name} logo={logos[s.netuid]} />
                       {s.name}
                       <WarnDot warning={warned[s.netuid]} />
                     </div>

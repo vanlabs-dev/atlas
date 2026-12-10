@@ -1980,3 +1980,38 @@ the render `docs/greenfield/subnet-screener/renders/apply-review-proposal.html`.
   the web layer (`web/src/lib/screener.ts`): no new field, no deploy on
   the Pi.
 - **Not pushed.** Local commits only until the owner says so.
+
+## Subnet logos, copied to the site's own origin (2026-12-10, change: subnet-logos)
+
+The owner asked for subnet logos next to names, and chose the copy over
+loading each logo from its owner's host.
+
+- **Why a copy.** The logo address is owner-written text in the chain
+  identity, on about 100 hosts. Loading from there needs `img-src
+  https:` and sends every visitor to hosts the site does not control.
+  The pages keep `img-src 'self'`, and the browser checks still prove
+  that no request leaves for another origin.
+- **Who fetches.** The Pi, once a day, in a job of its own
+  (`atlas-sitelogos`), not in the hourly publish: an owner's dead host
+  must not delay a board or raise the publish alert. A refused logo is
+  a line in the journal, not a failure.
+- **What the fetch refuses.** Anything but `https` to a public address
+  (checked, then connected to as checked), more than three redirects,
+  more than 20 seconds, more than 1 MiB or 4,096 pixels, an animated
+  image, an SVG with script, and any type the bytes do not prove.
+- **What is stored.** The image, its type, its hash, and the hash of the
+  address. Never the address.
+- **How it is served.** `/logos/<netuid>/<hash>` on the site, checked
+  again, cached for a year, with a policy that loads and runs nothing.
+  Raster logos are resized by `next/image`, which may resize a logo and
+  nothing else.
+- **Dry run, 2026-12-10.** 117 of 131 identities name a logo; 100 pass
+  (later 103 with the 1 MiB limit). The rest show the first letter of
+  the name.
+- **The tile is mid grey** (`#8d8d92`) in both schemes: the only tone
+  that shows both the black and the white logos with a clear ground.
+- **Open.** No block list for an offensive logo. The site shows what the
+  owner put on chain, as the explorers do.
+- **Also.** The screener's gate bar note now reads "share of emission",
+  as the network page does (owner, 2026-12-10).
+

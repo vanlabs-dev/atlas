@@ -1,7 +1,9 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { SubnetLogo } from "@/components/subnet-logo";
 import { WarnDot } from "@/components/warn-dot";
+import type { LogoMap } from "@/data/logos-core";
 import type { ScreenerNetwork, ScreenerRow } from "@/data/types";
 import { num, polarity } from "@/lib/format";
 import {
@@ -224,11 +226,13 @@ const STATUS_NOTE: Partial<Record<ScreenerRow["status"], string>> = {
 export function ScreenerTable({
   rows,
   network,
+  logos,
   list,
   onClearList,
 }: {
   rows: ScreenerRow[];
   network: ScreenerNetwork;
+  logos: LogoMap;
   /** The shortlist whose test filters the table, by id, or null. */
   list: string | null;
   onClearList: () => void;
@@ -372,6 +376,7 @@ export function ScreenerTable({
                         <span className="row-id num">{r.netuid}</span>
                         {/* dir: a right-to-left name keeps its own order beside the netuid. title: the whole name, when the column cuts it. */}
                         <span className="row-title">
+                          <SubnetLogo netuid={r.netuid} name={r.name} logo={logos[r.netuid]} />
                           <span className="row-name" dir="auto" title={subnetName(r.name)}>
                             {subnetName(r.name)}
                           </span>

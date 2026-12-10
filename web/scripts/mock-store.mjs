@@ -1,7 +1,8 @@
 // A stand-in for the hosted store, for the browser checks and the worst-case review of
-// /screener (README, "Browser checks"). It answers the one request the site makes
+// /screener (README, "Browser checks"). It answers the board request the site makes
 // (src/data/source-core.ts) with a screener test board; every other board is absent, so the
-// build falls back to its committed fixture.
+// build falls back to its committed fixture. It also holds three subnet logos
+// (src/data/logos-core.ts): a PNG, an SVG, and an SVG with script that the site must refuse.
 //
 //   node scripts/mock-store.mjs &                                   # port 3199
 //   SUPABASE_URL=http://127.0.0.1:3199 SUPABASE_PUBLISHABLE_KEY=test npm run build
@@ -13,7 +14,9 @@
 // kind. Its pass is 7 hours old, so the page shows the stale label. MOCK_STORE_BOARD picks
 // another board: `empty` (no subnet, no change) or `one` (one subnet, one change, every count
 // at 1). Test tooling only: nothing in src/ reads this file.
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
+import { crc32, deflateSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -105,10 +108,46 @@ export function smallBoard(count, now = Date.now()) {
   return { generatedAt: new Date(now).toISOString(), data: { network, rows, changes } };
 }
 
+/** A square PNG of one colour, built by hand: the test needs no image file. */
+function png(side, [r, g, b]) {
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc32(body), body.length + 4);
+    return out;
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(side, 0);
+  head.writeUInt32BE(side, 4);
+  head.set([8, 2, 0, 0, 0], 8);
+  const line = Buffer.concat([Buffer.from([0]), Buffer.alloc(side * 3, Buffer.from([r, g, b]))]);
+  const pixels = deflateSync(Buffer.concat(Array.from({ length: side }, () => line)));
+  return Buffer.concat([Buffer.from("\x89PNG\r\n\x1a\n", "latin1"), chunk("IHDR", head), chunk("IDAT", pixels), chunk("IEND", Buffer.alloc(0))]);
+}
+
+const logoRow = (netuid, type, bytes) => ({
+  netuid, content_type: type, content_hash: createHash("sha256").update(bytes).digest("hex"), body: Buffer.from(bytes).toString("base64"),
+});
+const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>';
+/** The stored logos: netuid 3 a PNG, netuid 4 an SVG. Netuid 5 is in the store but must never be served. */
+export const TEST_LOGOS = [logoRow(3, "image/png", png(64, [225, 60, 40])), logoRow(4, "image/svg+xml", Buffer.from(SVG))];
+export const BAD_LOGO = logoRow(5, "image/svg+xml", Buffer.from(SVG.replace("<circle", "<script>document.title='run'</script><circle")));
+
+/** The answer to a request for the logo table, as PostgREST gives it. */
+export function logoAnswer(params) {
+  const netuid = params.get("netuid");
+  if (netuid === null) return TEST_LOGOS.map(({ netuid, content_type, content_hash }) => ({ netuid, content_type, content_hash }));
+  return [...TEST_LOGOS, BAD_LOGO].filter((row) => `eq.${row.netuid}` === netuid);
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   createServer((req, res) => {
-    const name = new URL(req.url ?? "/", "http://x").searchParams.get("name");
+    const url = new URL(req.url ?? "/", "http://x");
+    const name = url.searchParams.get("name");
     res.setHeader("Content-Type", "application/json");
+    if (url.pathname.endsWith("/subnet_logos")) return res.end(JSON.stringify(logoAnswer(url.searchParams)));
     if (name !== "eq.screener") return res.end("[]");
     const which = process.env.MOCK_STORE_BOARD ?? "worst";
     const board = which === "empty" ? smallBoard(0) : which === "one" ? smallBoard(1) : testBoard();

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { SubnetLogo } from "@/components/subnet-logo";
+import type { LogoMap } from "@/data/logos-core";
 import type { ScreenerRow } from "@/data/types";
 import { num, polarity } from "@/lib/format";
 import { OWNER_SHARE_WARN_PCT, figure, figureText, subnetName, warnedSubnets } from "@/lib/screener";
@@ -37,10 +39,12 @@ function Why({ id, row, rows }: { id: string; row: ScreenerRow; rows: ScreenerRo
  */
 export function ScreenerShortlists({
   rows,
+  logos,
   filter,
   onFilter,
 }: {
   rows: ScreenerRow[];
+  logos: LogoMap;
   /** The list whose test filters the table, by id, or null. */
   filter: string | null;
   onFilter: (id: string | null) => void;
@@ -93,8 +97,9 @@ export function ScreenerShortlists({
                             <i className="fill" aria-hidden="true" style={{ width: `${entryShare(list, r, passing)}%` }} />
                             <span className="fig num">{r.netuid}</span>
                             <span className="min-w-0">
-                              <span className="name" dir="auto">
-                                {subnetName(r.name)}
+                              <span className="name">
+                                <SubnetLogo netuid={r.netuid} name={r.name} logo={logos[r.netuid]} />
+                                <span dir="auto">{subnetName(r.name)}</span>
                               </span>
                               <span className="line num">{list.rest(r)}</span>
                             </span>

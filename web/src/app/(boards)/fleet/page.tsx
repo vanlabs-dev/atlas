@@ -4,6 +4,7 @@ import { BoardHeader } from "@/components/board-header";
 import { FleetTable } from "@/components/boards/fleet-table";
 import { WarnDot, WarnLegend } from "@/components/warn-dot";
 import { getFleet } from "@/data/fleet";
+import { getLogos } from "@/data/logos";
 import { getWarned } from "@/data/warnings";
 import { day } from "@/lib/format";
 import { APART_AT, COLD } from "@/lib/fleet";
@@ -13,7 +14,7 @@ import { boardMetadata } from "@/lib/site";
 export const metadata: Metadata = boardMetadata("/fleet");
 
 export default async function FleetPage() {
-  const [{ generatedAt, readAt, data }, warned] = await Promise.all([getFleet(), getWarned()]);
+  const [{ generatedAt, readAt, data }, warned, logos] = await Promise.all([getFleet(), getWarned(), getLogos()]);
   const { rows, counts, signals, activity } = data;
   const byNetuid = new Map(rows.map((r) => [r.netuid, r]));
   const lead = rows[0];
@@ -41,7 +42,7 @@ export default async function FleetPage() {
         ))}
       </dl>
       <div className="mt-[clamp(64px,8vw,104px)]">
-        <FleetTable rows={rows} activity={activity} warned={warned} />
+        <FleetTable rows={rows} activity={activity} warned={warned} logos={logos} />
       </div>
       <div className="mt-[clamp(72px,9vw,120px)] grid gap-12 lg:grid-cols-[4fr_8fr] lg:gap-16">
         <section aria-labelledby="signals-title">

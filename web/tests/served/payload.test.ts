@@ -66,6 +66,20 @@ test("the screener payload holds the typed fields and no other", async () => {
   assert.doesNotMatch(rsc, /0x[0-9a-f]{40,}|\b5[A-HJ-NP-Za-km-z1-9]{47}\b/);
 });
 
+test("with no store every named subnet has a letter tile, and no page holds an image of another host", () => {
+  for (const name of ["index.html", "screener.html", "mining.html", "fleet.html", "network.html"]) {
+    const page = readFileSync(join(NEXT, "server/app", name), "utf8");
+    const tiles = page.match(/<b class="sn-logo"[^>]*>/g) ?? [];
+    assert.ok(tiles.length > 0, `${name}: no logo tile`);
+    for (const tile of tiles) {
+      assert.match(tile, /data-logo="none"/, `${name}: ${tile}`);
+      assert.match(tile, /aria-hidden="true"/, `${name}: ${tile}`);
+    }
+    for (const [, src] of page.matchAll(/<img[^>]*\ssrc="([^"]*)"/g)) assert.match(src, /^\/(?!\/)/, `${name}: ${src}`);
+    assert.ok(!/srcset="[^"]*https?:/i.test(page), `${name}: an image set of another host`);
+  }
+});
+
 test("the screener page states its pass, its estimates and no rating of a subnet", () => {
   const html = readFileSync(join(NEXT, "server/app/screener.html"), "utf8");
   const text = html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");

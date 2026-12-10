@@ -114,6 +114,7 @@
 .short-entry .fig { font-size: 26px; -webkit-user-select: none; user-select: none; }
 .short-entry .name { display: block; font-weight: 650; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shortlists li[data-entry-open] .name { white-space: normal; overflow-wrap: anywhere; }
+.short-entry .sn-logo[data-logo="none"] { box-shadow: inset 0 0 0 1px var(--inv-line); color: var(--inv-2); }
 .short-entry .line { display: block; font-size: 13px; line-height: 1.35; color: var(--inv-2); }
 .shortlists .text-up { color: var(--inv-up); }
 .shortlists .text-down { color: var(--inv-down); }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import type { LogoMap } from "@/data/logos-core";
 import type { ScreenerNetwork, ScreenerRow } from "@/data/types";
 import { ScreenerShortlists } from "./screener-shortlists";
 import { ScreenerTable } from "./screener-table";
@@ -9,13 +10,14 @@ import { ScreenerTable } from "./screener-table";
  * The shortlists and the table, which share one choice: the shortlist whose test filters the
  * table. `children` is what stands between them on the page (the change list).
  */
-export function ScreenerBoard({ rows, network, children }: { rows: ScreenerRow[]; network: ScreenerNetwork; children: ReactNode }) {
+export function ScreenerBoard({ rows, network, logos, children }: { rows: ScreenerRow[]; network: ScreenerNetwork; logos: LogoMap; children: ReactNode }) {
   const [list, setList] = useState<string | null>(null);
   const table = useRef<HTMLElement>(null);
   return (
     <>
       <ScreenerShortlists
         rows={rows}
+        logos={logos}
         filter={list}
         onFilter={(id) => {
           setList(id);
@@ -34,7 +36,7 @@ export function ScreenerBoard({ rows, network, children }: { rows: ScreenerRow[]
           every figure of that subnet, with its source, its block and its percentile. A dash is a figure that could not be given; the panel says
           why. Flow and chain buys are estimates from hourly samples.
         </p>
-        <ScreenerTable rows={rows} network={network} list={list} onClearList={() => setList(null)} />
+        <ScreenerTable rows={rows} network={network} logos={logos} list={list} onClearList={() => setList(null)} />
       </section>
     </>
   );

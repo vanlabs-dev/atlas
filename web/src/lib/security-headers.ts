@@ -1,4 +1,5 @@
-// Response headers for every route (next.config.ts), and the inline script
+// Response headers for every route (next.config.ts): one set for the pages
+// and files, one for the subnet logos. And the inline script
 // that sets the page's Trusted Types policy (app/layout.tsx). No imports:
 // the Next config loader and the tests both read this file directly.
 //
@@ -62,9 +63,21 @@ export function contentSecurityPolicy(dev = false): string {
   return directives.map(([name, values]) => `${name} ${values.join(" ")}`).join("; ");
 }
 
-export function securityHeaders(dev = false): Header[] {
+// A subnet logo (src/app/logos) is an image an owner chose. The Pi and the
+// route both refuse an SVG that holds script, and a page shows a logo only
+// in an image element, where no script runs. This policy covers the case
+// that is left: a visitor who opens a logo's address itself. Nothing loads
+// and nothing runs there, and the sandbox gives the document no origin.
+export const LOGO_CSP = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+
+// The two header rules of next.config.ts. A rule there wins over a header
+// the route sets, so the logo route needs a rule of its own.
+export const LOGO_SOURCE = "/logos/:path*";
+export const PAGE_SOURCE = "/((?!logos/).*)";
+
+export function securityHeaders(dev = false, csp = contentSecurityPolicy(dev)): Header[] {
   return [
-    { key: "Content-Security-Policy", value: contentSecurityPolicy(dev) },
+    { key: "Content-Security-Policy", value: csp },
     // Two years, as Vercel's own default, plus the subdomains.
     { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
     { key: "X-Content-Type-Options", value: "nosniff" },

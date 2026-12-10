@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { BoardHeader } from "@/components/board-header";
 import { ScreenerBoard } from "@/components/boards/screener-board";
+import { SubnetLogo } from "@/components/subnet-logo";
 import { WarnDot, WarnLegend } from "@/components/warn-dot";
+import { getLogos } from "@/data/logos";
 import { getScreener } from "@/data/screener";
 import { day, num, polarity, signed } from "@/lib/format";
 import { BAR_MODE, usd } from "@/lib/network";
@@ -15,7 +17,7 @@ const when = (iso: string) =>
 const plural = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
 
 export default async function ScreenerPage() {
-  const { generatedAt, readAt, data } = await getScreener();
+  const [{ generatedAt, readAt, data }, logos] = await Promise.all([getScreener(), getLogos()]);
   const { network: n, rows } = data;
   const groups = data.changes === null ? null : groupChanges(data.changes);
   const rowOf = new Map(rows.map((r) => [r.netuid, r]));
@@ -102,6 +104,7 @@ export default async function ScreenerPage() {
                 <a href={`#sn-${g.netuid}`}>
                   <span className="num text-ink-3">{g.netuid}</span>
                   <span className="min-w-0">
+                    <SubnetLogo netuid={g.netuid} name={g.name} logo={logos[g.netuid]} />
                     <span className="font-semibold" dir="auto">
                       {subnetName(g.name)}
                     </span>
@@ -141,7 +144,7 @@ export default async function ScreenerPage() {
       </dl>
 
       {rows.length ? (
-        <ScreenerBoard rows={rows} network={n}>
+        <ScreenerBoard rows={rows} network={n} logos={logos}>
           {changeList}
         </ScreenerBoard>
       ) : (

@@ -12,6 +12,7 @@
 // Needs the CDP helper of the design-taste-frontend skill (override its path with CDP_LIB)
 // and an installed Chromium. It is not part of `npm test`, which needs no browser.
 import { homedir } from "node:os";
+import { BAD_LOGO, TEST_LOGOS } from "./mock-store.mjs";
 
 const lib = process.env.CDP_LIB ?? `${homedir()}/.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs`;
 const { Browser, sleep } = await import(lib);
@@ -248,6 +249,24 @@ try {
   check("screener 1,600px: the Market view shows the subnet and six of the 17 columns, a row per subnet, no sideways page scroll", shape.cols === 17 && shape.shownCols === 7 && shape.view === "market" && shape.rows > 100 && t.overflowX <= 0 && shape.order === "none", JSON.stringify({ ...shape, overflowX: t.overflowX }));
   check("screener 1,600px: a small title and a strip of six figures, so the shortlists start on the first screen", shape.titlePx <= 34 && shape.strip === 6 && shape.bandTop < 1000, JSON.stringify({ titlePx: shape.titlePx, strip: shape.strip, bandTop: shape.bandTop }));
   check("screener: the pass block and the data age are stated", /^\d+$/.test(shape.block ?? "") && !!shape.age, JSON.stringify(shape));
+  // subnet logos: an image of this origin on its tile, or the name's first letter
+  const tiles = await sc.eval(() => {
+    const all = [...document.querySelectorAll(".sn-logo")];
+    const imgs = all.map((x) => x.querySelector("img")).filter(Boolean);
+    const seen = imgs.filter((i) => { const b = i.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; });
+    return {
+      tiles: all.length,
+      rows: document.querySelectorAll("table.screener [data-sn]").length,
+      images: imgs.length,
+      misfit: all.filter((x) => { const b = x.getBoundingClientRect(); return b.width > 0 && (Math.round(b.width) !== 20 || Math.round(b.height) !== 20); }).length,
+      spoken: all.filter((x) => x.getAttribute("aria-hidden") !== "true").length + imgs.filter((i) => i.alt !== "").length,
+      outside: imgs.filter((i) => new URL(i.currentSrc || i.src, location.href).origin !== location.origin || !/\/logos\/|%2Flogos%2F/.test(i.currentSrc || i.src)).length,
+      unloaded: seen.filter((i) => !i.complete || i.naturalWidth === 0).length,
+      seen: seen.length,
+      letters: all.filter((x) => x.dataset.logo === "none" && [...x.textContent].length > 1).length,
+    };
+  });
+  check("logos: every named subnet has a 20px tile, hidden from a screen reader, with an image of this origin or one letter; the images on screen are loaded", tiles.tiles >= tiles.rows && tiles.misfit === 0 && tiles.spoken === 0 && tiles.outside === 0 && tiles.unloaded === 0 && tiles.letters === 0, JSON.stringify(tiles));
   check("screener: first order is the largest pool, no row open", t.sort === "poolTao:desc" && t.aria === "Pool TAO:descending" && t.open === "" && t.panels.length === 0, JSON.stringify(t));
 
   // sort: by mouse, then by keyboard
@@ -483,6 +502,30 @@ try {
   // the test board of scripts/mock-store.mjs: states the live board seldom holds
   if (shape.testBoard) {
     await sc.goto(base + "/screener", { settleMs: 2000 });
+    // the three logos of the mock store: a PNG, an SVG, and an SVG with script
+    const [pngLogo, svgLogo] = TEST_LOGOS;
+    const part = (row) => row.content_hash.slice(0, 16);
+    const lg = await sc.eval(async (q) => {
+      const tile = (n) => document.querySelector(`table.screener [data-sn="${n}"] .sn-logo`);
+      const img = (n) => tile(n).querySelector("img");
+      for (const n of [q.png, q.svg]) tile(n).scrollIntoView({ block: "center" });
+      await new Promise((r) => setTimeout(r, 1200));
+      const head = async (path) => { const r = await fetch(path); return { status: r.status, type: r.headers.get("content-type"), csp: r.headers.get("content-security-policy"), cache: r.headers.get("cache-control"), sniff: r.headers.get("x-content-type-options"), bytes: (await r.arrayBuffer()).byteLength }; };
+      return {
+        png: { kind: tile(q.png).dataset.logo, src: img(q.png).currentSrc.replace(location.origin, ""), w: img(q.png).naturalWidth },
+        svg: { kind: tile(q.svg).dataset.logo, src: img(q.svg).currentSrc.replace(location.origin, ""), w: img(q.svg).naturalWidth },
+        bad: tile(q.bad).dataset.logo,
+        others: [...document.querySelectorAll("table.screener .sn-logo")].filter((x) => x.dataset.logo !== "none").length,
+        served: await head(`/logos/${q.svg}/${q.svgPart}`),
+        refused: await head(`/logos/${q.bad}/${q.badPart}`),
+        wrongHash: await head(`/logos/${q.png}/${"0".repeat(16)}`),
+        resized: await head(`/_next/image?url=${encodeURIComponent(`/logos/${q.png}/${q.pngPart}`)}&w=48&q=75`),
+        notALogo: await head(`/_next/image?url=${encodeURIComponent("/icon.svg")}&w=48&q=75`),
+        title: document.title,
+      };
+    }, { png: pngLogo.netuid, svg: svgLogo.netuid, bad: BAD_LOGO.netuid, pngPart: part(pngLogo), svgPart: part(svgLogo), badPart: part(BAD_LOGO) });
+    check("logos, test board: the PNG is shown resized by this site, the SVG as stored, and every other subnet has its letter", lg.png.kind === "image" && lg.png.src.startsWith("/_next/image?url=%2Flogos%2F3%2F") && lg.png.w > 0 && lg.svg.kind === "svg" && lg.svg.src === `/logos/${svgLogo.netuid}/${part(svgLogo)}` && lg.svg.w > 0 && lg.bad === "none" && lg.others === 2, JSON.stringify(lg));
+    check("logos, test board: a logo is served with a policy that runs nothing, for a year; an SVG with script, a wrong hash and a file that is no logo are refused", lg.served.status === 200 && lg.served.type === "image/svg+xml" && lg.served.csp === "default-src 'none'; style-src 'unsafe-inline'; sandbox" && lg.served.sniff === "nosniff" && /immutable/.test(lg.served.cache) && lg.refused.status === 404 && lg.refused.bytes === 0 && lg.wrongHash.status === 404 && lg.resized.status === 200 && lg.resized.type !== "image/svg+xml" && lg.notALogo.status === 400 && !lg.title.includes("run"), JSON.stringify(lg));
     const tb = await sc.eval(() => {
       const cells = (n) => [...document.querySelectorAll(`table.screener [data-sn="${n}"] [data-cell=fig]`)].map((c) => c.textContent.trim());
       const row = (n) => document.querySelector(`table.screener [data-sn="${n}"]`);

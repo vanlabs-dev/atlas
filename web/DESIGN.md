@@ -144,6 +144,7 @@ Every other house rule still holds.
 | up (rises only) | `#3fcf7a` | `#0a6630` |
 | band ground / ink | `#f1f1ef` / `#0a0a0b` | `#0d0d0f` / `#f2f2f0` |
 | band underline | `#c8170e` | `#ff3b30` |
+| logo tile | `#8d8d92` | `#8d8d92` |
 
 - The ink is a neutral bone, not a yellow cream (the inspector checks).
 - The band inverts the page: a light bar on the dark page, a dark bar on
@@ -152,6 +153,7 @@ Every other house rule still holds.
   both pass AA. Every text pair above passes AA (checked by script and
   by Lighthouse `color-contrast` in both schemes).
 - Lanes and bar charts on the boards are ink, not accent.
+- The logo tile is one mid grey in both schemes (see "Subnet logos").
 
 ## Width and shape
 
@@ -292,6 +294,34 @@ Below md the site is its own composition, not the desktop squeezed.
   title, one finding sentence, the data age and stale label, then the
   content. Tables with rules, right-aligned numbers, ink activity lanes.
   Filters: text tabs with an accent underline as wide as the label.
+
+## Subnet logos
+
+A subnet's logo stands before its name in every list and table that
+names a subnet: the screener (shortlists, change list, table), mining,
+fleet, network and the two home lists (change: `subnet-logos`).
+
+- **One tile.** 20px square, `--radius`, 9px before the name. Never a
+  second size on a page.
+- **The tile is `#8d8d92` in both schemes.** Owners' logos are opaque,
+  black on a clear ground, or white on a clear ground. On a contact
+  sheet of the 103 logos fetched on 2026-12-10, a white tile hid the
+  white ones, a dark tile hid the black ones, and only a mid tone showed
+  all of them. Most logos cover the tile.
+- **No logo, one letter.** A subnet with no usable logo has an outlined
+  tile (1px `--rule`, on the band `--inv-line`) with the first letter or
+  digit of its name in ink 3, or nothing when the name has none. The
+  list keeps one left edge.
+- **Decoration.** The name is beside it, so the tile is hidden from
+  assistive technology and the image has an empty `alt`.
+- **The site's own origin.** The image address is `/logos/<netuid>/<hash>`
+  (README, "Subnet logos"). No page may hold an image address of another
+  host, and `img-src` stays `'self' data: blob:`.
+- **A `b` element**, not a span: the phone lists style the spans of a
+  name cell.
+- **No motion.** A logo does not fade in.
+- In the mining and fleet tables the netuid has a width of three digits,
+  so the tiles stand in one column.
 
 ## Screener
 
@@ -469,5 +499,8 @@ owner share warning on its rows at 1,600px and 390px, no warned subnet
 in a shortlist, the warning dot and its legend on every page at 1,280px
 and 390px, the
 390px list, the six bottom bar labels, reduced
-motion, and on the test board of `scripts/mock-store.mjs` the
-conflicting row, every absent reason and the change entries).
+motion, the logo tiles (20px, hidden from a screen reader, an image of
+this origin or one letter), and on the test board of
+`scripts/mock-store.mjs` the conflicting row, every absent reason, the
+change entries and the three test logos: a PNG shown resized, an SVG
+shown as stored, an SVG with script refused).

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Panel, row, table, td, th } from "@/components/board-shell";
 import { BoardHeader } from "@/components/board-header";
 import { BarChart } from "@/components/boards/bar-chart";
+import { SubnetLogo } from "@/components/subnet-logo";
 import { WarnDot, WarnLegend } from "@/components/warn-dot";
+import { getLogos } from "@/data/logos";
 import { getMining } from "@/data/mining";
 import { getNetwork } from "@/data/network";
 import { getWarned } from "@/data/warnings";
@@ -17,7 +19,7 @@ const SHOWN = 10;
 const tdWrap = td.replace("whitespace-nowrap", "whitespace-normal");
 
 export default async function NetworkPage() {
-  const [{ generatedAt, readAt, data }, mining, warned] = await Promise.all([getNetwork(), getMining(), getWarned()]);
+  const [{ generatedAt, readAt, data }, mining, warned, logos] = await Promise.all([getNetwork(), getMining(), getWarned(), getLogos()]);
   const names = new Map(mining.data.map((m) => [m.netuid, m.name]));
   const { vitals, gate, crossings, emission, emissionSince, params } = data;
   const first = vitals[0] ?? null;
@@ -52,6 +54,7 @@ export default async function NetworkPage() {
           <li key={m.netuid} className="flex items-baseline justify-between gap-4 border-t border-rule py-4">
             <div className="min-w-0">
               <div>
+                <SubnetLogo netuid={m.netuid} name={names.get(m.netuid)} logo={logos[m.netuid]} />
                 {nameOf(m.netuid)}
                 <WarnDot warning={warned[m.netuid]} />
               </div>
@@ -166,6 +169,7 @@ export default async function NetworkPage() {
                   <tr key={`${r.netuid}-${r.setting}`} className={row}>
                     <td className={`${tdWrap} align-top`}>
                       <div>
+                        {r.netuid === null ? null : <SubnetLogo netuid={r.netuid} name={names.get(r.netuid)} logo={logos[r.netuid]} />}
                         {r.netuid === null ? "Whole network" : (names.get(r.netuid) ?? "unnamed")}
                         {r.netuid === null ? null : <WarnDot warning={warned[r.netuid]} />}
                       </div>
@@ -199,6 +203,7 @@ export default async function NetworkPage() {
               <li key={i} className="border-t border-rule py-4">
                 <div className="flex items-baseline justify-between gap-4">
                   <div>
+                    <SubnetLogo netuid={c.netuid} name={names.get(c.netuid)} logo={logos[c.netuid]} />
                     {nameOf(c.netuid)}
                     <WarnDot warning={warned[c.netuid]} />
                   </div>
