@@ -52,6 +52,11 @@ const change = (v: number) => signedFixed(v, 1, "%");
  */
 export const showsRise = (v: number | null): v is number => v !== null && v > 0 && change(v).startsWith("+");
 const ratio = (v: number) => fixed(v, 2);
+/**
+ * A share over the gate bar. Under 1 the subnet earns no emission, so a
+ * ratio under the bar never reads 1.00: 0.996 is shown as 0.99.
+ */
+const gate = (v: number) => (v < 1 && Number(fixed(v, 2)) >= 1 ? "0.99" : fixed(v, 2));
 const tao = (v: number) => `${num(v, v < 100 ? 1 : 0)} TAO`;
 /** A price in TAO to four significant digits: 0.05804, 0.0001234. */
 export const price = (v: number) => v.toLocaleString("en-GB", { maximumSignificantDigits: 4 });
@@ -91,7 +96,7 @@ export const FIGURES: Figure[] = [
   { key: "gammaSharePct", label: "Emission diverted to another subnet", group: "supply", reason: "sellSupplyReason", source: "provider", text: pct1 },
   { key: "chainBuysPct", label: "Chain buys a day, of the pool", group: "supply", reason: "chainBuysReason", source: "provider", text: pct2 },
   { key: "chainBuysTao", label: "Chain buys a day", group: "supply", reason: "chainBuysReason", source: "provider", text: tao },
-  { key: "gateRatio", label: "Demand share over the gate bar", group: "gate", reason: "gateReason", source: "provider share, chain bar", text: ratio },
+  { key: "gateRatio", label: "Demand share over the gate bar", group: "gate", reason: "gateReason", source: "provider share, chain bar", text: gate },
   { key: "liquidationRatio", label: "Dissolution payout over the price", group: "dereg", reason: "liquidationReason", source: "chain", text: ratio },
   { key: "pruneRank", label: "Prune rank", group: "dereg", reason: "deregReason", source: "provider", text: (v) => num(v) },
   { key: "lockedPct", label: "Locked, of circulating alpha", group: "locks", reason: "lockReason", source: "provider locks, chain supply", text: pct1 },

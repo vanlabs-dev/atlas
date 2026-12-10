@@ -10,8 +10,8 @@
 //
 // The test board is the committed fixture padded to 160 rows, with the worst cases planted in
 // the first rows: a conflicting row, a chain-only row, long and non-Latin names, extreme
-// figures, every absent reason, no name, zero flags, nine flags, and one change entry of every
-// kind. Its pass is 7 hours old, so the page shows the stale label. MOCK_STORE_BOARD picks
+// figures, every absent reason, no name, zero flags, nine flags, a share just under the gate
+// bar, and one change entry of every kind. Its pass is 7 hours old, so the page shows the stale label. MOCK_STORE_BOARD picks
 // another board: `empty` (no subnet, no change) or `one` (one subnet, one change, every count
 // at 1). Test tooling only: nothing in src/ reads this file.
 import { createHash } from "node:crypto";
@@ -78,7 +78,8 @@ export function testBoard(now = Date.now()) {
     liquidationRatio: null, liquidationReason: "input-missing", pruneRank: null, immune: null, deregReason: "input-missing",
   });
   set(7, { name: null, ...Object.fromEntries(flags.map((k) => [k, false])) });
-  set(8, { name: "Nine flags", ...Object.fromEntries(flags.map((k) => [k, true])) });
+  // Just under the gate bar: the figure must read 0.99, never 1.00.
+  set(8, { name: "Nine flags", ...Object.fromEntries(flags.map((k) => [k, true])), gateRatio: 0.9961, gateReason: null });
   ODD_NAMES.forEach((name, i) => set(10 + i, { name }));
   set(9, { name: "Zero", poolTao: 0, change7dPct: 0, change30dPct: 0, drawdownPct: 0, sellSupplyPct: 0, chainBuysPct: 0, gateRatio: 0, gateReason: null, liquidationRatio: 0, lockedPct: 0 });
 

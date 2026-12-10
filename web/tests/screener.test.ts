@@ -222,6 +222,13 @@ test("figures carry their unit and sign", () => {
   assert.equal(figureText(r, "poolTao"), "188,091");
   assert.equal(figureText(r, "alphaPrice"), "0.05802");
   assert.equal(figureText(r, "change7dPct"), "−1.6%");
+  // A subnet under the gate bar never reads 1.00: the figure, the dot and the test agree.
+  assert.equal(figureText({ ...r, gateRatio: 0.9961 }, "gateRatio"), "0.99");
+  assert.equal(figureText({ ...r, gateRatio: 0.994 }, "gateRatio"), "0.99");
+  assert.equal(figureText({ ...r, gateRatio: 1 }, "gateRatio"), "1.00");
+  assert.equal(figureText({ ...r, gateRatio: 1.004 }, "gateRatio"), "1.00");
+  assert.equal(figureText({ ...r, gateRatio: 0.5 }, "gateRatio"), "0.50");
+  assert.equal(figureText({ ...r, liquidationRatio: 0.996 }, "liquidationRatio"), "1.00");
   assert.equal(figureText(r, "change30dPct"), "+12.0%");
   assert.equal(figureText(row({ change7dPct: -0.04 }), "change7dPct"), "0.0%");
   assert.equal(figureText(row({ vsMedian7dPct: 0 }), "vsMedian7dPct"), "0.0");
