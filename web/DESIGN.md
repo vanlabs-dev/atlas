@@ -387,7 +387,9 @@ columns, and a mark under each figure.
   a chip for the shortlist whose test is on, the three views as text
   tabs with the accent line, and "N of M subnets". A toggle that is on
   is an inverted block. A test is a fact of the row, stated in its
-  label; none is a judgement. From 1,280px the tools stick to the top
+  label; none is a judgement. A test reads the figure as the page shows
+  it: +0.04% is shown as 0.0%, so that row is not "up in 7 days", in
+  the filter or in a shortlist. From 1,280px the tools stick to the top
   while the rows scroll; narrower they would take a third of the
   screen, so they scroll away. A search or a set of tests that no
   subnet passes is a sentence with a way back, never an empty table. A

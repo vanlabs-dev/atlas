@@ -111,6 +111,10 @@ test("the filters state their tests, and an absent figure does not pass", () => 
   assert.equal(pass("pool", { poolTao: null }), false);
   assert.equal(pass("up-7d", { change7dPct: 0.1 }), true);
   assert.equal(pass("up-7d", { change7dPct: 0 }), false);
+  // The page shows +0.04% as 0.0%: a row whose figure reads zero is not "up".
+  assert.equal(pass("up-7d", { change7dPct: 0.04985 }), false);
+  assert.equal(pass("up-7d", { change7dPct: 0.05 }), true);
+  assert.equal(pass("up-7d", { change7dPct: -0.3 }), false);
   assert.equal(pass("up-7d", { change7dPct: null }), false);
   const clear = Object.fromEntries(FLAGS.map((f) => [f.key, false]));
   assert.equal(pass("no-flags", clear), true);

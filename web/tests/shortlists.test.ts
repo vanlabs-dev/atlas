@@ -61,6 +61,8 @@ test("each test has its bound", () => {
   assert.equal(turning({}), true);
   assert.equal(turning({ drawdownPct: -49.9 }), false);
   assert.equal(turning({ change7dPct: 0 }), false);
+  assert.equal(turning({ change7dPct: 0.04 }), false, "shown as 0.0%");
+  assert.equal(turning({ change7dPct: 0.05 }), true);
   assert.equal(turning({ poolTao: 999 }), false);
   assert.equal(list("turning").rest(row({ drawdownPct: -61.4 })), "in 7 days, 61% below the high");
 

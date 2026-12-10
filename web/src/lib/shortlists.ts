@@ -6,7 +6,7 @@
 
 import type { ScreenerRow } from "../data/types.ts";
 import { num } from "./format.ts";
-import { FLAGS, POOL_FLOOR_TAO, figure, figureText, flagReading, ordinal, ownerWarning, type FigureKey } from "./screener.ts";
+import { FLAGS, POOL_FLOOR_TAO, figure, figureText, flagReading, ordinal, ownerWarning, showsRise, type FigureKey } from "./screener.ts";
 
 /** The figure a flag tests, named as a figure. */
 const FIGURE_OF_FLAG: Partial<Record<string, string>> = { flagOwnerShare: "Owner share", flagMinerBurn: "Miner burn", flagGamma: "Emission diverted to another subnet" };
@@ -48,7 +48,7 @@ export const SHORTLISTS: Shortlist[] = [
     id: "turning",
     title: "Down hard, turning up",
     test: `At least 50% below the 90-day high, and up over 7 days. ${floor}`,
-    pass: (r) => pool(r) && r.drawdownPct !== null && r.drawdownPct <= -50 && r.change7dPct !== null && r.change7dPct > 0,
+    pass: (r) => pool(r) && r.drawdownPct !== null && r.drawdownPct <= -50 && showsRise(r.change7dPct),
     by: "change7dPct",
     lead: "change7dPct",
     rest: (r) => `in 7 days, ${num(Math.abs(r.drawdownPct ?? 0), 0)}% below the high`,

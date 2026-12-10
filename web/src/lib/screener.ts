@@ -45,6 +45,12 @@ function signedFixed(v: number, digits: number, unit = ""): string {
 const pct2 = (v: number) => `${fixed(v, 2)}%`;
 const pct1 = (v: number) => `${fixed(v, 1)}%`;
 const change = (v: number) => signedFixed(v, 1, "%");
+/**
+ * Whether a change is a rise as the page shows it. +0.04% is shown as
+ * 0.0%, with no sign: a test that says "up" must not pass a row whose
+ * figure reads zero.
+ */
+export const showsRise = (v: number | null): v is number => v !== null && v > 0 && change(v).startsWith("+");
 const ratio = (v: number) => fixed(v, 2);
 const tao = (v: number) => `${num(v, v < 100 ? 1 : 0)} TAO`;
 /** A price in TAO to four significant digits: 0.05804, 0.0001234. */
@@ -462,7 +468,7 @@ export const FILTERS: { id: FilterId; label: string; pass: (row: ScreenerRow) =>
   { id: "no-warning", label: "No warning", pass: (r) => ownerWarning(r) === null },
   { id: "over-gate", label: "Over the gate bar", pass: (r) => r.gateRatio !== null && r.gateRatio >= 1 },
   { id: "pool", label: `Pool ${num(POOL_FLOOR_TAO)} TAO or more`, pass: (r) => r.poolTao !== null && r.poolTao >= POOL_FLOOR_TAO },
-  { id: "up-7d", label: "Up in 7 days", pass: (r) => r.change7dPct !== null && r.change7dPct > 0 },
+  { id: "up-7d", label: "Up in 7 days", pass: (r) => showsRise(r.change7dPct) },
   { id: "no-flags", label: "No flags", pass: (r) => flagCount(r) === 0 },
 ];
 
