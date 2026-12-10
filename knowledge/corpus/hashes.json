@@ -1,12 +1,12 @@
 {
   "origin": "knowledge/corpus/ in vanlabs-dev/atlas (source of truth)",
-  "sync_date": "2026-12-08",
-  "coverage_date": "2026-12-08",
-  "grounded_spec": 499,
+  "sync_date": "2026-12-10",
+  "coverage_date": "2026-12-10",
+  "grounded_spec": 501,
   "files": {
-    "ground-truth.md": "144321a463c2407a63a13d8c6775bb97f7d6323fb3f2fd4a41ca320634b2cab3",
-    "fact-patterns.md": "fbd059929a522b5e12f331aa12f0ee9285a9fdf30ab9cfd1dab608fddbe9ca82",
-    "negative-claim-rules.md": "085550804ea7532110e01bbfd702098ffdd15dbf39fd49626030ab7af79feed8"
+    "ground-truth.md": "5b0cf2c6df64b4b4ea86d124dacbd2859213b425a981791b8431cebf46c3ef9f",
+    "fact-patterns.md": "bbe72f222c14a522a1083fbb20a5cad99b5aece5b58dc1243fb1fecf9bca3f6c",
+    "negative-claim-rules.md": "eecaf1a69f01911a8be28a54ead74133903b7e82c8f882b6d80a460655f34482"
   },
   "note": "sha256 over newline-normalized (LF) bytes; see load_corpus"
 }

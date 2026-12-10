@@ -48,16 +48,31 @@ during apply:
   ingestion are **removed**, not disabled. Their tables and rows stay. The
   `root-rotation` promotion item due 2026-11-04 is void.
 
-## Live chain (2026-12-09)
+## Live chain (2026-12-11)
 
-Finney `spec_version` **499**, transaction version 2 (knob and
-emission-switch read at finalized block 9680403; chain-read probe clean at
-finalized block 9680402). No knob value changed since the 2026-12-04 read:
+Finney `spec_version` **501**, transaction version **3** (knob and
+emission-switch read at finalized block 9694053; chain-read probe clean at
+finalized block 9694052). No knob value changed since the 2026-12-09 read:
 `EmissionBarRank` is explicit at **48** (code default 32),
 `NetworkRateLimit` is **10,800** blocks (1.5 days), `SubnetLimit` is
 explicit at **160** (code default 128). `SubnetEmissionEnabled` holds
-135 keys for 135 subnets with **none off**: root switched netuids 82 and
-110 back on, outside any runtime upgrade. Spec 499 adds
+136 keys for 136 subnets with **none off**. Spec 501 (the 500 changes;
+501 itself adds none) makes coldkey swaps immediate: the coldkey signs
+`swap_coldkey` (call 200, `Any` proxy only, 0.1 TAO key-swap cost) and
+both announce calls return `Deprecated`; earlier announcements still
+execute, dispute or clear, and a coldkey under
+`reset_coldkey_swap_keep_locked` can only send encrypted transactions.
+A coldkey swap into the basket escrow is refused. It adds the `PqKeys`
+pallet: existing accounts and H160s bind post-quantum keys in place,
+root's `EcFrozen` freeze (default off, not read) stops classical-key value
+movement, no proxy type admits the bind calls, and
+`associate_pq_evm_key` (179) links a bound H160 to a hotkey. Crowdloan
+finalization calls cannot be UID registrations
+(`FinalizationCallNotAllowed`). PQ consensus authorities are dormant until
+root activates them. No item Atlas reads changed name, shape or default
+(probe clean); `OwnedHotkeys` and subnet ownership can now move to a new
+coldkey with no announcement delay. None of the new items is read. Spec
+499 adds
 `disassociate_hotkey` (call 178, `Any` proxy only): a coldkey releases a
 hotkey it owns once nothing refers to it (`HotkeyStillInUse` otherwise),
 and a pending child-key change naming the released hotkey is dropped
@@ -80,7 +95,7 @@ only while the receiver holds fewer than 32 deposits and has no coldkey
 swap underway. `move_gamma` cannot put gamma under a looser cap, and a
 hotkey swap tightens such a destination. Coldkey swaps move gamma
 balances and refuse more than 64 deposits on one subnet across both keys
-(at V2 announcement and execution). A gamma precompile sits at `0x0814`;
+(at execution). A gamma precompile sits at `0x0814`;
 `GammaRuntimeApi` is version 3 and `SubnetInfoRuntimeApi` version 4
 (`get_subnet_emission_weights_v2` with gamma shares). A hotkey swap now
 discards the old hotkey's pending hash weight commits instead of moving
@@ -105,8 +120,8 @@ subnet-wide state once, with equal results, and adds an interim weight to
 the block hook. `claim_root_with_hotkey` declares weight sized to the
 validator's fund and admits 258 claim units (was 130), so a fund with rows
 on 256 subnets is claimable; it fails with `RootClaimTooHeavy` when a
-basket buy, a hotkey swap or a coldkey swap into the escrow gave that fund
-a new row earlier in the same transaction (new items `BasketRowsOpenedAt`
+basket buy or a hotkey swap gave that fund a new row earlier in the same
+transaction (new items `BasketRowsOpenedAt`
 and `BasketRowsCountedAt`, not read). A gamma deposit that emission opens
 for a subnet owner has no daily spend cap (it opened paused at 494).
 Spec 495 renamed, removed or reshaped no item Atlas reads (probe clean),
@@ -171,10 +186,10 @@ gets and sets the liquid-alpha consensus mode. Atlas does not read
 Coldkey swaps merge into an already-used destination
 (`ColdKeyAlreadyAssociated` retired). Stake and basket watermarks add up,
 and the destination keeps its own flags, identity and auto-stake settings.
-Proxy grants stay with the old coldkey. `announce_coldkey_swap_v2` (call
-155) checks the cleartext destination before the fee and reserves it during
-the delay (release call 154). Root's `reset_coldkey_swap_keep_locked` (call
-156) clears a swap but keeps the coldkey in a recovery lock. A hotkey can
+Proxy grants stay with the old coldkey. A V2 announcement made before
+announcements closed keeps its destination reservation (release call 154).
+Root's `reset_coldkey_swap_keep_locked` (call 156) clears a swap but keeps
+the coldkey in a recovery lock. A hotkey can
 grant `Validate` (19) or `Weights` (20) proxies for weights, serving and
 commitments, with no value movement. `RealPaysFee` follows up to three
 proxy levels, and fee-free proxy and batch wrappers are validated call by
@@ -194,7 +209,7 @@ no per-subnet TAO weight: the multiplier and spec 480's `SubnetTaoWeight`
 were dropped before 481 shipped. The legacy owner-cut setters return
 `Deprecated`; `SubnetOwnerCut` and `OwnerCutEnabled` stay in metadata but
 drive no emission. Atlas does not read the vectors.
-`SubnetEmissionEnabled` off for **no netuid** (135 of 135 on). Emission bar
+`SubnetEmissionEnabled` off for **no netuid** (136 of 136 on). Emission bar
 is rank-pinned (N explicit at 48, code default 32; q 0.75 explicit and
 inert; h unset, default 3). `set_root_weights` is retired (`Weights[ROOT]` cleared, the
 curation switch removed). `BasketTradingEnabled` is **true** (explicit).
@@ -225,10 +240,10 @@ leaves a delegator's stake on the old hotkey when it cannot follow without
 growing that list (`HotkeySwapStakeRetained`, root credits in
 `HotkeySwapBasketCredits`). EIP-7702 authorization lists are capped at 255
 entries before signature recovery, and EVM nonces survive balance-account
-reaping (`EVM.AccountNonces`). Registration rules at block 9680403:
+reaping (`EVM.AccountNonces`). Registration rules at block 9694053:
 immunity 432,000, lock reduction 28,800, rate limit 10,800, all explicit.
 Still open: `livedata/config.json` describes `SubnetLimit` as "still 128
-at spec 494"; the default is unchanged at 499, but the text needs a
+at spec 494"; the default is unchanged at 501, but the text needs a
 `livedata/` edit. Also still open: the mining screen's miner share
 (`fleet/atlas_fleet_mining.py`) still comes from `SubnetOwnerCut` and
 `OwnerCutEnabled`. That is correct only for subnets still on their seeded

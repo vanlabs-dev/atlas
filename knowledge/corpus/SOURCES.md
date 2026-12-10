@@ -6,14 +6,96 @@ The three grounding files Atlas retrieves from. Machine-readable hashes in
 | field | value |
 |---|---|
 | Source of truth | this directory, `knowledge/corpus/` in `vanlabs-dev/atlas` (the IntoOps copy is closed and never synced from) |
-| Sync date | 2026-12-09 |
-| Coverage date | 2026-12-09 |
-| Grounded at | Finney `spec_version` **499** |
+| Sync date | 2026-12-11 |
+| Coverage date | 2026-12-11 |
+| Grounded at | Finney `spec_version` **501** |
 | Files | `ground-truth.md`, `fact-patterns.md`, `negative-claim-rules.md` |
 
 ## Live facts this snapshot states
 
-Verified 2026-12-09 against Finney RPC by the runtime upgrade job:
+Verified 2026-12-11 against Finney RPC by the runtime upgrade job:
+
+- Spec **501** (transaction version **3**). Knobs and the emission-switch
+  map read together at finalized block 9694053
+  (`0x929f02942b3d96412dc3e9411c8e20df327a4e0da86f306ba50e90b62a5d3068`).
+  Chain-read probe clean at finalized block 9694052
+  (`0xb937dbdb4ce01617f89bc3456c47b3a2c03c71a5ce3e01460018f25017486d5c`;
+  no failures: every item Atlas reads keeps its name, shape and default).
+  Source: the subtensor `v501` tag (`5e9fae3aadde`, `runtime/src/lib.rs`
+  `spec_version: 501`, `transaction_version: 3`); `spec-501.diff` runs
+  from the 499 release through the 500 release (`d48bfc089` bumps
+  `spec_version` to 500) to the 501 release. Finney moved from 499 to 501.
+  The 501 release notes list no new calls, migrations or parameter changes
+  relative to 500, so the chain changes below are the 500 changes.
+- Knob values: none changed since the 2026-12-09 read. `EmissionBarRank`
+  **48** (explicit; code default 32), `EmissionBarQuantile` 0.75 explicit
+  and inert, `EmissionGateExponent` unset (default 3),
+  `BasketConcentrationCap` 7865, `BasketTradingEnabled` true,
+  `MaturityRate` 311622 (explicit), `UnlockRate` unset,
+  `PendingChildKeyCooldown` 7200, `StakeThreshold` 1000 TAO, `CKBurn` 0,
+  `NetworkImmunityPeriod` 432000, `NetworkLockReductionInterval` 28800,
+  `NetworkRateLimit` 10800, `SubnetLimit` **160** (all explicit; the
+  `SubnetLimit` code default is still 128 at spec 501); `MaxChildkeyTake`,
+  `MinChildkeyTake`, `TxChildkeyTakeRateLimit`,
+  `CommitRevealWeightsVersion` and the three claim dust floors unset.
+- `SubnetEmissionEnabled`: **136 keys for 136 subnets, none off** (one new
+  subnet since the 2026-12-09 read, 24 of 160 slots free).
+- Spec 501 shipped (as the 500 changes):
+  - Immediate coldkey swaps: `swap_coldkey(destination_coldkey)` at call
+    index **200** is signed by the coldkey itself, charges the 0.1 TAO
+    key-swap cost (`SubtensorInitialKeySwapCost`) and runs at once
+    (`NewColdKeyIsSameWithOld` for a self-swap; EVM neuron precompile
+    `swapColdkey(bytes32)`; only `Any` proxies). Index 71 (the root-only
+    two-key form) is reserved. The fee refund follows the balance to the
+    new coldkey. `announce_coldkey_swap` (125) and
+    `announce_coldkey_swap_v2` (155) return `Deprecated`; earlier
+    announcements still execute, dispute and clear, and their reservations
+    run out as before. After `reset_coldkey_swap_keep_locked` the coldkey
+    can only send `submit_encrypted` and remove its proxy announcements.
+  - A coldkey swap into the basket escrow is refused
+    (`CannotUseSystemAccount`), so `BasketRowsOpenedAt` is now written only
+    by basket buys and hotkey swaps.
+  - Hotkey swaps check the hotkey-owner policy on the old hotkey as well as
+    the new one.
+  - Post-quantum bindings (`PqKeys`, pallet index 34): existing Sr25519,
+    Ed25519, Ledger and H160 accounts bind ML-DSA-65, SLH-DSA-SHAKE-128s or
+    ML-DSA-44 keys, or algorithm-tagged commitments including P-384 rolling
+    keys, in place, by classical proof or unsigned RISC Zero seed proofs
+    (at most 4 per block). Root `set_ec_frozen` (`EcFrozen`, default off)
+    freezes classical-key value movement; root `governance_recover` and
+    `bind_sudo_pq_key`. No proxy type, `Any` included, admits the permanent
+    bind calls; the other `PqKeys` calls are `Any`-only. New call
+    `associate_pq_evm_key` (179). Classical limit-order signatures and
+    derivative dispatch honour the binding policy.
+  - Crowdloans: `FinalizationCallNotAllowed` refuses `register`,
+    `burned_register` and `register_limit` as (or inside) a stored
+    finalization call, and refuses them when dispatched during
+    finalization; permanent PQ bind calls are refused too.
+  - PQ consensus authorities: AdminUtils `register_pq_authority`,
+    `activate_pq_consensus` and related root calls, dormant until root
+    registers and activates them; MEV-shield keys refresh after an
+    unscheduled Aura rotation.
+- Not live at 501 / not stated: whether `EcFrozen` is set, any binding,
+  and any PQ authority activation (none read). Seed-proof migration into a
+  rotating hashed wallet opens only while `EcFrozen` is set.
+- Off chain in the diff: Python SDK 11.3.10 / 11.3.11 and
+  `bittensor-core` 0.1.17 / 0.1.18 (PQ wallet and EVM commands, a default
+  5% `--max-burn` ceiling sending burned registration as `register_limit`),
+  the PQ migration prover tooling, node keystore and PQ GRANDPA codec
+  handling, release tooling, docs and CI.
+- Not read, so not stated as live: `EcFrozen`, `PqKeyOf`, `PqKeyOfH160`,
+  `PqCommitmentOf`, `MigratedAccounts`, `ColdkeySwapAnnouncements`,
+  `ColdkeySwapDestinationReservations`.
+- Items Atlas reads whose meaning changed in a way the probe cannot see:
+  `OwnedHotkeys` (and the subnet-owner coldkey) can now move to a new
+  coldkey in the same block the coldkey signs `swap_coldkey`, with no
+  announcement delay beforehand. The item's meaning is unchanged; only a
+  reader that relied on the delay as advance warning is affected. The 495
+  note below still applies.
+
+Verified 2026-12-09 against Finney RPC by the runtime upgrade job. The
+knob values above supersede this read (none changed); its mechanics are
+still live at 501 except where the 501 section above replaces them:
 
 - Spec **499** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9680403
@@ -97,7 +179,7 @@ Verified 2026-12-09 against Finney RPC by the runtime upgrade job:
 
 Verified 2026-12-04 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 499:
+still live at 501 except where the 501 section above replaces them:
 
 - Spec **498** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9647494
@@ -178,7 +260,7 @@ still live at 499:
 
 Verified 2026-11-26 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 499:
+still live at 501:
 
 - Spec **497** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9587117
@@ -235,7 +317,7 @@ still live at 499:
 
 Verified 2026-11-25 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 499 except where the 498 and 499 sections above replace them:
+still live at 501 except where the 498, 499 and 501 sections above replace them:
 
 - Spec **495** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9578564
@@ -311,7 +393,7 @@ still live at 499 except where the 498 and 499 sections above replace them:
 
 Verified 2026-11-24 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-499 except where the 495, 498 and 499 sections above replace them:
+501 except where the 495, 498, 499 and 501 sections above replace them:
 
 - Spec **494** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9573918
@@ -424,7 +506,7 @@ knob values above supersede this read; its mechanics are still live at
 
 Verified 2026-11-11 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-499 except where the 494, 495, 498 and 499 sections above replace them:
+501 except where the 494, 495, 498, 499 and 501 sections above replace them:
 
 - Spec **490**. Knobs and the emission-switch map read together at
   finalized block 9478248
@@ -484,7 +566,7 @@ knob values above supersede this read; its mechanics are still live at
 
 Verified 2026-11-07 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-499 except where the 490, 494, 495, 498 and 499 sections above replace them:
+501 except where the 490, 494, 495, 498, 499 and 501 sections above replace them:
 
 - Spec **488**. Knobs and the emission-switch map read together at
   finalized block 9451247
@@ -577,8 +659,8 @@ Verified 2026-11-05 against Finney RPC, workstation reads (audit WP13):
 
 Verified 2026-10-27 against Finney RPC (`https://entrypoint-finney.opentensor.ai`).
 The knob values above supersede this read; the mechanics below are still
-live at 499 (the 488, 490, 494, 495, 497, 498 and 499 diffs leave them as stated
-unless noted above):
+live at 501 (the 488, 490, 494, 495, 497, 498, 499 and 501 diffs leave them as
+stated unless noted above):
 
 - Spec **486**. Knobs, emission-switch map, dust-floor storage and the
   subnet registration rules read together at finalized block 9369802
@@ -642,22 +724,24 @@ unless noted above):
     lock mode on a V2-announced swap (494), and work above one call (256 hotkeys across both
     lists, 1,024 positions, 128 destination lock rows, 32 owned queued
     registrations, a 256-entry registration queue).
-  - `announce_coldkey_swap_v2` (call 155, EVM `announceColdkeySwapV2`)
-    checks the cleartext destination before the fee and reserves it
+  - New announcements closed at 501 (both announce calls return
+    `Deprecated`; `swap_coldkey`, call 200, swaps at once). For
+    announcements made before that, the 483 rules below still apply:
+    `announce_coldkey_swap_v2` (call 155, EVM `announceColdkeySwapV2`)
+    checked the cleartext destination before the fee and reserved it
     (`ColdkeySwapDestinationReservations` / `ColdkeySwapReservedDestination`)
     against hotkey registration, hotkey swaps onto it, cross-coldkey stake
     and lock transfers, and other announcements
     (`ColdkeySwapDestinationReserved`). The reservation ends at execute,
     clear, reset, destination release
     (`release_own_coldkey_swap_destination_reservation`, call 154), or at
-    the execution block plus `ColdkeySwapReannouncementDelay`. Every V2
-    call pays the key-swap cost. The legacy hash announce (call 125) stays
-    and neither checks nor reserves. A failed `swap_coldkey_announced` keeps
-    its announcement.
+    the execution block plus `ColdkeySwapReannouncementDelay`. A failed
+    `swap_coldkey_announced` keeps its announcement.
   - Root `reset_coldkey_swap_keep_locked` (call 156) clears the
-    announcement and dispute but keeps the coldkey restricted to announce,
-    dispute, execute and `submit_encrypted` (`ColdkeySwapDisputes` = 0).
-    A swap to another coldkey or a full `reset_coldkey_swap` releases it.
+    announcement and dispute but keeps the coldkey restricted
+    (`ColdkeySwapDisputes` = 0); since 501 it can only send
+    `submit_encrypted` and remove its proxy announcements. A full
+    `reset_coldkey_swap` or a root `sudo_as` swap releases it.
   - Proxy types `Validate` (19: weights, serving, `associate_evm_key`,
     `Commitments.set_commitment`) and `Weights` (20: weights calls only),
     granted by the hotkey (#3194). Neither admits value movement or
@@ -693,8 +777,8 @@ unless noted above):
   - Resolved outside the corpus: `livedata/atlas_live.py`
     `SUBNET_PARAM_DEFAULTS` now records an absent `SubnetEmissionEnabled`
     key as `true`, matching the runtime's `DefaultTrue` (unchanged at
-    499). Every live subnet has an explicit key (135 of 135 at finalized
-    block 9680403).
+    501). Every live subnet has an explicit key (136 of 136 at finalized
+    block 9694053).
 - Carried from spec 482 and still live (not touched by the 483, 484 or
   486 diffs):
   - Yuma miner payouts apportion the accumulated miner budget in full by
@@ -819,14 +903,14 @@ unless noted above):
   the TAO paid; EIP-2537 BLS12-381 precompiles at `0x0b` to `0x11`;
   `StakingHotkeys` entries are kept until a pair's last alpha key and
   basket watermark are gone (`migrate_cleanup_staking_hotkeys_v3`).
-- `SubnetLimit` is **160** (explicit) at finalized block 9680403; root
+- `SubnetLimit` is **160** (explicit) at finalized block 9694053; root
   set it from 128 by sudo at block 9570424 (2026-11-23), and the code
   default is 128.
 - Emission bar is **rank-pinned**: `EmissionBarRank` explicit at **48**
   (code default 32), `EmissionBarQuantile` 0.75 explicit and inert,
-  `EmissionGateExponent` unset (default 3), at finalized block 9680403.
-- `SubnetEmissionEnabled` is live. 135 keys for 135 subnets at finalized
-  block 9680403; **none off** (82, 103 and 110 all on).
+  `EmissionGateExponent` unset (default 3), at finalized block 9694053.
+- `SubnetEmissionEnabled` is live. 136 keys for 136 subnets at finalized
+  block 9694053; **none off** (82, 103 and 110 all on).
 - `set_root_weights` is **retired** (`migrate_remove_root_weights`, spec
   469): `Weights[ROOT]` cleared, `RootWeightSettingEnabled` and
   `RootWeightsCap` removed. Dividends accumulate in place.
@@ -848,7 +932,7 @@ unless noted above):
   items are gone from metadata (`migrate_alpha_v2_and_unstake_dust_v1`);
   stake shares live in `AlphaV2` / `TotalHotkeySharesV2`, the only items
   the runtime reads since 490.
-- Subnet registration rules at finalized block 9680403:
+- Subnet registration rules at finalized block 9694053:
   `NetworkImmunityPeriod` **432,000** (60 days),
   `NetworkLockReductionInterval` **28,800** (4 days), `NetworkRateLimit`
   **10,800** (1.5 days), all explicit. Root set the first two on
@@ -859,20 +943,21 @@ unless noted above):
   2026-11-24 reads. `NetworkMinLockCost` (1 TAO) and
   `NetworkLastLockCost` (884.38 TAO) are not in the knob read; those values
   are from a one-off read at finalized block 9,278,789 on 2026-10-14.
-- Claim dust floors are unset on chain at finalized block 9680403. Code
+- Claim dust floors are unset on chain at finalized block 9694053. Code
   defaults apply: row floor min(1 TAO, 10 bps of anchored NAV); slice
   floor 0.0001 TAO. Cash-first claims are not live.
 
 [../supersession-markers.json](../supersession-markers.json) is empty,
-reviewed at the spec 499 re-sync. One corpus claim went stale: the
-emission-switch off set (SN82 and SN110 off; the 9680403 read has none
-off). Three more needed completing or narrowing: what happens to a
-removed gamma target's accrued pending emission (499 returns its part to
-miners), who may sign `set_mech_weight_delegate` (now direct or `Any`
-only) and the stored `Emission` behind UID pruning. This re-sync rewrote each claim in place
-and added the new `disassociate_hotkey` facts, so no stale unit remains
-and no marker is needed. Add a marker if a corpus claim goes stale before
-the next re-sync.
+reviewed at the spec 501 re-sync. Corpus claims that went stale: the V2
+cleartext announcement as the way to swap a coldkey (announcements are
+closed; `swap_coldkey` swaps at once), the recovery-lock coldkey being
+able to announce again, a coldkey swap into the basket escrow as a way to
+open a fund row, and the `TooManyGammaDeposits` check at announcement.
+Two more needed completing: crowdloan finalization calls (UID
+registration and PQ bind calls refused) and `Any` proxies (PQ bind calls
+excluded). This re-sync rewrote each claim in place and added the new
+`PqKeys` facts, so no stale unit remains and no marker is needed. Add a
+marker if a corpus claim goes stale before the next re-sync.
 
 ## Re-sync procedure
 

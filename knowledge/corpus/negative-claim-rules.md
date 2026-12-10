@@ -195,10 +195,18 @@ the protocol respecting the delegator's list, not a failure by the team.
 A coldkey swap can merge into a coldkey that is already in use, so an
 owner's or validator's positions can move onto a key that already held
 stake. Do not describe that as funds being "mixed", "hijacked" or
-"consolidated suspiciously" without other evidence. A coldkey that root
-reset while keeping it locked can only announce, dispute, execute a swap
-or send encrypted transactions. That is a recovery lock, not a sign the
-team lost control.
+"consolidated suspiciously" without other evidence. A coldkey swap now
+runs at once when the coldkey signs `swap_coldkey`, with no announcement
+or waiting period, so a team's coldkey changing without prior notice on
+chain is not by itself evidence of a compromise. A coldkey that root
+reset while keeping it locked can only send encrypted transactions and
+remove its own proxy announcements until root fully resets it. That is a
+recovery lock, not a sign the team lost control.
+
+A post-quantum binding (`PqKeys`) leaves the account's address unchanged.
+An account that now signs with a post-quantum key, or a classical-key
+freeze set by root, is a security measure, not a change of control. Do
+not state that classical keys are frozen without a chain read.
 
 A validator can let an operator submit weights through a `Weights` or
 `Validate` proxy granted by its hotkey, or by naming one weight delegate
