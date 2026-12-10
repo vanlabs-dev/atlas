@@ -8,23 +8,12 @@ meta:
   subtensor_commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
   newest_tag: "v501"
   newest_tag_live: true
-  last_updated: "2026-12-10T20:54:24Z"
-  content_changed: "2026-12-10T20:54:24Z"
-  content_hash: "8f248c3790d757e5bf4cb76407f0ce28628bd1129974342cfad8d351cfb5a925"
+  last_updated: "2026-12-10T21:53:49Z"
+  content_changed: "2026-12-10T21:53:49Z"
+  content_hash: "edb53c3bb4657b01418a214bcd0ef8543aa7578710f9d208df20fe8ebf66ff90"
   pending_on_main: []
   verified_through: null
-  queued_items:
-    hyperparameters:
-      - "AuthorityAccount"
-      - "PendingAuraAccounts"
-      - "PendingGrandpaRotation"
-      - "PqAuraFromSlot"
-      - "PqGrandpaFromSetId"
-      - "PqPreviousActivation"
-      - "associate_pq_evm_key"
-      - "remove_pq_authority"
-      - "schedule_legacy_grandpa_change"
-      - "swap_legacy_authorities"
+  queued_items: {}
   changelog:
     - "spec 501 live 2026-12-10 (from 499): 17 PRs: #3423 #3429 #3415 #3428 #3426 #3427 (+11 more)"
     - "spec 499 live 2026-12-08 (from 498): 11 PRs: #3381 #3395 #3383 #3393 #3392 #3388 (+5 more)"
@@ -1371,33 +1360,33 @@ claims:
     review: null
   - id: "hyperparameters-001"
     section: "hyperparameters"
-    statement: "`Tempo` defaults to `INITIAL_SUBNET_TEMPO` = `prod_or_fast!(360, 10)`, so 360 blocks on mainnet."
+    statement: "`Tempo` defaults to `INITIAL_SUBNET_TEMPO` = `prod_or_fast!(360, 10)`."
     evidence:
       - path: "runtime/src/lib.rs"
-        lines: "996-1101"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1059-1164"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "1298-1302"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1324-1328"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
         pr: 2144
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2664-2667"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
-        pr: 2867
+        lines: "2690-2698"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "8ab26eb5e7a67f20b46c2f11c5a18771968a5c99"
+        pr: 2906
     live_since_spec: 488
     status: "live"
-    last_verified: "2026-12-08T22:51:46Z"
+    last_verified: "2026-12-10T21:49:46Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
     item: "Tempo"
@@ -1408,24 +1397,24 @@ claims:
     statement: "`CommitRevealWeightsEnabled` defaults to true on every subnet."
     evidence:
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "1530-1534"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1556-1560"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
         pr: 2144
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2997-3000"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
-        pr: 2867
-    live_since_spec: 429
+        lines: "3024-3026"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
+        pr: 2144
+    live_since_spec: 361
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T22:51:53Z"
+    last_verified: "2026-12-10T21:48:30Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "CommitRevealWeightsEnabled"
     default: "true"
@@ -1435,24 +1424,25 @@ claims:
     statement: "`WeightsSetRateLimit` defaults to 100 blocks per subnet; the value is hardcoded in the pallet, not set in runtime config."
     evidence:
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "1304-1308"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1330-1334"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
         pr: 2144
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2967-2970"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
-        pr: 2867
-    live_since_spec: 429
+        lines: "2994-2996"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "c19138464045b321881d576eca6f5205fe8d52a8"
+        pr: 1740
+    live_since_spec: 361
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T22:52:01Z"
+    last_verified: "2026-12-10T21:48:44Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+      - "runtime/src/lib.rs"
+    stale: false
     review: null
     item: "WeightsSetRateLimit"
     default: "100"
@@ -1462,33 +1452,33 @@ claims:
     statement: "The runtime's initial immunity period is 4096 blocks, but `init_new_network` sets 5000 on each new subnet."
     evidence:
       - path: "runtime/src/lib.rs"
-        lines: "1020-1106"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
-        pr: 3294
+        lines: "1083-1083"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "3ff2d5a761f04489da298eb4114f63a91f01da0d"
+        pr: 44
       - path: "pallets/subtensor/src/subnets/subnet.rs"
-        lines: "541-574"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "542-574"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "1f958113af444b772b3a0da4d53fc86adf5ad719"
         pr: 3101
       - path: "pallets/subtensor/src/utils/misc.rs"
         lines: "572-575"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "c19138464045b321881d576eca6f5205fe8d52a8"
         pr: 1740
-    live_since_spec: 488
+    live_since_spec: 484
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T22:52:50Z"
+    last_verified: "2026-12-10T21:49:03Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "pallets/subtensor/src/utils/misc.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "ImmunityPeriod"
     default: "4096"
@@ -1498,31 +1488,31 @@ claims:
     statement: "`MaxAllowedUids` defaults to 256 per subnet."
     evidence:
       - path: "runtime/src/lib.rs"
-        lines: "1008-1092"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1071-1155"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "1346-1350"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1372-1376"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
         pr: 2144
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2906-2909"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
-        pr: 2867
+        lines: "2933-2935"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
+        pr: 2144
     live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T22:52:08Z"
+    last_verified: "2026-12-10T21:50:02Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "MaxAllowedUids"
     default: "256"
@@ -1532,33 +1522,33 @@ claims:
     statement: "The runtime's initial maximum allowed validators is 128, but `init_new_network` requests 64 for each new subnet."
     evidence:
       - path: "runtime/src/lib.rs"
-        lines: "1014-1110"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
-        pr: 3294
+        lines: "1077-1077"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "45df60f5d5915e245d814301ebb48e83cfab1d96"
+        pr: 58
       - path: "pallets/subtensor/src/subnets/subnet.rs"
-        lines: "541-574"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "542-574"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "1f958113af444b772b3a0da4d53fc86adf5ad719"
         pr: 3101
       - path: "pallets/subtensor/src/utils/misc.rs"
         lines: "734-745"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "b9f08080e1f3814a9d75817979d525f4e7f825ca"
         pr: 3206
-    live_since_spec: 488
+    live_since_spec: 484
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T22:52:51Z"
+    last_verified: "2026-12-10T21:49:15Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "pallets/subtensor/src/utils/misc.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "MaxAllowedValidators"
     default: "128"
@@ -1568,31 +1558,31 @@ claims:
     statement: "`MaxDelegateTake` defaults to 11_796 (18%) and `MinDelegateTake` defaults to 0."
     evidence:
       - path: "runtime/src/lib.rs"
-        lines: "1027-1113"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1090-1176"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "1011-1027"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1037-1053"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "1812-1818"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1838-1844"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
     live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T22:52:11Z"
+    last_verified: "2026-12-10T21:50:04Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "MaxDelegateTake"
     default: "11796"
@@ -1602,31 +1592,31 @@ claims:
     statement: "`MinBurn` defaults to 500_000 RAO and `MaxBurn` defaults to 100_000_000_000."
     evidence:
       - path: "runtime/src/lib.rs"
-        lines: "1036-1121"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1100-1184"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "1130-1140"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1156-1166"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8f6eb19b16cf6e2da6c5ce2f680371933b0ff3d4"
         pr: 2417
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "3010-3018"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "3036-3044"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
     live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T22:52:18Z"
+    last_verified: "2026-12-10T21:50:12Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "MinBurn"
     default: "500000"
@@ -1636,31 +1626,31 @@ claims:
     statement: "`Kappa` defaults to 32_767 (0.5 of 65535) per subnet."
     evidence:
       - path: "runtime/src/lib.rs"
-        lines: "1007-1090"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1070-1153"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "1334-1338"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1360-1364"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
         pr: 2144
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2882-2884"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "2908-2910"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
     live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T22:52:25Z"
+    last_verified: "2026-12-10T21:50:20Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "Kappa"
     default: "32767"
@@ -1670,24 +1660,24 @@ claims:
     statement: "`LiquidAlphaOn` defaults to false; `AlphaValues` default to (45875, 58982)."
     evidence:
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "1542-1558"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1568-1584"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "3074-3087"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "3100-3113"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
     live_since_spec: 429
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T22:52:27Z"
+    last_verified: "2026-12-10T21:49:17Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "LiquidAlphaOn"
     default: "false"
@@ -1697,31 +1687,31 @@ claims:
     statement: "`NetworkRateLimit` (blocks between subnet registrations) defaults to 7200, or 0 in `pow-faucet` builds."
     evidence:
       - path: "runtime/src/lib.rs"
-        lines: "1059-1139"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1122-1202"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "1238-1245"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1264-1271"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
         pr: 2144
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2629-2631"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "2655-2657"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
         pr: 2144
     live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T22:52:40Z"
+    last_verified: "2026-12-10T21:50:33Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "NetworkRateLimit"
     default: "7200"
@@ -1731,61 +1721,57 @@ claims:
     statement: "The runtime's initial minimum allowed weights is 1024, but `init_new_network` sets 1 on each new subnet."
     evidence:
       - path: "runtime/src/lib.rs"
-        lines: "1010-1097"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
-        pr: 3294
+        lines: "1073-1073"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "3ff2d5a761f04489da298eb4114f63a91f01da0d"
+        pr: 44
       - path: "pallets/subtensor/src/subnets/subnet.rs"
-        lines: "541-574"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "542-574"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "1f958113af444b772b3a0da4d53fc86adf5ad719"
         pr: 3101
       - path: "pallets/subtensor/src/utils/misc.rs"
         lines: "587-590"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "c19138464045b321881d576eca6f5205fe8d52a8"
         pr: 1740
-    live_since_spec: 488
+    live_since_spec: 484
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T22:52:59Z"
+    last_verified: "2026-12-10T21:49:36Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "pallets/subtensor/src/utils/misc.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "MinAllowedWeights"
     default: "1024"
     live_value: "1 on all 136 subnets"
   - id: "safety-001"
     section: "safety"
-    statement: "`announce_coldkey_swap` and `announce_coldkey_swap_v2` set the swap's `when` to now plus `ColdkeySwapAnnouncementDelay`; `swap_coldkey_announced` before `when` fails `ColdkeySwapTooEarly`."
+    statement: "New coldkey swap announcements no longer apply; now `announce_coldkey_swap` and `announce_coldkey_swap_v2` fail `Deprecated`, and an existing announcement runs via `swap_coldkey_announced` only once `now >= when`, else `ColdkeySwapTooEarly`."
     evidence:
       - path: "pallets/subtensor/src/macros/dispatches.rs"
-        lines: "2453-2547"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "541a50d38764acdce23578bd8ba54f80156ffb2a"
-        pr: 3333
-      - path: "pallets/subtensor/src/macros/dispatches.rs"
-        lines: "2559-2600"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "541a50d38764acdce23578bd8ba54f80156ffb2a"
-        pr: 3333
-    live_since_spec: 492
-    status: "live"
-    last_verified: "2026-12-08T23:46:37Z"
+        lines: "2454-2535"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "2b97c11ed436a8a18eed2c9ac094d018c143f6a2"
+        pr: 3405
+    live_since_spec: 500
+    status: "deprecated"
+    last_verified: "2026-12-10T21:52:08Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
+    deprecated_since_spec: 500
+    deprecated_since_floor: false
   - id: "safety-002"
     section: "safety"
     statement: "While an announcement exists, `CheckColdkeySwap` rejects the coldkey's calls with `ColdkeySwapAnnounced` (stake, transfers, weights) except announce, `swap_coldkey_announced`, `dispute_coldkey_swap`, `submit_encrypted`, `clear_coldkey_swap_announcement`."
@@ -1799,72 +1785,72 @@ claims:
     last_verified: null
     watched_paths:
       - "pallets/subtensor/src/guards/check_coldkey_swap.rs"
-    stale: true
+    stale: false
     review:
-      reason: "critic: The exception list leaves out the proxy pallet's `remove_announcement`, which `check` always allows, including while disputed, so the stated set of allowed calls is incomplete."
-      proposed: "While an announcement is pending, `CheckColdkeySwap` fails the coldkey's calls with `ColdkeySwapAnnounced`, except the announce, swap, dispute, clear and reservation-release calls and `submit_encrypted`; once disputed, nearly all fail `ColdkeySwapDisputed`."
+      reason: "after one citation retry: critic: The statement leaves out conditions that change the result: a coldkey whose dispute block is nonzero fails with `ColdkeySwapDisputed`, not `ColdkeySwapAnnounced`, and `clear_coldkey_swap_announcement` and reservation release are allowed only when no dispute entry ex"
+      proposed: "`CheckColdkeySwap` fails an announced coldkey's calls with `ColdkeySwapAnnounced` except `swap_coldkey_announced`, `dispute_coldkey_swap`, `submit_encrypted`, `remove_announcement`, `clear_coldkey_swap_announcement`, announce and reservation release."
       proposed_evidence:
         - path: "pallets/subtensor/src/guards/check_coldkey_swap.rs"
-          lines: "12-82"
-          ref: "v497"
-          commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-      at: "2026-11-26T23:35:56Z"
+          lines: "32-82"
+          ref: "v501"
+          commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+      at: "2026-12-10T21:52:10Z"
   - id: "safety-006"
     section: "safety"
-    statement: "`clear_coldkey_swap_announcement` fails `ColdkeySwapClearTooEarly` before `when` plus `ColdkeySwapReannouncementDelay`, so a victim cannot cancel a fresh malicious announcement but can call `dispute_coldkey_swap`."
+    statement: "`clear_coldkey_swap_announcement` fails `ColdkeySwapClearTooEarly` before `when` plus `ColdkeySwapReannouncementDelay`, and `CheckColdkeySwap` blocks it once the swap is disputed."
     evidence:
       - path: "pallets/subtensor/src/macros/dispatches.rs"
-        lines: "2803-2830"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "2737-2764"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "541a50d38764acdce23578bd8ba54f80156ffb2a"
         pr: 3333
-      - path: "pallets/subtensor/src/macros/dispatches.rs"
-        lines: "2632-2659"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "7ebf2a2023c96b71b8c05cf36a318366be03963a"
-        pr: 3239
+      - path: "pallets/subtensor/src/guards/check_coldkey_swap.rs"
+        lines: "32-82"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "be3a11b1a5300bb58d6fbad3c629e4a926bb2f44"
+        pr: 3327
     live_since_spec: 492
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T23:46:37Z"
+    last_verified: "2026-12-10T21:52:08Z"
     watched_paths:
       - "pallets/subtensor/src/guards/check_coldkey_swap.rs"
       - "pallets/subtensor/src/macros/dispatches.rs"
-    stale: true
+    stale: false
     review: null
   - id: "safety-007"
     section: "safety"
-    statement: "A single-subnet hotkey swap, when `LastHotkeySwapOnNetuid` holds a nonzero block for that subnet and coldkey, fails `HotKeySwapOnSubnetIntervalNotPassed` until over `HotkeySwapOnSubnetInterval` (`24 * 60 * 60 / 12` blocks) after that stored block."
+    statement: "A single-subnet hotkey swap, when `LastHotkeySwapOnNetuid` holds a nonzero block for that subnet and coldkey, fails `HotKeySwapOnSubnetIntervalNotPassed` until over `HotkeySwapOnSubnetInterval` (`24 * 60 * 60 / 12` blocks in production builds) after that stored block."
     evidence:
       - path: "pallets/subtensor/src/swap/swap_hotkey.rs"
-        lines: "457-468"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "459-468"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "c0f954e3ff82b0950d9e88f0a4a0f1d4f8dc249c"
         pr: 2960
       - path: "pallets/subtensor/src/swap/swap_hotkey.rs"
-        lines: "764-790"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
-        pr: 3294
+        lines: "775-790"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "fbbbd6185f1d3836ab2dd9d2f66929e08807c072"
+        pr: 3397
       - path: "runtime/src/lib.rs"
-        lines: "1073-1154"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1136-1217"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
-    live_since_spec: 488
+    live_since_spec: 500
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T23:46:38Z"
+    last_verified: "2026-12-10T21:52:10Z"
     watched_paths:
       - "pallets/subtensor/src/swap/hotkey_lineage.rs"
       - "pallets/subtensor/src/swap/swap_hotkey.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "traps-002"
     section: "traps"
@@ -1872,31 +1858,31 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
         lines: "8-39"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "2a0a9d5bcd92a5df8997bfb63a364df250c52e82"
         pr: 3155
       - path: "runtime/src/lib.rs"
-        lines: "1833-1841"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "2093-2101"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "2a0a9d5bcd92a5df8997bfb63a364df250c52e82"
         pr: 3155
       - path: "pallets/subtensor/src/macros/dispatches.rs"
-        lines: "2353-2400"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "2376-2423"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
     live_since_spec: 488
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-12-08T23:48:23Z"
+    last_verified: "2026-12-10T21:53:34Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
       - "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 461
     deprecated_since_floor: false
@@ -1906,36 +1892,36 @@ claims:
     statement: "`SubnetOwnerCut` and `OwnerCutEnabled` no longer set the owner's emission, and their setters return `Error::Deprecated`; now the owner share is slot 2 of the per-subnet `SubnetEmissionWeights` vector, and zero disables it."
     evidence:
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2583-2621"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "2609-2647"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "e1f25e4ae38c71d8f0181ca09ecc6d3c332b081a"
         pr: 3364
       - path: "pallets/admin-utils/src/lib.rs"
-        lines: "1235-1245"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1755-1765"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "9ed2122cb802510c87a64ef8243be2d64ac81db2"
         pr: 3264
       - path: "pallets/admin-utils/src/lib.rs"
-        lines: "2589-2601"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "3180-3192"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "9ed2122cb802510c87a64ef8243be2d64ac81db2"
         pr: 3264
     live_since_spec: 498
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-12-08T23:48:24Z"
+    last_verified: "2026-12-10T21:53:35Z"
     watched_paths:
       - "pallets/admin-utils/src/lib.rs"
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 480
     deprecated_since_floor: false
-    marker: "set slot 2 (owner) through"
+    marker: "superseded by the owner slot"
   - id: "traps-005"
     section: "traps"
     statement: "User liquidity positions no longer apply: `add_liquidity`, `remove_liquidity`, `modify_position`, `toggle_user_liquidity` and `disable_lp` always return `Deprecated`, and user liquidity is permanently disabled."
@@ -1962,18 +1948,18 @@ claims:
     statement: "SubtensorModule `set_tempo` (call 139) no longer changes tempo: it charges a fee and returns success without changing state; now use `AdminUtils::sudo_set_tempo`."
     evidence:
       - path: "pallets/subtensor/src/macros/dispatches.rs"
-        lines: "2953-2965"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "2887-2899"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "c1463f2cc62e7de70aa3379ee53cfc5f060bde42"
         pr: 2970
     live_since_spec: 438
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-12-08T23:48:28Z"
+    last_verified: "2026-12-10T21:53:37Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 431
     deprecated_since_floor: false
@@ -1984,17 +1970,17 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/macros/dispatches.rs"
         lines: "885-929"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8b9d55c723e00d0d713eed799de627e94603dfd4"
         pr: 2968
     live_since_spec: 441
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-12-08T23:48:26Z"
+    last_verified: "2026-12-10T21:53:39Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 391
     deprecated_since_floor: false
@@ -2004,25 +1990,25 @@ claims:
     statement: "The `BlockEmission` storage item is deprecated; now `calculate_block_emission()` derives each block's emission from total issuance."
     evidence:
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2053-2056"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "2078-2082"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
       - path: "pallets/subtensor/src/coinbase/block_emission.rs"
-        lines: "21-45"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "8dcb469101861d16f068f1cf74dcb08e55a6aa7d"
+        lines: "31-45"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "cc2fc3bd6efe363bec2929da52fc62de607c7300"
         pr: 2524
     live_since_spec: 429
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-12-08T23:48:36Z"
+    last_verified: "2026-12-10T21:53:48Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/block_emission.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 428
     deprecated_since_floor: false
@@ -2065,31 +2051,32 @@ claims:
     statement: "`Yuma3On` defaults to false, but `init_new_network` calls `set_yuma3_enabled` with true on each new subnet."
     evidence:
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "1548-1552"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1574-1578"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "3079-3082"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "3105-3108"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
       - path: "pallets/subtensor/src/subnets/subnet.rs"
-        lines: "541-574"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "542-574"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "1f958113af444b772b3a0da4d53fc86adf5ad719"
         pr: 3101
     live_since_spec: 484
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T22:52:42Z"
+    last_verified: "2026-12-10T21:49:38Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
-    stale: true
+      - "pallets/subtensor/src/utils/misc.rs"
+    stale: false
     review: null
     item: "Yuma3On"
     default: "false"
