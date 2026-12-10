@@ -398,8 +398,8 @@ Decisions:
   section). An entry opens and closes at once; the page's motion stays
   at two items.
 - One warning (owner, 2026-12-10, after the first look at the live
-  lists): a subnet whose owner takes 33% or more of its emission is
-  flagged as bad. On the board of 2026-12-09T19:20Z that was 11 of 136
+  lists): a subnet whose owner takes 33% of its emission, the chain's
+  limit, is flagged as bad. On the board of 2026-12-09T19:20Z that was 11 of 136
   subnets, two of them in the first four of "Held tight". It is the
   one exception to "no fact is marked good or bad", and it is the
   owner's call: the rule against a score and a buy or sell label

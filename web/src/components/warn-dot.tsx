@@ -18,7 +18,7 @@ export function WarnLegend({ show, className = "" }: { show: boolean; className?
   return (
     <p className={`warn-legend ${className}`} data-warn-legend="">
       <i className="warn-dot" aria-hidden="true" />
-      {`A red dot after a name is a warning: the owner takes ${OWNER_SHARE_WARN_PCT}% or more of that subnet's emission.`}
+      {`A red dot after a name is a warning: the owner takes ${OWNER_SHARE_WARN_PCT}% of that subnet's emission, the most the chain allows.`}
     </p>
   );
 }

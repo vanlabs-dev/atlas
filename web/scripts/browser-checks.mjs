@@ -437,7 +437,7 @@ try {
     };
   });
   const w16 = await warned(sc);
-  if (w16.rows) check("screener warning 1,600px: an owner share of 33% or more is red words and a dot on its row and on no other, the subnet is in no shortlist, and the page says so", w16.said && w16.dots && w16.stray === 0 && w16.entries === 0 && w16.leftOut === w16.rows && w16.legend === 1, JSON.stringify(w16));
+  if (w16.rows) check("screener warning 1,600px: an owner share of 33% is red words and a dot on its row and on no other, the subnet is in no shortlist, and the page says so", w16.said && w16.dots && w16.stray === 0 && w16.entries === 0 && w16.leftOut === w16.rows && w16.legend === 1, JSON.stringify(w16));
   else console.log("NOTE no subnet's owner takes 33% on this board: the warning checks are not run");
   const full = sl.lists.find((l) => l.pass > 4) ?? sl.lists.find((l) => l.pass > 1);
   if (full) {

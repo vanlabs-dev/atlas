@@ -146,7 +146,8 @@ place among the subnets, and the length of each mark.
 - A figure that the pass could not give is `null` with a reason. The
   cell shows a dash, never a zero, and sorts last in both directions.
   The panel states the reason in words.
-- The site marks one fact as bad: an owner share of 33% or more
+- The site marks one fact as bad: an owner share of 33%, the most the
+  chain allows
   (`OWNER_SHARE_WARN_PCT`, `ownerWarning`, `warnedSubnets` and
   `changeWarns` in `src/lib/screener.ts`). It is computed from
   `ownerSharePct` on the board, so the bound changes in one place and

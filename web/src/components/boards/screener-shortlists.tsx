@@ -63,8 +63,8 @@ export function ScreenerShortlists({
         subnet to see what stands out about it; a bar is its figure against the list&apos;s first.{" "}
         <span data-left-out={leftOut}>
           {leftOut === 0
-            ? `A subnet whose owner takes ${OWNER_SHARE_WARN_PCT}% or more of its emission is left out of every list.`
-            : `${num(leftOut)} ${leftOut === 1 ? "subnet is" : "subnets are"} left out of every list: the owner takes ${OWNER_SHARE_WARN_PCT}% or more of the emission.`}
+            ? `A subnet whose owner takes ${OWNER_SHARE_WARN_PCT}% of its emission, the most the chain allows, is left out of every list.`
+            : `${num(leftOut)} ${leftOut === 1 ? "subnet is" : "subnets are"} left out of every list: the owner takes ${OWNER_SHARE_WARN_PCT}% of the emission, the most the chain allows.`}
         </span>
       </p>
       <div className="shortlists-grid">

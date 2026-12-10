@@ -110,7 +110,7 @@ test("the screener page states its pass, its estimates and no rating of a subnet
   const warned = [...html.matchAll(/<tr id="sn-(\d+)"[^>]*data-warn=""/g)].map((m) => m[1]);
   assert.ok(warned.length > 0);
   assert.equal([...html.matchAll(/<i [^>]*aria-label="Warning: owner takes [\d.,]+% of emission"[^>]*data-warn-dot=""/g)].length >= warned.length, true);
-  assert.match(text, /A red dot after a name is a warning: the owner takes 33% or more/);
+  assert.match(text, /A red dot after a name is a warning: the owner takes 33% of that subnet(&#x27;|')s emission, the most the chain allows\./);
   assert.match(html, new RegExp(`data-left-out="${warned.length}"`));
   const listed = [...html.matchAll(/data-entry="\w+:(\d+)"/g)].map((m) => m[1]);
   assert.deepEqual(listed.filter((n) => warned.includes(n)), []);

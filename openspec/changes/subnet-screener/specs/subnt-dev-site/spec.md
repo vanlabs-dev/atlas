@@ -118,11 +118,12 @@ whose flags were not read SHALL show no flag words.
 - **WHEN** a row has every flag read and none set
 - **THEN** the row reads "no flags" under its name
 
-### Requirement: The screener warns of an owner share of 33% or more
-The page SHALL mark a subnet whose owner share of emission is 33% or
-more with a warning that states the share. The warning SHALL show on
-the subnet's table row, in its detail panel, and on a change entry
-whose owner share rose to 33% or more. A warned subnet SHALL be in no
+### Requirement: The screener warns of an owner share at the chain's limit of 33%
+The page SHALL mark a subnet whose owner share of emission is at the
+chain's limit of 33% with a warning that states the share. The page
+SHALL NOT say "or more": no share is over the limit. The warning SHALL
+show on the subnet's table row, in its detail panel, and on a change
+entry whose owner share rose to 33%. A warned subnet SHALL be in no
 shortlist, and the shortlists SHALL state how many subnets the warning
 leaves out. Below 640px the row SHALL still show the warning. A subnet
 under the bound, or with no owner share read, SHALL show no warning.

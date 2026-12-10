@@ -144,7 +144,7 @@ test("the set flags read in words under a name", () => {
   assert.equal(new Set(FLAGS.map((f) => f.short)).size, FLAGS.length);
 });
 
-test("an owner share of 33% or more is the page's one warning", () => {
+test("an owner share of 33%, the chain's limit, is the page's one warning", () => {
   assert.equal(OWNER_SHARE_WARN_PCT, 33);
   assert.equal(ownerWarning(row({ ownerSharePct: 33 })), "owner takes 33% of emission");
   assert.equal(ownerWarning(row({ ownerSharePct: 40.25 })), "owner takes 40.3% of emission");

@@ -215,12 +215,17 @@ export function flagCount(row: ScreenerRow): number | null {
   return read.length ? read.filter(Boolean).length : null;
 }
 
-/** The owner share of emission, in percent, from which the page warns. The chain's default is 18. */
+/**
+ * The owner share of emission, in percent, at which the page warns. It is
+ * the most the chain allows (`MAX_OWNER_EMISSION`, 33 in 100; the default is
+ * 18), so no share is over it and the page never says "or more". The test
+ * in code is still "at or above": it holds if the chain's bound moves.
+ */
 export const OWNER_SHARE_WARN_PCT = 33;
 
 /**
  * The one fact the page marks as bad (owner, 2026-12-10): the owner takes
- * OWNER_SHARE_WARN_PCT or more of the subnet's emission. The words follow
+ * OWNER_SHARE_WARN_PCT percent of the subnet's emission. The words follow
  * "Warning:", or in their short form stand first in a row's flag words; null
  * when it does not apply.
  */
@@ -365,7 +370,7 @@ export const COLUMNS: Column[] = [
   { id: "sellSupplyPct", label: "Sell supply", hint: "Alpha emitted a day to liquid classes, valued in TAO, as a share of the pool" },
   { id: "chainBuysPct", label: "Chain buys", hint: "Estimate: TAO a day the chain spends buying alpha, as a share of the pool" },
   { id: "gateRatio", label: "Times the gate bar", hint: "Demand share over the emission gate bar; above 1 is over the bar" },
-  { id: "ownerSharePct", label: "Owner share", hint: "The owner's share of the subnet's emission; the chain's default is 18%, and 33% or more carries the warning" },
+  { id: "ownerSharePct", label: "Owner share", hint: "The owner's share of the subnet's emission; the chain's default is 18% and its limit is 33%, which carries the warning" },
   { id: "minerBurnPct", label: "Miner burn", hint: "Share of miner emission the subnet burns" },
   { id: "lockedPct", label: "Locked", hint: "Locked alpha as a share of circulating alpha" },
   { id: "liquidationRatio", label: "Liquidation", hint: "TAO per alpha on dissolution over the price" },

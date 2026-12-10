@@ -429,7 +429,7 @@ columns, and a mark under each figure.
   band says how many subnets that leaves out. On the screener the words
   "owner takes 33%" stand first in the row's flag words, in the down
   colour, semibold; the row's panel opens with the warning; a change
-  entry whose owner share rose to 33% or more is in the same colour. On
+  entry whose owner share rose to 33% is in the same colour. On
   a phone a warned row keeps the words on a line of its own. No other
   fact is marked good or bad; a second warning is the owner's decision,
   not a styling choice.
@@ -439,8 +439,11 @@ columns, and a mark under each figure.
   tooltip (`src/components/warn-dot.tsx`; the set of warned subnets
   comes from the screener board, `src/data/warnings.ts`). A page that
   shows a dot says what it means once, under its title: "A red dot
-  after a name is a warning: the owner takes 33% or more of that
-  subnet's emission." A page with no dot shows no such line. The dot
+  after a name is a warning: the owner takes 33% of that subnet's
+  emission, the most the chain allows." A page with no dot shows no
+  such line. The page never says "33% or more": 33% is the chain's
+  limit (`MAX_OWNER_EMISSION`), so no share is over it (owner,
+  2026-12-10). The dot
   itself never moves. A ring of its own colour leaves it and fades,
   2.4s, `--ease-out`, on transform and opacity only; this is the dot's
   own motion and the one loop on the site's boards. With reduced

@@ -2015,3 +2015,15 @@ loading each logo from its owner's host.
 - **Also.** The screener's gate bar note now reads "share of emission",
   as the network page does (owner, 2026-12-10).
 
+## The owner warning says 33%, not "33% or more" (2026-12-10, change: subnet-screener)
+
+The owner on the live page: "owner takes 33% or more" is impossible.
+The chain bounds the owner slot of a subnet's emission weights at 33 in
+100 (`MAX_OWNER_EMISSION`, `GROUNDING.md`), so no share is over it.
+
+- The legend, the shortlist note and the column hint now say "33%, the
+  most the chain allows".
+- The test in code stays "at or above 33" (`OWNER_SHARE_WARN_PCT`), so it
+  holds if the chain's bound moves.
+- Earlier entries of this log keep their wording of the time.
+
