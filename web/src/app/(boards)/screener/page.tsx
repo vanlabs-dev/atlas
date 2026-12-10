@@ -60,7 +60,7 @@ export default async function ScreenerPage() {
       note:
         n.bar === null
           ? reasonText("gate-inactive")
-          : `of demand. ${n.barMode ? (BAR_MODE[n.barMode] ?? n.barMode) : "Mode not recorded"}; block ${num(n.barBlock)}${n.barActive === false ? "; gate off" : ""}`,
+          : `share of emission. ${n.barMode ? (BAR_MODE[n.barMode] ?? n.barMode) : "Mode not recorded"}; block ${num(n.barBlock)}${n.barActive === false ? "; gate off" : ""}`,
     },
     {
       label: n.subnetCount === 1 ? "Subnet registered" : "Subnets registered",
