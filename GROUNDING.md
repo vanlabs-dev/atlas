@@ -4,8 +4,8 @@ subtensor_tag: "v501"
 subtensor_commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
 newest_tag: "v501"
 newest_tag_live: true
-last_updated: "2026-12-10T19:55:34Z"
-content_changed: "2026-12-10T19:55:34Z"
+last_updated: "2026-12-10T20:54:24Z"
+content_changed: "2026-12-10T20:54:24Z"
 pending_on_main: []
 ---
 
@@ -63,34 +63,34 @@ with it, and code checked that every number in it appears in those lines.
 - Swap `price_limit` is RAO per alpha, divided by 1_000_000_000 into a price; if the current price is already past the limit the swap fails `PriceLimitExceeded`, otherwise it fills only up to the limit and recomputes the fee. [v497 sw/pallet/impls.rs:460-478,319-340; sw/pallet/swap_step.rs:88-124]
 - `FeeRate` defaults to 33 parts of `u16::MAX`, taken from the input before the swap; `drop_fees` makes it zero and non-dynamic mechanisms pay none. [v497 sw/pallet/impls.rs:368-387; sw/pallet/mod.rs:89-97; sw/pallet/swap_step.rs:49-57]
 - All swap fees go to the block author (`fee_to_block_author`); alpha fees are swapped fee-free for TAO in `settle_alpha_fee_to_author`, and burned if no author is known. [v497 sw/pallet/swap_step.rs:126-151; st/staking/stake_utils.rs:1135-1162]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-08: Net input above `MAX_SWAP_INPUT_RESERVE_MULTIPLIER` (1_000) times the input reserve fails `SwapInputTooLarge`; an output reserve below `MinimumReserve` (`SwapMinimumReserve` 1_000_000) fails `ReservesTooLow`. [v499 sw/pallet/swap_step.rs:10-10; sw/pallet/impls.rs:245-332; runtime/src/lib.rs:1172-1186]
+- Net input above `MAX_SWAP_INPUT_RESERVE_MULTIPLIER` (1_000) times the input reserve fails `SwapInputTooLarge`; an output reserve below `MinimumReserve` (`SwapMinimumReserve` 1_000_000) fails `ReservesTooLow`. [v501 sw/pallet/swap_step.rs:10-10; sw/pallet/impls.rs:245-332; runtime/src/lib.rs:1233-1248]
 - User liquidity is permanently disabled: `add_liquidity`, `remove_liquidity`, `modify_position`, `toggle_user_liquidity` and `disable_lp` all return `Deprecated`. [v497 sw/pallet/mod.rs:213-270]
 - On a buy only the TAO that enters the reserve is added to `SubnetTAO` and `TotalStake`; the swap fee leaves the subnet account for the block author and is not counted. [v497 st/staking/stake_utils.rs:1021-1031]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-08: `set_fee_rate` is root-only and capped by `MaxFeeRate`, which the runtime sets to `SwapMaxFeeRate` 10000. [v499 sw/pallet/mod.rs:189-211; runtime/src/lib.rs:1172-1186]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-08: `SubnetFastMovingPrice` is an unclamped spot EMA, half-life `BASKET_FAST_EMA_HALF_LIFE_BLOCKS` 600, that `update_moving_prices` advances for each mechanism 1 subnet even before start_call. [v499 st/staking/stake_utils.rs:53-121; st/coinbase/block_step.rs:55-68; st/lib.rs:261-266]
+- `set_fee_rate` is root-only and capped by `MaxFeeRate`, which the runtime sets to `SwapMaxFeeRate` 10000. [v501 sw/pallet/mod.rs:189-211; runtime/src/lib.rs:1233-1248]
+- `SubnetFastMovingPrice` is an unclamped spot EMA, half-life `BASKET_FAST_EMA_HALF_LIFE_BLOCKS` 600, that `update_moving_prices` advances for each mechanism 1 subnet even before start_call. [v501 st/staking/stake_utils.rs:53-121; st/coinbase/block_step.rs:55-68; st/lib.rs:287-292]
 
 ## 4. Staking
 
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `do_set_perpetual_lock` stores `DecayingLock` = false, which `is_perpetual_lock` reads, so that lock's mass stops decaying while conviction still matures; a lock on the `SubnetOwnerHotkey` has conviction equal to its locked mass. [v497 st/staking/lock.rs:526-637,84-196,320-435]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-08: `lock_stake` locks alpha per coldkey per subnet to one hotkey; the lock is subnet-wide, so `validate_remove_stake` rejects unstaking more than total minus locked minus miner collateral with `StakeUnavailable`. [v499 st/macros/dispatches.rs:2891-2912; st/staking/lock.rs:693-754; st/staking/stake_utils.rs:1910-1978]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-08: Non-perpetual locked mass decays by `exp_decay` of dt and `UnlockRate`; when `owner_lock` is false, conviction matures from it with timescale `MaturityRate`; both default to 934_866 blocks (code comment: 50% in ~90 days). [v499 st/lib.rs:2405-2423; st/staking/lock.rs:315-434,913-947]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-08: Stake weight per hotkey is inherited alpha plus inherited TAO times `get_tao_weight` (`TaoWeight` / u64::MAX); the runtime constant `SubtensorInitialTaoWeight` is 971_718_665_099_567_868 (~5.27%). [v499 st/staking/stake_utils.rs:226-287; st/subnets/emission_weights.rs:95-98; runtime/src/lib.rs:1068-1068]
+- `do_set_perpetual_lock` stores `DecayingLock` = false, which `is_perpetual_lock` reads, so that lock's mass stops decaying while conviction still matures; a lock on the `SubnetOwnerHotkey` has conviction equal to its locked mass. [v501 st/staking/lock.rs:526-637,320-435,84-196]
+- `lock_stake` locks alpha per coldkey per subnet to one hotkey; the lock is subnet-wide, so `validate_remove_stake` rejects unstaking more than total minus locked minus miner collateral with `StakeUnavailable`. [v501 st/macros/dispatches.rs:2825-2846; st/staking/lock.rs:693-754; st/staking/stake_utils.rs:1910-1964]
+- **UNVERIFIED (pending review)** (after one citation retry: citation pallets/subtensor/src/staking/lock.rs:295-435 is over 120 lines). last verified 2026-12-08: Non-perpetual locked mass decays by `exp_decay` of dt and `UnlockRate`; when `owner_lock` is false, conviction matures from it with timescale `MaturityRate`; both default to 934_866 blocks (code comment: 50% in ~90 days). [v499 st/lib.rs:2405-2423; st/staking/lock.rs:315-434,913-947]
+- Stake weight per hotkey is inherited alpha plus inherited TAO times `get_tao_weight` (`TaoWeight` / u64::MAX); the runtime constant `SubtensorInitialTaoWeight` is 971_718_665_099_567_868 (~5.27%). [v501 st/staking/stake_utils.rs:226-287; st/subnets/emission_weights.rs:96-98; runtime/src/lib.rs:1131-1131]
 - In `get_parent_child_dividends_distribution`, the childkey take and the `get_ck_burn` share come only out of parents whose owning coldkey differs from the child's; same-coldkey parents pay neither. [v497 st/coinbase/run_coinbase.rs:1142-1243]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-08: Validation of a stake removal from root needs `RootStakeUnlockInterval` blocks since the pair's `LastColdkeyHotkeyStakeBlock`, which root stake adds and removes set to the current block, else `RootStakeLocked`; an interval of 0 disables the hold. [v499 st/staking/stake_utils.rs:1095-1116,1910-1978,1290-1404]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: A top-up to an existing lock must target the same hotkey (`LockHotkeyMismatch`) and stay within total stake (`InsufficientStakeForLock`); `do_move_lock` zeroes conviction unless both hotkeys share an owning coldkey. [v497 st/staking/lock.rs:745-785,1675-1734]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: After `ONE_YEAR` from registration, `change_subnet_owner_if_needed` makes the top-conviction hotkey the subnet owner if its own conviction exceeds 18% of `SubnetAlphaOut` minus `SubnetProtocolAlpha` minus burned alpha. [v497 st/staking/lock.rs:14-14,1094-1183]
+- **UNVERIFIED (pending review)** (after one citation retry: critic: The hold check in `unstake_from_subnet_with_flush_work` runs only when `enforce_root_hold` is true, and the cited lines do...). last verified 2026-12-08: Validation of a stake removal from root needs `RootStakeUnlockInterval` blocks since the pair's `LastColdkeyHotkeyStakeBlock`, which root stake adds and removes set to the current block, else `RootStakeLocked`; an interval of 0 disables the hold. [v499 st/staking/stake_utils.rs:1095-1116,1910-1978,1290-1404]
+- A top-up to an existing lock must target the same hotkey (`LockHotkeyMismatch`) and stay within total stake (`InsufficientStakeForLock`); `do_move_lock` clears the lock's prior conviction unless both hotkeys share an owning coldkey. [v501 st/staking/lock.rs:745-785,1630-1704]
+- **UNVERIFIED (pending review)** (critic: The change also requires nonzero eligible alpha, an owning coldkey that is a real account and differs from the current owner, and successful neuron r...). last verified 2026-11-26: After `ONE_YEAR` from registration, `change_subnet_owner_if_needed` makes the top-conviction hotkey the subnet owner if its own conviction exceeds 18% of `SubnetAlphaOut` minus `SubnetProtocolAlpha` minus burned alpha. [v497 st/staking/lock.rs:14-14,1094-1183]
 
 ## 5. Registration, immunity and pruning
 
 - Subnet lock cost from `get_network_lock_cost` is `last_lock * mult - (last_lock / lock_reduction_interval) * (current_block - last_lock_block)`, where `mult` is 2 (1 if `last_lock_block == 0`), floored at `min_lock`. [v497 st/coinbase/root.rs:288-328]
 - Dissolution refunds the owner only if `NetworkRegisteredAt` < `NetworkRegistrationStartBlock`; `refund` starts as lock minus `SubnetOwnerCutAccrued` (`legacy_owner_cut_accrued` if no entry) at `current_alpha_price`. [v499 st/staking/remove_stake.rs:610-704; st/subnets/emission_weights.rs:421-446]
-- **UNVERIFIED (pending review)** (after one citation retry: critic: When `half_life` is 0 or block ≤ 1 only the multiplication is skipped: `decayed_registration_price` with `factor = None` st...). never verified, proposed: Each block (skipped if `half_life` is 0 or block ≤ 1) the burn is multiplied by a Q32 factor `f`, found by binary search as the value whose power `BurnHalfLife` is at most 0.5, and clamped to the subnet's min and max burn; `execute_registration` then multiplies it by `BurnIncreaseMult` (at least 1) and clamps it to the same bounds again. [v497 st/subnets/registration.rs:815-850,909-918]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: Of the burn price, the `(1 - p)` share is burned and `p` (`get_collateral_requirement_tao`) is locked to the hotkey as miner collateral; a returning hotkey pays only the shortfall, valued at `get_moving_alpha_price`. [v497 st/subnets/registration.rs:352-389; st/subnets/collateral.rs:208-247]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `get_neuron_to_prune` replaces the uid with the lowest `Emission`, then the oldest registration, then the lowest uid; it picks an immune uid only when non-immune uids number at most `get_min_non_immune_uids`. [v497 st/subnets/registration.rs:592-671]
+- **UNVERIFIED (pending review)** (after one citation retry: critic: The gating (half_life > 0 and block > 1), the min/max clamp and the BurnIncreaseMult floor of 1 are all shown, but the body...). never verified, proposed: After block 1, `update_registration_prices_for_networks` multiplies the burn each block by `f` where `f ^ BurnHalfLife = 1/2` (no decay if `half_life` is 0) and always clamps it to [`MinBurn`, `MaxBurn`]; a post-registration bump multiplies it by `BurnIncreaseMult` (at least 1). [v497 st/subnets/registration.rs:815-850,909-918]
+- Of the burn price, the `(1 - p)` share is burned and `p` (`get_collateral_requirement_tao`) is locked to the hotkey as miner collateral; a returning hotkey still pays the burned share but tops up collateral only by the shortfall, valued at `get_moving_alpha_price`. [v501 st/subnets/registration.rs:361-432; st/subnets/collateral.rs:208-247,331-450]
+- **UNVERIFIED (pending review)** (critic: The statement leaves out that owner-immortal hotkeys from `get_immune_owner_hotkeys` are skipped entirely and excluded from the non-immune count, so...). last verified 2026-11-26: `get_neuron_to_prune` replaces the uid with the lowest `Emission`, then the oldest registration, then the lowest uid; it picks an immune uid only when non-immune uids number at most `get_min_non_immune_uids`. [v497 st/subnets/registration.rs:592-671]
 - A neuron is immune while `current_block - registered_at < ImmunityPeriod`, which is set per subnet. [v497 st/utils/misc.rs:568-582]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `get_neuron_to_prune` skips `get_immune_owner_hotkeys`: up to `ImmuneOwnerUidsLimit` owner-coldkey uids on the subnet, earliest `BlockAtRegistration` first, `SubnetOwnerHotkey` inserted first; `get_neuron_to_prune` never returns these, even when it falls back to an immune uid. [v497 st/subnets/registration.rs:534-589,591-671]
+- `get_neuron_to_prune` skips `get_immune_owner_hotkeys`: up to `ImmuneOwnerUidsLimit` owner-coldkey uids on the subnet, earliest `BlockAtRegistration` first, `SubnetOwnerHotkey` inserted first; `get_neuron_to_prune` never returns these, even when it falls back to an immune uid. [v501 st/subnets/registration.rs:543-598,600-680]
 - `get_lock_reduction_interval` multiplies `NetworkLockReductionInterval` by block emission / 1_000_000_000, so each emission halving halves the lock-cost decay window. [v497 st/coinbase/root.rs:366-383]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `do_pow_register` needs a seal bound to netuid, block hash, hotkey and coldkey, from a block at most `POW_MAX_WORK_AGE_BLOCKS` (5) old; it bumps only `Difficulty` by `BurnIncreaseMult`, not the burn. [v497 st/subnets/registration.rs:86-168,194-225,920-933]
+- `do_pow_register` needs a seal binding netuid, block hash, hotkey and coldkey from a block at most `POW_MAX_WORK_AGE_BLOCKS` (5) old and after `LastPowRegistrationBlock`; it bumps `Difficulty`, never the burn. [v501 st/subnets/registration.rs:85-190,192-253,929-942]
 
 ## 6. Key hyperparameter defaults
 
@@ -127,6 +127,7 @@ with it, and code checked that every number in it appears in those lines.
 
 ## 9. Changelog of live spec bumps
 
+- spec 501 live 2026-12-10 (from 499): 17 PRs: #3423 #3429 #3415 #3428 #3426 #3427 (+11 more)
 - spec 499 live 2026-12-08 (from 498): 11 PRs: #3381 #3395 #3383 #3393 #3392 #3388 (+5 more)
 - spec 498 live 2026-12-03 (from 497): 9 PRs: #3369 #3380 #3364 #3370 #3366 #3363 (+3 more)
 - spec 497 live 2026-11-26 (from 495): 3 PRs: #3367 #3362 #3361
@@ -136,4 +137,3 @@ with it, and code checked that every number in it appears in those lines.
 - spec 492 live 2026-11-19 (from 491): no PR merges
 - spec 491 live 2026-11-16 (from 490): no PR merges
 - spec 490 live 2026-11-10 (from 488): 1 PR: #3324
-- spec 488 live 2026-11-05 (from 486): 1 PR: #3291

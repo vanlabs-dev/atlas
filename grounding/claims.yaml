@@ -8,9 +8,9 @@ meta:
   subtensor_commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
   newest_tag: "v501"
   newest_tag_live: true
-  last_updated: "2026-12-10T19:55:34Z"
-  content_changed: "2026-12-10T19:55:34Z"
-  content_hash: "42d492e8d26e415c32fcd2cd0f6981175ffdb38ffac762d33d8069d058d17d49"
+  last_updated: "2026-12-10T20:54:24Z"
+  content_changed: "2026-12-10T20:54:24Z"
+  content_hash: "8f248c3790d757e5bf4cb76407f0ce28628bd1129974342cfad8d351cfb5a925"
   pending_on_main: []
   verified_through: null
   queued_items:
@@ -25,11 +25,8 @@ meta:
       - "remove_pq_authority"
       - "schedule_legacy_grandpa_change"
       - "swap_legacy_authorities"
-    registration:
-      - "PqAuthorityRegistrations"
-      - "clear_pq_authority_registrations"
-      - "register_pq_authority"
   changelog:
+    - "spec 501 live 2026-12-10 (from 499): 17 PRs: #3423 #3429 #3415 #3428 #3426 #3427 (+11 more)"
     - "spec 499 live 2026-12-08 (from 498): 11 PRs: #3381 #3395 #3383 #3393 #3392 #3388 (+5 more)"
     - "spec 498 live 2026-12-03 (from 497): 9 PRs: #3369 #3380 #3364 #3370 #3366 #3363 (+3 more)"
     - "spec 497 live 2026-11-26 (from 495): 3 PRs: #3367 #3362 #3361"
@@ -39,7 +36,6 @@ meta:
     - "spec 492 live 2026-11-19 (from 491): no PR merges"
     - "spec 491 live 2026-11-16 (from 490): no PR merges"
     - "spec 490 live 2026-11-10 (from 488): 1 PR: #3324"
-    - "spec 488 live 2026-11-05 (from 486): 1 PR: #3291"
   spec_dates:
     - spec: 432
       prev: 424
@@ -185,6 +181,9 @@ meta:
     - spec: 499
       prev: 498
       date: "2026-12-08"
+    - spec: 501
+      prev: 499
+      date: "2026-12-10"
 claims:
   - id: "emission-001"
     section: "emission"
@@ -757,31 +756,31 @@ claims:
     evidence:
       - path: "pallets/swap/src/pallet/swap_step.rs"
         lines: "10-10"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "d005de37e16fda9d4f2dac6d55604511ad4820de"
         pr: 2803
       - path: "pallets/swap/src/pallet/impls.rs"
         lines: "245-332"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8b9d55c723e00d0d713eed799de627e94603dfd4"
         pr: 2968
       - path: "runtime/src/lib.rs"
-        lines: "1172-1186"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "9d280a52900b7a6fb33e12790a8a6284a0703dd3"
-        pr: 2752
+        lines: "1233-1248"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "5fe6d60dd97e9b3184cd57a04dec2433535abbd5"
+        pr: 2505
     live_since_spec: 441
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T21:55:53Z"
+    last_verified: "2026-12-10T20:48:09Z"
     watched_paths:
       - "pallets/swap/src/pallet/impls.rs"
       - "pallets/swap/src/pallet/swap_step.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "dtao-009"
     section: "dtao"
@@ -825,24 +824,24 @@ claims:
     evidence:
       - path: "pallets/swap/src/pallet/mod.rs"
         lines: "189-211"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "32fde3ce309d277f6cb630d362b280d1fbf17eb2"
         pr: 2370
       - path: "runtime/src/lib.rs"
-        lines: "1172-1186"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "9d280a52900b7a6fb33e12790a8a6284a0703dd3"
-        pr: 2752
+        lines: "1233-1248"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "5fe6d60dd97e9b3184cd57a04dec2433535abbd5"
+        pr: 2505
     live_since_spec: 423
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T21:55:41Z"
+    last_verified: "2026-12-10T20:47:55Z"
     watched_paths:
       - "pallets/swap/src/pallet/mod.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "dtao-013"
     section: "dtao"
@@ -850,31 +849,31 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/staking/stake_utils.rs"
         lines: "53-121"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/coinbase/block_step.rs"
         lines: "55-68"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "261-266"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "287-292"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "173f72b09a8f67df0d6a26191e572e320bd12080"
         pr: 3155
     live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-08T21:55:54Z"
+    last_verified: "2026-12-10T20:47:57Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/block_step.rs"
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/staking/stake_utils.rs"
-    stale: true
+    stale: false
     review: null
   - id: "staking-001"
     section: "staking"
@@ -882,28 +881,28 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/staking/lock.rs"
         lines: "526-637"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-        changed_in: "be3a11b1a5300bb58d6fbad3c629e4a926bb2f44"
-        pr: 3327
-      - path: "pallets/subtensor/src/staking/lock.rs"
-        lines: "84-196"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "be3a11b1a5300bb58d6fbad3c629e4a926bb2f44"
         pr: 3327
       - path: "pallets/subtensor/src/staking/lock.rs"
         lines: "320-435"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "c6ab4733762201e04bee0ba8c8f27a3d09f75fb2"
         pr: 3158
+      - path: "pallets/subtensor/src/staking/lock.rs"
+        lines: "84-196"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "be3a11b1a5300bb58d6fbad3c629e4a926bb2f44"
+        pr: 3327
     live_since_spec: 491
     status: "live"
-    last_verified: "2026-11-26T23:29:57Z"
+    last_verified: "2026-12-10T20:51:32Z"
     watched_paths:
       - "pallets/subtensor/src/staking/lock.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "staking-002"
@@ -911,31 +910,31 @@ claims:
     statement: "`lock_stake` locks alpha per coldkey per subnet to one hotkey; the lock is subnet-wide, so `validate_remove_stake` rejects unstaking more than total minus locked minus miner collateral with `StakeUnavailable`."
     evidence:
       - path: "pallets/subtensor/src/macros/dispatches.rs"
-        lines: "2891-2912"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "2825-2846"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
       - path: "pallets/subtensor/src/staking/lock.rs"
         lines: "693-754"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "a822e3deff9f88f9bb5b7e079af38cac4d9cc4e6"
         pr: 2953
       - path: "pallets/subtensor/src/staking/stake_utils.rs"
-        lines: "1910-1978"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1910-1964"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "8b9d55c723e00d0d713eed799de627e94603dfd4"
         pr: 2968
     live_since_spec: 441
     status: "live"
-    last_verified: "2026-12-08T22:48:07Z"
+    last_verified: "2026-12-10T20:51:29Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
       - "pallets/subtensor/src/staking/lock.rs"
       - "pallets/subtensor/src/staking/stake_utils.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "staking-003"
@@ -966,8 +965,24 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/staking/lock.rs"
-    stale: true
-    review: null
+    stale: false
+    review:
+      reason: "after one citation retry: citation pallets/subtensor/src/staking/lock.rs:295-435 is over 120 lines"
+      proposed: "Non-perpetual locked mass decays by `exp_decay` of dt and `UnlockRate`; when `owner_lock` is false, conviction is computed from it using both `UnlockRate` and `MaturityRate`; both default to 934_866 blocks (code comment: 50% in ~90 days)."
+      proposed_evidence:
+        - path: "pallets/subtensor/src/lib.rs"
+          lines: "2431-2449"
+          ref: "v501"
+          commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        - path: "pallets/subtensor/src/staking/lock.rs"
+          lines: "295-435"
+          ref: "v501"
+          commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        - path: "pallets/subtensor/src/staking/lock.rs"
+          lines: "913-947"
+          ref: "v501"
+          commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+      at: "2026-12-10T20:51:39Z"
     live_since_floor: false
   - id: "staking-004"
     section: "staking"
@@ -975,30 +990,30 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/staking/stake_utils.rs"
         lines: "226-287"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "bb845ca1b975065be587630f5d529440ba132703"
         pr: 3264
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
-        lines: "95-98"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
-        changed_in: "05973d27206f689e88c5ab1001549cfff3ecb479"
+        lines: "96-98"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "0f38dfa2065ea09128d5a0755d13959978d8ccb3"
         pr: 3264
       - path: "runtime/src/lib.rs"
-        lines: "1068-1068"
-        ref: "v499"
-        commit: "3efc1d78cd9f64f8e27a40cada82669295782f5f"
+        lines: "1131-1131"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "a4f3d8d88f5901a49d326cafa983c4c1616646fe"
         pr: 2906
     live_since_spec: 481
     status: "live"
-    last_verified: "2026-12-08T22:48:09Z"
+    last_verified: "2026-12-10T20:51:31Z"
     watched_paths:
       - "pallets/subtensor/src/staking/stake_utils.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "staking-008"
@@ -1049,31 +1064,47 @@ claims:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/staking/claim_root.rs"
       - "pallets/subtensor/src/staking/stake_utils.rs"
-    stale: true
-    review: null
+    stale: false
+    review:
+      reason: "after one citation retry: critic: The hold check in `unstake_from_subnet_with_flush_work` runs only when `enforce_root_hold` is true, and the cited lines do not show which root removal paths pass true, so it is not shown that every root removal needs the interval."
+      proposed: "Removing stake from root needs `RootStakeUnlockInterval` blocks since the pair's `LastColdkeyHotkeyStakeBlock`, which root adds and removes reset via `touch_root_stake_age`, else `RootStakeLocked`; `0` disables it."
+      proposed_evidence:
+        - path: "pallets/subtensor/src/staking/stake_utils.rs"
+          lines: "1095-1116"
+          ref: "v501"
+          commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        - path: "pallets/subtensor/src/staking/stake_utils.rs"
+          lines: "1212-1300"
+          ref: "v501"
+          commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        - path: "pallets/subtensor/src/staking/stake_utils.rs"
+          lines: "1393-1404"
+          ref: "v501"
+          commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+      at: "2026-12-10T20:51:39Z"
   - id: "staking-011"
     section: "staking"
-    statement: "A top-up to an existing lock must target the same hotkey (`LockHotkeyMismatch`) and stay within total stake (`InsufficientStakeForLock`); `do_move_lock` zeroes conviction unless both hotkeys share an owning coldkey."
+    statement: "A top-up to an existing lock must target the same hotkey (`LockHotkeyMismatch`) and stay within total stake (`InsufficientStakeForLock`); `do_move_lock` clears the lock's prior conviction unless both hotkeys share an owning coldkey."
     evidence:
       - path: "pallets/subtensor/src/staking/lock.rs"
         lines: "745-785"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "41681d55ca6b9e8f9bea83c1aae169b412b7679d"
         pr: 2701
       - path: "pallets/subtensor/src/staking/lock.rs"
-        lines: "1675-1734"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "1630-1704"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "a822e3deff9f88f9bb5b7e079af38cac4d9cc4e6"
         pr: 2953
-    live_since_spec: 437
+    live_since_spec: 435
     live_since_floor: false
     status: "live"
-    last_verified: "2026-11-26T21:52:04Z"
+    last_verified: "2026-12-10T20:51:39Z"
     watched_paths:
       - "pallets/subtensor/src/staking/lock.rs"
-    stale: true
+    stale: false
     review: null
   - id: "staking-014"
     section: "staking"
@@ -1097,8 +1128,20 @@ claims:
     last_verified: "2026-11-26T21:52:04Z"
     watched_paths:
       - "pallets/subtensor/src/staking/lock.rs"
-    stale: true
-    review: null
+    stale: false
+    review:
+      reason: "critic: The change also requires nonzero eligible alpha, an owning coldkey that is a real account and differs from the current owner, and successful neuron registration and owner-hotkey setting; the claim omits these gates and presents the 18% check as sufficient."
+      proposed: "After `ONE_YEAR` from registration, `change_subnet_owner_if_needed` makes the top-conviction hotkey the subnet owner if its own conviction exceeds 18% of `SubnetAlphaOut` minus `SubnetProtocolAlpha` minus burned alpha."
+      proposed_evidence:
+        - path: "pallets/subtensor/src/staking/lock.rs"
+          lines: "14-14"
+          ref: "v501"
+          commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        - path: "pallets/subtensor/src/staking/lock.rs"
+          lines: "1094-1183"
+          ref: "v501"
+          commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+      at: "2026-12-10T20:51:39Z"
   - id: "registration-001"
     section: "registration"
     statement: "Subnet lock cost from `get_network_lock_cost` is `last_lock * mult - (last_lock / lock_reduction_interval) * (current_block - last_lock_block)`, where `mult` is 2 (1 if `last_lock_block == 0`), floored at `min_lock`."
@@ -1160,48 +1203,54 @@ claims:
     last_verified: null
     watched_paths:
       - "pallets/subtensor/src/subnets/registration.rs"
-    stale: true
+    stale: false
     review:
-      reason: "after one citation retry: critic: When `half_life` is 0 or block ≤ 1 only the multiplication is skipped: `decayed_registration_price` with `factor = None` still clamps the burn to min and max, so saying the whole step is skipped is inaccurate."
-      proposed: "Each block (skipped if `half_life` is 0 or block ≤ 1) the burn is multiplied by a Q32 factor `f`, found by binary search as the value whose power `BurnHalfLife` is at most 0.5, and clamped to the subnet's min and max burn; `execute_registration` then multiplies it by `BurnIncreaseMult` (at least 1) and clamps it to the same bounds again."
+      reason: "after one citation retry: critic: The gating (half_life > 0 and block > 1), the min/max clamp and the BurnIncreaseMult floor of 1 are all shown, but the body of `mul_by_q32` and the per-block caller of `update_registration_prices_for_networks` are not cited, so the actual multiplication by `f` each "
+      proposed: "After block 1, `update_registration_prices_for_networks` multiplies the burn each block by `f` where `f ^ BurnHalfLife = 1/2` (no decay if `half_life` is 0) and always clamps it to [`MinBurn`, `MaxBurn`]; a post-registration bump multiplies it by `BurnIncreaseMult` (at least 1)."
       proposed_evidence:
         - path: "pallets/subtensor/src/subnets/registration.rs"
-          lines: "394-409"
-          ref: "v497"
-          commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+          lines: "824-943"
+          ref: "v501"
+          commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         - path: "pallets/subtensor/src/subnets/registration.rs"
-          lines: "829-948"
-          ref: "v497"
-          commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+          lines: "944-957"
+          ref: "v501"
+          commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         - path: "pallets/subtensor/src/utils/misc.rs"
-          lines: "1050-1116"
-          ref: "v497"
-          commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-      at: "2026-11-26T23:32:37Z"
+          lines: "1065-1116"
+          ref: "v501"
+          commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+      at: "2026-12-10T20:54:24Z"
   - id: "registration-004"
     section: "registration"
-    statement: "Of the burn price, the `(1 - p)` share is burned and `p` (`get_collateral_requirement_tao`) is locked to the hotkey as miner collateral; a returning hotkey pays only the shortfall, valued at `get_moving_alpha_price`."
+    statement: "Of the burn price, the `(1 - p)` share is burned and `p` (`get_collateral_requirement_tao`) is locked to the hotkey as miner collateral; a returning hotkey still pays the burned share but tops up collateral only by the shortfall, valued at `get_moving_alpha_price`."
     evidence:
       - path: "pallets/subtensor/src/subnets/registration.rs"
-        lines: "352-389"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "361-432"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "dd8a7de70bac7906f4fd6fc11b86243d85276af1"
         pr: 3192
       - path: "pallets/subtensor/src/subnets/collateral.rs"
         lines: "208-247"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "c63496cfe412882979205c64fba97775207b609c"
         pr: 2953
-    live_since_spec: 469
+      - path: "pallets/subtensor/src/subnets/collateral.rs"
+        lines: "331-450"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "c1294b3e004ad858f892896480e9c30643b1991c"
+        pr: 3397
+    live_since_spec: 500
     live_since_floor: false
     status: "live"
-    last_verified: "2026-11-26T21:54:04Z"
+    last_verified: "2026-12-10T20:54:22Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/collateral.rs"
       - "pallets/subtensor/src/subnets/registration.rs"
-    stale: true
+    stale: false
     review: null
   - id: "registration-005"
     section: "registration"
@@ -1219,8 +1268,16 @@ claims:
     last_verified: "2026-11-26T21:54:04Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/registration.rs"
-    stale: true
-    review: null
+    stale: false
+    review:
+      reason: "critic: The statement leaves out that owner-immortal hotkeys from `get_immune_owner_hotkeys` are skipped entirely and excluded from the non-immune count, so the lowest-emission uid overall is not necessarily the one replaced."
+      proposed: "`get_neuron_to_prune` replaces the uid with the lowest `Emission`, then the oldest registration, then the lowest uid; it picks an immune uid only when non-immune uids number at most `get_min_non_immune_uids`."
+      proposed_evidence:
+        - path: "pallets/subtensor/src/subnets/registration.rs"
+          lines: "600-680"
+          ref: "v501"
+          commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+      at: "2026-12-10T20:54:24Z"
   - id: "registration-006"
     section: "registration"
     statement: "A neuron is immune while `current_block - registered_at < ImmunityPeriod`, which is set per subnet."
@@ -1244,23 +1301,23 @@ claims:
     statement: "`get_neuron_to_prune` skips `get_immune_owner_hotkeys`: up to `ImmuneOwnerUidsLimit` owner-coldkey uids on the subnet, earliest `BlockAtRegistration` first, `SubnetOwnerHotkey` inserted first; `get_neuron_to_prune` never returns these, even when it falls back to an immune uid."
     evidence:
       - path: "pallets/subtensor/src/subnets/registration.rs"
-        lines: "534-589"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "543-598"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "757e4c8f1dea43b85b80b7c2bc6e6ab8f133b37a"
         pr: 3206
       - path: "pallets/subtensor/src/subnets/registration.rs"
-        lines: "591-671"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "600-680"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "757e4c8f1dea43b85b80b7c2bc6e6ab8f133b37a"
         pr: 3206
     live_since_spec: 474
     status: "live"
-    last_verified: "2026-11-26T23:32:37Z"
+    last_verified: "2026-12-10T20:54:20Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/registration.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "registration-010"
@@ -1284,33 +1341,33 @@ claims:
     review: null
   - id: "registration-011"
     section: "registration"
-    statement: "`do_pow_register` needs a seal bound to netuid, block hash, hotkey and coldkey, from a block at most `POW_MAX_WORK_AGE_BLOCKS` (5) old; it bumps only `Difficulty` by `BurnIncreaseMult`, not the burn."
+    statement: "`do_pow_register` needs a seal binding netuid, block hash, hotkey and coldkey from a block at most `POW_MAX_WORK_AGE_BLOCKS` (5) old and after `LastPowRegistrationBlock`; it bumps `Difficulty`, never the burn."
     evidence:
       - path: "pallets/subtensor/src/subnets/registration.rs"
-        lines: "86-168"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "85-190"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "26baf877222ab7a63f905cc8d7e2c4d5a513654f"
         pr: 3206
       - path: "pallets/subtensor/src/subnets/registration.rs"
-        lines: "194-225"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
-        changed_in: "26baf877222ab7a63f905cc8d7e2c4d5a513654f"
-        pr: 3206
+        lines: "192-253"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
+        pr: 3294
       - path: "pallets/subtensor/src/subnets/registration.rs"
-        lines: "920-933"
-        ref: "v497"
-        commit: "24e1fc7b12ea7ce9d390925dac602ba961997824"
+        lines: "929-942"
+        ref: "v501"
+        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
         changed_in: "26baf877222ab7a63f905cc8d7e2c4d5a513654f"
         pr: 3206
-    live_since_spec: 475
+    live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-11-26T21:54:04Z"
+    last_verified: "2026-12-10T20:54:24Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/registration.rs"
-    stale: true
+    stale: false
     review: null
   - id: "hyperparameters-001"
     section: "hyperparameters"
