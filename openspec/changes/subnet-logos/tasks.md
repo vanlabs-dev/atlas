@@ -22,7 +22,7 @@
 
 ## 3. Rollout (each step needs the operator's yes)
 
-- [ ] 3.1 Push; watch CI; `npm run check:browser -- https://www.subnt.dev` (letter tiles on every page)
+- [x] 3.1 Push; watch CI; `npm run check:browser -- https://www.subnt.dev` (letter tiles on every page; passes at `8aa7d1d`, 2026-12-10)
 - [ ] 3.2 Apply `003_subnet_logos.sql` to the hosted store; check that a write with the publishable key is refused
 - [ ] 3.3 Deploy to the Pi (`python3 tools/atlas_deploy.py apply`); enable `atlas-sitelogos.timer`; start the service once and read its journal
 - [ ] 3.4 Within 15 minutes the live pages show logos; run the live browser check again
