@@ -23,6 +23,6 @@
 ## 3. Rollout (each step needs the operator's yes)
 
 - [x] 3.1 Push; watch CI; `npm run check:browser -- https://www.subnt.dev` (letter tiles on every page; passes at `8aa7d1d`, 2026-12-10)
-- [ ] 3.2 Apply `003_subnet_logos.sql` to the hosted store; check that a write with the publishable key is refused
-- [ ] 3.3 Deploy to the Pi (`python3 tools/atlas_deploy.py apply`); enable `atlas-sitelogos.timer`; start the service once and read its journal
-- [ ] 3.4 Within 15 minutes the live pages show logos; run the live browser check again
+- [x] 3.2 Apply `003_subnet_logos.sql` to the hosted store; check that a write with the publishable key is refused (2026-12-10: `anon` and `authenticated` can select only; the live logo route went from 502 to 404)
+- [x] 3.3 Deploy to the Pi (`python3 tools/atlas_deploy.py apply`); enable `atlas-sitelogos.timer`; start the service once and read its journal (2026-12-10: deployed at `e4ab61d`; first run stored 103, refused 14, exit 0)
+- [x] 3.4 Within 15 minutes the live pages show logos; run the live browser check again (2026-12-10: 122 logos on `/screener`, logos on all five pages, 96 checks pass)

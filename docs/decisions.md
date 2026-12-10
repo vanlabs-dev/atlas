@@ -2027,3 +2027,24 @@ The chain bounds the owner slot of a subnet's emission weights at 33 in
   holds if the chain's bound moves.
 - Earlier entries of this log keep their wording of the time.
 
+## Subnet logos rollout (2026-12-10, change: subnet-logos)
+
+The owner said yes to both steps after the site went live with letter
+tiles only.
+
+- **Order.** Migration `003_subnet_logos.sql` first, then the Pi deploy
+  (at `e4ab61d`), then `atlas-sitelogos.timer` enabled and the job run
+  once by hand.
+- **Store.** `anon` and `authenticated` can select and cannot write;
+  row-level security is on.
+- **First run.** 131 identities, 117 with an address: 103 stored, 14
+  refused (6 dead addresses, 1 forbidden, 5 not an image, 1 over 1 MiB,
+  1 over 4,096 pixels). Exit 0, 3 seconds of CPU.
+- **Site.** Logos showed on `/screener` within a minute and on every
+  page on the next refresh. `npm run check:browser --
+  https://www.subnt.dev` passes; logos in view load on scroll.
+- **Lesson.** The site shipped before the store had a logo, so the
+  owner first saw letter tiles and read them as a fault. Next time,
+  ask for the rollout yes before the push, or say in the push report's
+  first line what the page shows until the rollout.
+
