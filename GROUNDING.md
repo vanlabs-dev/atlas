@@ -4,8 +4,8 @@ subtensor_tag: "v501"
 subtensor_commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
 newest_tag: "v501"
 newest_tag_live: true
-last_updated: "2026-12-10T15:45:30Z"
-content_changed: "2026-12-10T15:45:30Z"
+last_updated: "2026-12-10T19:55:34Z"
+content_changed: "2026-12-10T19:55:34Z"
 pending_on_main: []
 ---
 
@@ -33,8 +33,8 @@ with it, and code checked that every number in it appears in those lines.
 ## 1. Emission
 
 - `get_shares` starts from `get_shares_price_ema`, which divides each subnet's EMA price `get_moving_alpha_price` (not spot) by their sum, then applies the miner-burn reweight and the gate; it never calls `get_shares_flow`. [v497 st/coinbase/subnet_emissions.rs:255-361,511-538]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-08: `apply_emission_gate` multiplies each share by 1 / (1 + (theta/s)^h), where h is `EmissionGateExponent` (default 3), then renormalizes; a zero `EmissionGateBar` turns the gate off. [v499 st/coinbase/subnet_emissions.rs:459-509; st/lib.rs:2510-2525]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-08: When its update runs on the emission shares, `EmissionGateBar` is recomputed only if the block number is a multiple of `EMISSION_BAR_UPDATE_INTERVAL` (360) or the bar is zero; with `EmissionBarRank` 32 (default) the candidate bar is the 32nd-largest positive share when that many positive shares exist, and with 0 it is the `EmissionBarQuantile` (default 0.61) crossing. [v499 st/coinbase/subnet_emissions.rs:396-457; st/lib.rs:2482-2508]
+- `apply_emission_gate` multiplies each positive share by 1 / (1 + (theta/s)^h), h = `EmissionGateExponent` (default 3), and renormalizes; a zero `EmissionGateBar` disables it, and an all-zero result restores the ungated shares. [v501 st/coinbase/subnet_emissions.rs:459-509; st/lib.rs:2536-2551]
+- `EmissionGateBar` is recomputed only at blocks divisible by `EMISSION_BAR_UPDATE_INTERVAL` (360) or when zero; with `EmissionBarRank` 32 (default) it is the 32nd-largest positive share, or the smallest if fewer exist. [v501 st/coinbase/subnet_emissions.rs:396-457; st/lib.rs:2521-2534]
 - `get_subnets_to_emit_to` admits only non-root subnets that have `FirstEmissionBlockNumber` set, have `SubtokenEnabled` true and pass `get_network_registration_allowed`. [v497 st/coinbase/subnet_emissions.rs:21-32]
 - Before the gate, each price share is multiplied by (1 - `MinerBurned`) and renormalized; if every weight comes out zero, the unscaled price shares are used. [v497 st/coinbase/subnet_emissions.rs:350-394]
 - At each epoch `MinerBurned` is set to the fraction of miner incentive that went to owner-owned hotkeys; that incentive is recycled or burned per `RecycleOrBurn`, and burned when it is unset. [v497 st/coinbase/run_coinbase.rs:817-892]
@@ -42,17 +42,20 @@ with it, and code checked that every number in it appears in those lines.
 - `inject_and_maybe_swap` spends `excess_tao` on a chain buy via `swap_tao_for_alpha` (its TAO enters the pool, bought alpha goes to `SubnetProtocolAlpha`); `tao_in` and `alpha_in` reach reserves only as the price-active part from `adjust_protocol_liquidity`. [v497 st/coinbase/run_coinbase.rs:94-142,143-192,193-231]
 - **UNVERIFIED (pending review)** (after one citation retry: critic: The cited lines show disabled subnets getting a zero, renormalised share while staying in the map, and alpha_out being comp...). never verified, proposed: A subnet with `SubnetEmissionEnabled` false gets a zero TAO share (redistributed to enabled subnets) but stays in the map, so `emit_to_subnets` still mints its `alpha_out` from `get_block_emission_for_issuance`. [v497 st/coinbase/subnet_emissions.rs:34-76]
 - A subnet's alpha_out comes from `get_block_emission_for_issuance` on its own alpha issuance, not its TAO share, and is split by the `[burn, recycle, owner, validator, miner]` slots plus any `SubnetGammaEmission` shares. [v499 st/coinbase/run_coinbase.rs:248-297,313-392]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-08: `init_new_network` seeds the canonical `default_emission_weights` `[0, 0, owner, validator, miner]`: owner is `InitialSubnetOwnerCut`, validator half the remainder, miner the rest. [v499 st/subnets/subnet.rs:541-556; st/subnets/emission_weights.rs:236-263,405-419]
+- `init_new_network` seeds the canonical `default_emission_weights` `[0, 0, owner, validator, miner]`: owner is `InitialSubnetOwnerCut`, validator half the remainder, miner the rest. [v501 st/subnets/subnet.rs:541-556; st/subnets/emission_weights.rs:236-263,405-419]
 
 ## 2. Yuma consensus, weights, bonds and dividends
 
 - In the sparse epoch, without `Yuma3On` bonds use `compute_ema_bonds_normal_sparse` with fixed alpha = 1 − `get_bonds_moving_average`/1_000_000, ignoring `LiquidAlphaOn`; liquid alpha runs only via `compute_bonds_sparse` under Yuma3. [v497 st/epoch/run_epoch.rs:1043-1134,1477-1495,1586-1613]
 - Each block `run_coinbase` calls `emit_to_subnets`, which splits `alpha_out` by `get_subnet_emission_weights` `[burn, recycle, owner, validator, miner]`; burn and recycle act at once, owner accrues to `PendingOwnerCut`, miner to `PendingServerEmission`. [v499 st/coinbase/run_coinbase.rs:24-77,289-381]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-08: `default_emission_weights` is `[0, 0, owner, validator, miner]`: owner is `InitialSubnetOwnerCut` (`SubtensorInitialSubnetOwnerCut` = 11_796 of `u16::MAX`) scaled, validator half the remainder, miner the rest. [v499 st/subnets/emission_weights.rs:229-263; runtime/src/lib.rs:1057-1138]
+- `default_emission_weights` is `[0, 0, owner, validator, miner]`: owner is `InitialSubnetOwnerCut` (`SubtensorInitialSubnetOwnerCut` = 11_796 of `u16::MAX`) scaled, validator half the remainder, miner the rest. [v501 st/subnets/emission_weights.rs:229-263; runtime/src/lib.rs:1115-1125,1201-1201]
 - Root is paid off the top of the validator slot: `alpha_out` × `get_root_emission_share` (baseline at default validator share and global `TaoWeight`, capped at the slot); without `root_sell_flag` it is recycled. [v499 st/coinbase/run_coinbase.rs:364-406; st/subnets/emission_weights.rs:369-392]
 - Consensus is the `active_stake`-weighted column median of weights at `get_float_kappa` (`get_kappa`/`u16::MAX`); weights are clipped to it and incentive is normalized clipped weights × `active_stake`. [v497 st/epoch/run_epoch.rs:999-1027,1319-1322; st/utils/misc.rs:609-611]
 - Owner vectors are bounded: `MAX_OWNER_EMISSION` and `MAX_BURN_RECYCLE_EMISSION` are `emission_fraction(33, 100)`, `MAX_VALIDATOR_EMISSION` (50, 100), `MIN_MINER_EMISSION` (33, 100). [v499 st/subnets/emission_weights.rs:70-79]
 - With commit-reveal on, weights to a UID registered after the validator's earliest unexpired commit (`WeightCommits` or `TimelockedWeightCommits`) are masked; self-weights are masked except the owner UID. [v497 st/epoch/run_epoch.rs:865-922]
+- Liquid alpha uses current consensus or the stored `ConsensusByMechanism` per `get_liquid_alpha_consensus_mode`; default `ConsensusMode::Auto` uses previous only when `get_bonds_penalty` is `u16::MAX`. [v501 st/lib.rs:710-718; st/epoch/run_epoch.rs:1615-1645]
+- Under `EpochConsensus::Null`, only the top-stake UID (`null_validator_winner`) holds a permit, its weights alone set incentive, dividends follow `total_stake`, no bonds. [v501 st/epoch/run_epoch.rs:744-856,938-997,1342-1351]
+- **UNVERIFIED (pending review)** (after one citation retry: critic: Accrual into `PendingGammaEmission` and conversion to the target subnet's gamma at the owner hotkey are shown, but no cited...). never verified, proposed: `SubnetGammaEmission` shares (up to `MAX_GAMMA_SHARES` 16) of `alpha_out` accrue to `PendingGammaEmission`, later converted to a target subnet's gamma for the owner hotkey. [v501 st/subnets/emission_weights.rs:80-86; st/coinbase/run_coinbase.rs:382-392; st/subnets/gamma.rs:304-391]
 
 ## 3. dTAO pools, swaps, fees, slippage
 
