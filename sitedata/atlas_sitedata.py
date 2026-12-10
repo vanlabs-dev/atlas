@@ -2,6 +2,7 @@
 
     python3 sitedata/atlas_sitedata.py compose   # print the boards
     python3 sitedata/atlas_sitedata.py publish   # upload changed boards
+    python3 sitedata/atlas_sitedata.py logos     # copy changed subnet logos
 
 `publish` reads SUPABASE_URL and SUPABASE_SECRET_KEY from ~/.hermes/.env
 (or the process environment), uploads each board that passes the scrub
@@ -24,7 +25,7 @@ import sys
 import urllib.error
 import urllib.request
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -36,6 +37,7 @@ import atlas_secrets  # noqa: E402
 
 sys.path.insert(0, HERE)
 
+import logos  # noqa: E402  (subnet logos: standard library only)
 import screener  # noqa: E402  (pure metrics: standard library only)
 
 BOARDS = ("mining", "fleet", "network", "upgrades", "screener")
@@ -341,6 +343,61 @@ def run_publish(env_file: str = ENV_FILE,
     return 1 if leaks else 0
 
 
+# -- logos -----------------------------------------------------------------
+
+IDENTITY_ITEM = "SubnetIdentitiesV3"
+
+
+def chain_logo_urls() -> Tuple[Dict[int, str], Set[int]]:
+    """(netuid -> the owner's logo address, netuids whose identity did not
+    decode), from one read of the chain's identity map at a finalized block.
+    Raises PublishError when the map cannot be read: a failed read must not
+    look like subnets with no logo."""
+    sys.path.insert(0, os.path.join(ROOT, "livedata"))
+    import atlas_live as al
+    try:
+        config = al.load_config()
+    except al.FatalLiveError as exc:
+        raise PublishError("livedata config: %s" % exc) from None
+    read = al.read_subnet_maps(config, items={IDENTITY_ITEM: "identity_logo_url"})
+    if not read.get("ok"):
+        raise PublishError("chain read failed: %s" % read.get("error"))
+    values = read["values"].get(IDENTITY_ITEM) or {}
+    if IDENTITY_ITEM in read.get("failed_items", {}) or not values:
+        raise PublishError("the chain identity map was not read")
+    urls = {int(netuid): url.strip() for netuid, url in values.items()
+            if int(netuid) != 0}
+    unread = {int(n) for n in (read.get("failures") or {}).get(IDENTITY_ITEM, {})}
+    return urls, unread
+
+
+def run_logos(env_file: str = ENV_FILE,
+              read_urls: Optional[Callable[[], Tuple[Dict[int, str], Set[int]]]] = None,
+              transport: Transport = urllib_transport,
+              fetch: logos.Fetcher = logos.fetch_logo) -> int:
+    """The `logos` command. 0 when the stored logos match the chain; a logo
+    that is refused is reported and does not fail the run."""
+    try:
+        url, key = credentials(env_file)
+    except PublishError as exc:
+        print("logos: %s" % exc, file=sys.stderr)
+        return 1
+    try:
+        urls, unread = (read_urls or chain_logo_urls)()
+        result, reasons = logos.sync(urls, unread, url, key, transport, fetch)
+    except (PublishError, logos.StoreError) as exc:
+        print("logos: %s" % redact(str(exc), key), file=sys.stderr)
+        return 1
+    print("logos: %d stored, %d unchanged, %d refused, %d removed "
+          "(%d subnets, %d with an address)" % (
+              len(result["stored"]), len(result["unchanged"]),
+              len(result["refused"]), len(result["removed"]), len(urls),
+              sum(1 for u in urls.values() if u)))
+    for netuid in result["refused"]:
+        print("SN %d: refused (%s)" % (netuid, reasons[netuid]))
+    return 0
+
+
 def main(argv: List[str]) -> int:
     if argv[1:] == ["compose"]:
         os.chdir(ROOT)
@@ -350,6 +407,8 @@ def main(argv: List[str]) -> int:
         return 0
     if argv[1:] == ["publish"]:
         return run_publish()
+    if argv[1:] == ["logos"]:
+        return run_logos()
     print(__doc__.strip(), file=sys.stderr)
     return 2
 

@@ -10,6 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 SANDBOXED = (
     "sitedata/systemd/atlas-sitedata.service",
+    "sitedata/systemd/atlas-sitelogos.service",
     "livedata/systemd/atlas-poll-chain-head.service",
     "telegram/systemd/atlas-alerts.service",
 )

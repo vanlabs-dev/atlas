@@ -70,6 +70,7 @@ DEFAULTS: Dict[str, Any] = {
         "atlas-probe.timer": 3,
         "atlas-repotrack-update.timer": 3,
         "atlas-sitedata.timer": 3,
+        "atlas-sitelogos.timer": 30,  # daily
         "atlas-upgrade.timer": 3,
     },
     # The grounding job ends with status 0 after a handled failure, so its

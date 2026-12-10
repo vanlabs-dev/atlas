@@ -178,6 +178,30 @@ class Codecs(unittest.TestCase):
         for name in ("hoτfloaτ", "404—GEN"):
             self.assertEqual(al.decode_identity_name(identity_hex(name)), name)
 
+    def test_identity_logo_url_is_the_seventh_field(self):
+        payload = identity_hex("Apex", "repo", "contact", "url", "discord",
+                               "words", "https://example.org/logo.png", "more")
+        self.assertEqual(al.decode_identity_logo_url(payload),
+                         "https://example.org/logo.png")
+        self.assertEqual(al.decode_by_codec("identity_logo_url", payload),
+                         "https://example.org/logo.png")
+
+    def test_identity_logo_url_survives_a_struct_that_grows(self):
+        payload = identity_hex("Apex", "", "", "", "", "", "https://a.b/c",
+                               "more", "newer", "newest")
+        self.assertEqual(al.decode_identity_logo_url(payload), "https://a.b/c")
+
+    def test_identity_logo_url_empty_is_empty_not_an_error(self):
+        payload = identity_hex("Apex", "", "", "", "", "", "", "")
+        self.assertEqual(al.decode_identity_logo_url(payload), "")
+
+    def test_identity_logo_url_refuses_a_struct_that_ends_before_it(self):
+        with self.assertRaises(ValueError):
+            al.decode_identity_logo_url(identity_hex("Apex", "repo"))
+        good = identity_hex("Apex", "", "", "", "", "", "https://a.b/c")
+        with self.assertRaises(ValueError):
+            al.decode_identity_logo_url(good[:-4])
+
     def test_identity_name_rejects_a_truncated_payload(self):
         good = identity_hex("Apex")
         with self.assertRaises(ValueError):

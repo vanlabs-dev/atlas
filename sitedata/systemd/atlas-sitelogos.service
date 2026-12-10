@@ -1,0 +1,30 @@
+# Atlas subnet logos (change: subnet-logos). Reads each subnet's logo
+# address from the chain identity, fetches and checks the image, and copies
+# the ones that changed to Supabase, where the site reads them. A logo that
+# is refused is reported in the journal and does not fail the run. A failed
+# chain read or store write exits non-zero, so the job-failure alert fires;
+# the stored logos stay as they were. SUPABASE_URL and SUPABASE_SECRET_KEY
+# come from ~/.hermes/.env, read by the job itself, so no EnvironmentFile.
+# Install (user-level, as pi):
+#   cp ~/atlas/sitedata/systemd/atlas-sitelogos.{service,timer} \
+#     ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now atlas-sitelogos.timer
+[Unit]
+Description=Atlas subnet logos (user-level; no root)
+Wants=network-online.target
+After=network-online.target
+
+OnFailure=atlas-notify-failure@%n.service
+[Service]
+Type=oneshot
+# Sandbox (change: unit-sandbox). The job cannot gain privileges
+# through a setuid program, and it has a /tmp of its own. In a user unit
+# PrivateTmp also gives the job its own user namespace: it stays `pi` and
+# loses the other groups of `pi` (sudo, docker).
+NoNewPrivileges=yes
+PrivateTmp=yes
+WorkingDirectory=/home/pi/atlas
+ExecStart=/usr/bin/python3 /home/pi/atlas/sitedata/atlas_sitedata.py logos
+# Up to 160 fetches, one after the other, each at most 20 seconds.
+TimeoutStartSec=60min

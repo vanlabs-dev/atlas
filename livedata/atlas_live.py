@@ -87,6 +87,7 @@ from atlas_live_codec import (
     _KEY_HASHERS, storage_key, derived_watch_key,  # noqa: F401
     verify_key_derivation, decode_u96f32, decode_i96f32,  # noqa: F401
     _decode_compact, decode_vec_u16, decode_identity_name,  # noqa: F401
+    decode_identity_logo_url, _IDENTITY_LOGO_FIELD,  # noqa: F401
     decode_u8, decode_account_id, decode_vec_account_id,  # noqa: F401
     PERQUINTILL_ONE, decode_perquintill, EPOCH_CONSENSUS,  # noqa: F401
     decode_epoch_consensus, decode_vec_bool, decode_vec_u64,  # noqa: F401

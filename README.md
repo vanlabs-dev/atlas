@@ -173,6 +173,7 @@ every change are in [`openspec/changes/archive/`](openspec/changes/archive/).
 | `atlas-probe` | Every hour | Chain-read probe |
 | `atlas-repotrack-update` | Every hour | Subtensor repository update |
 | `atlas-sitedata` | `*:25` | Site-data publisher |
+| `atlas-sitelogos` | `*-*-* 04:40:00` | Subnet logos |
 | `atlas-alerts` | `*:15` | Alert scan |
 | `atlas-health` | Every 5 minutes | Health watch |
 | `atlas-upgrade` | Every 30 minutes | Runtime upgrade job |

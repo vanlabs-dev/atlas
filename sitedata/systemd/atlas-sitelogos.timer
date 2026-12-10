@@ -1,0 +1,9 @@
+[Unit]
+Description=Atlas subnet logos timer (daily at 04:40, clear of the hourly passes)
+
+[Timer]
+OnCalendar=*-*-* 04:40:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

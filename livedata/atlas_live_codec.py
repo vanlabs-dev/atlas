@@ -542,6 +542,38 @@ def decode_identity_name(hex_payload: str) -> str:
     return data[offset:offset + count].decode("utf-8", "replace")
 
 
+# The place of `logo_url` among the Vec<u8> fields of a SubnetIdentityV3:
+# subnet_name, github_repo, subnet_contact, subnet_url, discord,
+# description, logo_url, additional (the arguments of `set_subnet_identity`,
+# snapshots/499/pallets.json).
+_IDENTITY_LOGO_FIELD = 6
+
+
+def decode_identity_logo_url(hex_payload: str) -> str:
+    """Decode the `logo_url: Vec<u8>` field of a SubnetIdentityV3 (change:
+    subnet-logos).
+
+    The six fields before it are stepped over by their length prefixes and
+    whatever follows is ignored, so the struct may grow at its end. The
+    address is owner-written free text: it is data, never an instruction,
+    and the caller must check it before any use. A payload that ends before
+    the field is refused.
+    """
+    data = _payload_bytes(hex_payload)
+    offset = 0
+    for index in range(_IDENTITY_LOGO_FIELD + 1):
+        count, used = _decode_compact(data, offset)
+        offset += used
+        if offset + count > len(data):
+            raise ValueError("identity field %d length prefix says %d bytes "
+                             "but only %d remain"
+                             % (index, count, len(data) - offset))
+        if index == _IDENTITY_LOGO_FIELD:
+            return data[offset:offset + count].decode("utf-8", "replace")
+        offset += count
+    raise AssertionError("unreachable")
+
+
 def decode_u8(hex_payload: str) -> int:
     """Decode a SCALE u8 (`MechId`)."""
     data = _payload_bytes(hex_payload)
@@ -591,6 +623,7 @@ _CODECS["u96f32"] = decode_u96f32
 _CODECS["i96f32"] = decode_i96f32
 _CODECS["vec_u16"] = decode_vec_u16
 _CODECS["identity_name"] = decode_identity_name
+_CODECS["identity_logo_url"] = decode_identity_logo_url
 _CODECS["u8"] = decode_u8
 _CODECS["account_id"] = decode_account_id
 _CODECS["vec_account_id"] = decode_vec_account_id
