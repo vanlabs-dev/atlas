@@ -140,7 +140,7 @@ question, then a bar question.
 
 New subnets register with the switch on. Only root turns it off on an
 existing subnet; the owner cannot. A subnet with the switch off (netuids
-35 and 104 at finalized block 9,729,445) is therefore a root decision, not
+35, 95 and 104 at finalized block 9,731,094) is therefore a root decision, not
 evidence that the team neglected or abandoned the subnet. Do not write it
 as a negative claim about the team.
 

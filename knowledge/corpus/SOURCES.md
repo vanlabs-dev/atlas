@@ -8,12 +8,58 @@ The three grounding files Atlas retrieves from. Machine-readable hashes in
 | Source of truth | this directory, `knowledge/corpus/` in `vanlabs-dev/atlas` (the IntoOps copy is closed and never synced from) |
 | Sync date | 2026-12-16 |
 | Coverage date | 2026-12-16 |
-| Grounded at | Finney `spec_version` **506** |
+| Grounded at | Finney `spec_version` **507** |
 | Files | `ground-truth.md`, `fact-patterns.md`, `negative-claim-rules.md` |
 
 ## Live facts this snapshot states
 
-Verified 2026-12-16 against Finney RPC by the runtime upgrade job:
+Verified 2026-12-16 against Finney RPC by the runtime upgrade job, at
+spec 507:
+
+- Spec **507** (transaction version **3**). Knobs and the emission-switch
+  map read together at finalized block 9731094
+  (`0x3654fe9b1e7a403072a0d70600cc0be21b96ede3d31f0babaa2f4547e7af76d6`).
+  Chain-read probe clean at finalized block 9731093
+  (`0x991814be45bccc3d638165f6a00c57062fa379110b6947e5d08d6d8b29798205`;
+  no failures: every item Atlas reads keeps its name, shape and default).
+  Source: the subtensor spec-bump commit `ce6a4e23cc2f` (no `v507` tag;
+  `runtime/src/lib.rs` `spec_version: 507`, `transaction_version: 3`);
+  `spec-507.diff` runs from the 506 release to the 507 release, with no
+  commit list supplied. Finney moved from 506 to 507.
+- Spec 507 shipped no chain mechanic. The only runtime source change is
+  `spec_version` 506 to 507 in `runtime/src/lib.rs`; no pallet, precompile,
+  chain-extension or `common/` file is touched, and there is no storage
+  migration. Every mechanic stated for 506 and earlier is live at 507 as
+  stated below.
+- The rest of the diff is off chain: CI workflows (the shared
+  `bittensor-core` wheel build and its cache markers are absent, E2E
+  sharding by duration hints is absent), deploy tooling (the CI deployment
+  key is a pinned address again, not derived by `derive-ci-key.js`), the
+  sccache warm set, test fixtures and fee snapshots, the Python SDK's
+  generated `Lending.ShortCapPrincipalTotal` binding (absent from the SDK;
+  the runtime item is untouched), and the 506 release page and notes.
+  None is a chain fact.
+- Knob values: none changed since the 2026-12-11 read. `EmissionBarRank`
+  **48** (explicit; code default 32), `EmissionBarQuantile` 0.75 explicit
+  and inert, `EmissionGateExponent` unset (default 3),
+  `BasketConcentrationCap` 7865, `BasketTradingEnabled` true,
+  `MaturityRate` 311622 (explicit), `UnlockRate` unset,
+  `PendingChildKeyCooldown` 7200, `StakeThreshold` 1000 TAO, `CKBurn` 0,
+  `NetworkImmunityPeriod` 432000, `NetworkLockReductionInterval` 28800,
+  `NetworkRateLimit` 10800, `SubnetLimit` **160** (all explicit; the
+  `SubnetLimit` code default is still 128 at spec 507); `MaxChildkeyTake`,
+  `MinChildkeyTake`, `TxChildkeyTakeRateLimit`,
+  `CommitRevealWeightsVersion` and the three claim dust floors unset.
+- `SubnetEmissionEnabled`: **139 keys for 139 subnets, netuids 35, 95 and
+  104 off** (95 newly off since the 2026-12-16 spec 506 read; 21 of 160
+  slots free). Root switched 95 off; no mechanic in the 507 diff touches
+  the switch.
+- Items Atlas reads whose meaning changed in a way the probe cannot see:
+  none at 507. The 506, 501 and 495 notes below still apply.
+
+Verified 2026-12-16 against Finney RPC by the runtime upgrade job, at
+spec 506. The knob values above supersede this read (none changed; the
+switch map gained 95 off); its mechanics are still live at 507:
 
 - Spec **506** (transaction version **3**). Knobs and the emission-switch
   map read together at finalized block 9729445
@@ -109,7 +155,7 @@ Verified 2026-12-16 against Finney RPC by the runtime upgrade job:
 
 Verified 2026-12-11 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 506 except where the 506 section above replaces them:
+still live at 507 except where the 506 section above replaces them:
 
 - Spec **501** (transaction version **3**). Knobs and the emission-switch
   map read together at finalized block 9694053
@@ -191,7 +237,7 @@ still live at 506 except where the 506 section above replaces them:
 
 Verified 2026-12-09 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 506 except where the 501 and 506 sections above replace them:
+still live at 507 except where the 501 and 506 sections above replace them:
 
 - Spec **499** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9680403
@@ -275,7 +321,7 @@ still live at 506 except where the 501 and 506 sections above replace them:
 
 Verified 2026-12-04 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 506 except where the 501 and 506 sections above replace them:
+still live at 507 except where the 501 and 506 sections above replace them:
 
 - Spec **498** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9647494
@@ -356,7 +402,7 @@ still live at 506 except where the 501 and 506 sections above replace them:
 
 Verified 2026-11-26 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 506:
+still live at 507:
 
 - Spec **497** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9587117
@@ -413,7 +459,7 @@ still live at 506:
 
 Verified 2026-11-25 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 506 except where the 498, 499, 501 and 506 sections above replace them:
+still live at 507 except where the 498, 499, 501 and 506 sections above replace them:
 
 - Spec **495** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9578564
@@ -489,7 +535,7 @@ still live at 506 except where the 498, 499, 501 and 506 sections above replace 
 
 Verified 2026-11-24 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-506 except where the 495, 498, 499, 501 and 506 sections above replace them:
+507 except where the 495, 498, 499, 501 and 506 sections above replace them:
 
 - Spec **494** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9573918
@@ -602,7 +648,7 @@ knob values above supersede this read; its mechanics are still live at
 
 Verified 2026-11-11 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-506 except where the 494, 495, 498, 499, 501 and 506 sections above replace them:
+507 except where the 494, 495, 498, 499, 501 and 506 sections above replace them:
 
 - Spec **490**. Knobs and the emission-switch map read together at
   finalized block 9478248
@@ -662,7 +708,7 @@ knob values above supersede this read; its mechanics are still live at
 
 Verified 2026-11-07 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-506 except where the 490, 494, 495, 498, 499, 501 and 506 sections above replace them:
+507 except where the 490, 494, 495, 498, 499, 501 and 506 sections above replace them:
 
 - Spec **488**. Knobs and the emission-switch map read together at
   finalized block 9451247
@@ -755,7 +801,7 @@ Verified 2026-11-05 against Finney RPC, workstation reads (audit WP13):
 
 Verified 2026-10-27 against Finney RPC (`https://entrypoint-finney.opentensor.ai`).
 The knob values above supersede this read; the mechanics below are still
-live at 506 (the 488, 490, 494, 495, 497, 498, 499, 501 and 506 diffs leave them as
+live at 507 (the 488, 490, 494, 495, 497, 498, 499, 501, 506 and 507 diffs leave them as
 stated unless noted above):
 
 - Spec **486**. Knobs, emission-switch map, dust-floor storage and the
@@ -873,8 +919,8 @@ stated unless noted above):
   - Resolved outside the corpus: `livedata/atlas_live.py`
     `SUBNET_PARAM_DEFAULTS` now records an absent `SubnetEmissionEnabled`
     key as `true`, matching the runtime's `DefaultTrue` (unchanged at
-    506). Every live subnet has an explicit key (139 of 139 at finalized
-    block 9729445).
+    507). Every live subnet has an explicit key (139 of 139 at finalized
+    block 9731094).
 - Carried from spec 482 and still live (not touched by the 483, 484 or
   486 diffs):
   - Yuma miner payouts apportion the accumulated miner budget in full by
@@ -1000,15 +1046,15 @@ stated unless noted above):
   the TAO paid; EIP-2537 BLS12-381 precompiles at `0x0b` to `0x11`;
   `StakingHotkeys` entries are kept until a pair's last alpha key and
   basket watermark are gone (`migrate_cleanup_staking_hotkeys_v3`).
-- `SubnetLimit` is **160** (explicit) at finalized block 9729445; root
+- `SubnetLimit` is **160** (explicit) at finalized block 9731094; root
   set it from 128 by sudo at block 9570424 (2026-11-23), and the code
   default is 128.
 - Emission bar is **rank-pinned**: `EmissionBarRank` explicit at **48**
   (code default 32), `EmissionBarQuantile` 0.75 explicit and inert,
-  `EmissionGateExponent` unset (default 3), at finalized block 9729445.
+  `EmissionGateExponent` unset (default 3), at finalized block 9731094.
   Shares are the gated EMA price alone since 506 (no miner-burn factor).
 - `SubnetEmissionEnabled` is live. 139 keys for 139 subnets at finalized
-  block 9729445; **35 and 104 off** (82, 103 and 110 on).
+  block 9731094; **35, 95 and 104 off** (82, 103 and 110 on).
 - `set_root_weights` is **retired** (`migrate_remove_root_weights`, spec
   469): `Weights[ROOT]` cleared, `RootWeightSettingEnabled` and
   `RootWeightsCap` removed. Dividends accumulate in place.
@@ -1032,7 +1078,7 @@ stated unless noted above):
   items are gone from metadata (`migrate_alpha_v2_and_unstake_dust_v1`);
   stake shares live in `AlphaV2` / `TotalHotkeySharesV2`, the only items
   the runtime reads since 490.
-- Subnet registration rules at finalized block 9729445:
+- Subnet registration rules at finalized block 9731094:
   `NetworkImmunityPeriod` **432,000** (60 days),
   `NetworkLockReductionInterval` **28,800** (4 days), `NetworkRateLimit`
   **10,800** (1.5 days), all explicit. Root set the first two on
@@ -1043,20 +1089,15 @@ stated unless noted above):
   2026-11-24 reads. `NetworkMinLockCost` (1 TAO) and
   `NetworkLastLockCost` (884.38 TAO) are not in the knob read; those values
   are from a one-off read at finalized block 9,278,789 on 2026-10-14.
-- Claim dust floors are unset on chain at finalized block 9729445. Code
+- Claim dust floors are unset on chain at finalized block 9731094. Code
   defaults apply: row floor min(1 TAO, 10 bps of anchored NAV); slice
   floor 0.0001 TAO. Cash-first claims are not live.
 
 [../supersession-markers.json](../supersession-markers.json) is empty,
-reviewed at the spec 506 re-sync. Corpus claims that went stale: the
-emission share as EMA price x (1 - miner_burn) and miner_burn as a cut to
-emission share; the 33% burn-plus-recycle ceiling and the 33% miner floor
-of the emission vector; the child-key delay as `PendingChildKeyCooldown`
-(7,200 blocks) with a 150-block `set_children` rate limit; the commit-burn
-setters under the owner rate limit; and the emission switch as on for
-every subnet. Basket trades needed completing with the sell allowance, and
-the runtime with the Lending pallet. This re-sync rewrote each claim in
-place, keeping the miner-burn history as dated history, so no stale unit
+reviewed at the spec 507 re-sync. Spec 507 changes no chain mechanic, so
+no corpus mechanic went stale. The only stale claims were live readings:
+the emission-switch off set (now 35, 95 and 104) and the spec and block
+the live facts cite. This re-sync rewrote each in place, so no stale unit
 remains and no marker is needed. Add a marker if a corpus claim goes
 stale before the next re-sync.
 

@@ -50,14 +50,16 @@ during apply:
 
 ## Live chain (2026-12-16)
 
-Finney `spec_version` **506**, transaction version **3** (knob and
-emission-switch read at finalized block 9729445; chain-read probe clean at
-finalized block 9729444). No knob value changed since the 2026-12-11 read:
-`EmissionBarRank` is explicit at **48** (code default 32),
+Finney `spec_version` **507**, transaction version **3** (knob and
+emission-switch read at finalized block 9731094; chain-read probe clean at
+finalized block 9731093). Spec 507 changes no chain mechanic: its only
+runtime change is the `spec_version` bump; the rest of the diff is CI,
+deploy tooling and test fixtures. No knob value changed since the
+2026-12-11 read: `EmissionBarRank` is explicit at **48** (code default 32),
 `NetworkRateLimit` is **10,800** blocks (1.5 days), `SubnetLimit` is
 explicit at **160** (code default 128). `SubnetEmissionEnabled` holds
-139 keys for 139 subnets with **35 and 104 off** (root, no upgrade
-mechanic). Spec 506 (the 502 to 505 changes; 506 itself adds none)
+139 keys for 139 subnets with **35, 95 and 104 off** (95 newly off; root,
+no upgrade mechanic). Spec 506 (the 502 to 505 changes; 506 itself adds none)
 makes emission shares the gated EMA price alone: `MinerBurned` no longer
 scales them and never rewrites the emission vector. The vector loses the
 33% burn-plus-recycle ceiling and the 33% miner floor (owner at most 33%,
@@ -259,10 +261,10 @@ leaves a delegator's stake on the old hotkey when it cannot follow without
 growing that list (`HotkeySwapStakeRetained`, root credits in
 `HotkeySwapBasketCredits`). EIP-7702 authorization lists are capped at 255
 entries before signature recovery, and EVM nonces survive balance-account
-reaping (`EVM.AccountNonces`). Registration rules at block 9729445:
+reaping (`EVM.AccountNonces`). Registration rules at block 9731094:
 immunity 432,000, lock reduction 28,800, rate limit 10,800, all explicit.
 Still open: `livedata/config.json` describes `SubnetLimit` as "still 128
-at spec 494"; the default is unchanged at 506, but the text needs a
+at spec 494"; the default is unchanged at 507, but the text needs a
 `livedata/` edit. Also still open: the mining screen's miner share
 (`fleet/atlas_fleet_mining.py`) still comes from `SubnetOwnerCut` and
 `OwnerCutEnabled`. That is correct only for subnets still on their seeded
