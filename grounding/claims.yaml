@@ -3,10 +3,10 @@
 # GROUNDING.md is rendered from this file.
 version: 1
 meta:
-  spec_version: 506
-  subtensor_tag: "v506"
-  subtensor_commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-  newest_tag: "v506"
+  spec_version: 507
+  subtensor_tag: "v507"
+  subtensor_commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+  newest_tag: "v507"
   newest_tag_live: true
   last_updated: "2026-12-15T20:53:58Z"
   content_changed: "2026-12-15T20:53:58Z"
@@ -15,6 +15,7 @@ meta:
   verified_through: null
   queued_items: {}
   changelog:
+    - "spec 507 live 2026-12-15 (from 506): 1 PR: #3489"
     - "spec 506 live 2026-12-15 (from 502): 21 PRs: #3479 #3478 #3475 #3476 #3474 #3473 (+15 more)"
     - "spec 502 live 2026-12-11 (from 501): no PR merges"
     - "spec 501 live 2026-12-10 (from 499): 17 PRs: #3423 #3429 #3415 #3428 #3426 #3427 (+11 more)"
@@ -24,7 +25,6 @@ meta:
     - "spec 495 live 2026-11-24 (from 494): 2 PRs: #3358 #3359"
     - "spec 494 live 2026-11-23 (from 493): 2 PRs: #3352 #3351"
     - "spec 493 live 2026-11-20 (from 492): 7 PRs: #3345 #3350 #3349 #3343 #3337 #3340 (+1 more)"
-    - "spec 492 live 2026-11-19 (from 491): no PR merges"
   spec_dates:
     - spec: 432
       prev: 424
@@ -178,6 +178,9 @@ meta:
       date: "2026-12-11"
     - spec: 506
       prev: 502
+      date: "2026-12-15"
+    - spec: 507
+      prev: 506
       date: "2026-12-15"
 claims:
   - id: "emission-001"
@@ -452,7 +455,7 @@ claims:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "yuma-001"
     section: "yuma"
@@ -537,7 +540,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "yuma-004"
@@ -790,7 +793,7 @@ claims:
       - "pallets/swap/src/pallet/impls.rs"
       - "pallets/swap/src/pallet/swap_step.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "dtao-009"
     section: "dtao"
@@ -867,7 +870,7 @@ claims:
     watched_paths:
       - "pallets/swap/src/pallet/mod.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "dtao-013"
     section: "dtao"
@@ -1035,7 +1038,7 @@ claims:
       - "pallets/subtensor/src/staking/stake_utils.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "staking-008"
@@ -1404,7 +1407,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
     item: "Tempo"
@@ -1460,7 +1463,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "WeightsSetRateLimit"
     default: "100"
@@ -1496,7 +1499,7 @@ claims:
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "pallets/subtensor/src/utils/misc.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "ImmunityPeriod"
     default: "4096"
@@ -1530,7 +1533,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MaxAllowedUids"
     default: "256"
@@ -1566,7 +1569,7 @@ claims:
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "pallets/subtensor/src/utils/misc.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MaxAllowedValidators"
     default: "128"
@@ -1600,7 +1603,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MaxDelegateTake"
     default: "11796"
@@ -1634,7 +1637,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MinBurn"
     default: "500000"
@@ -1668,7 +1671,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "Kappa"
     default: "32767"
@@ -1729,7 +1732,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "NetworkRateLimit"
     default: "7200"
@@ -1765,7 +1768,7 @@ claims:
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "pallets/subtensor/src/utils/misc.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MinAllowedWeights"
     default: "1024"
@@ -1868,7 +1871,7 @@ claims:
       - "pallets/subtensor/src/swap/hotkey_lineage.rs"
       - "pallets/subtensor/src/swap/swap_hotkey.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "traps-002"
     section: "traps"
@@ -1900,7 +1903,7 @@ claims:
       - "pallets/subtensor/src/macros/dispatches.rs"
       - "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review:
       reason: "after one citation retry: critic: The cited code shows that the runtime `Migrations` tuple runs `migrate_remove_root_weights` and that it clears `Weights[ROOT]`, but the extrinsic's removal and the claim that composition changes only through `swap_basket` rest on doc comments alone, with no dispatch"
       proposed: "`set_root_weights` no longer applies: the extrinsic was removed, and the runtime `Migrations` tuple runs `migrate_remove_root_weights`, clearing `Weights[ROOT]`; composition now changes only through `swap_basket`."
