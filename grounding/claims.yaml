@@ -8,9 +8,9 @@ meta:
   subtensor_commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
   newest_tag: "v507"
   newest_tag_live: true
-  last_updated: "2026-12-15T20:53:58Z"
-  content_changed: "2026-12-15T20:53:58Z"
-  content_hash: "b9a2eec686b352347f5c64bb607bed71cc36c8fb7fab51c100d61bbba15526db"
+  last_updated: "2026-12-15T23:55:52Z"
+  content_changed: "2026-12-15T23:55:52Z"
+  content_hash: "4f08d75f8fc870320eb88710f1e6c4caa01f2420a30e03682f382845a5119a01"
   pending_on_main: []
   verified_through: null
   queued_items: {}
@@ -455,8 +455,24 @@ claims:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "runtime/src/lib.rs"
-    stale: true
-    review: null
+    stale: false
+    review:
+      reason: "after one citation retry: critic: The cited `seed_subnet_emission_weights` returns early when `netuid.is_root()` and stores nothing, so the claim's unconditional statement that `init_new_network` stores `[0, 0, owner, validator, miner]` leaves out the root-subnet exception (the owner/validator/miner"
+      proposed: "`init_new_network` calls `seed_subnet_emission_weights`, storing `[0, 0, owner, validator, miner]`: owner is `InitialSubnetOwnerCut` in u64 parts, validator half the rest, miner the remainder."
+      proposed_evidence:
+        - path: "pallets/subtensor/src/subnets/subnet.rs"
+          lines: "542-556"
+          ref: "v507"
+          commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+        - path: "pallets/subtensor/src/subnets/emission_weights.rs"
+          lines: "232-266"
+          ref: "v507"
+          commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+        - path: "pallets/subtensor/src/subnets/emission_weights.rs"
+          lines: "414-422"
+          ref: "v507"
+          commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+      at: "2026-12-15T23:51:13Z"
   - id: "yuma-001"
     section: "yuma"
     statement: "In the sparse epoch, without `Yuma3On` bonds use `compute_ema_bonds_normal_sparse` with fixed alpha = 1 − `get_bonds_moving_average`/1_000_000, ignoring `LiquidAlphaOn`; liquid alpha runs only via `compute_bonds_sparse` under Yuma3."
@@ -518,29 +534,29 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
         lines: "232-266"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        ref: "v507"
+        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
         changed_in: "ea7f6d163117915ed8cb27d8866a93d8f6f9a34c"
         pr: 3264
       - path: "runtime/src/lib.rs"
         lines: "1178-1178"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        ref: "v507"
+        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
         changed_in: "672d40a1851b1770dc864a0f045ff8ee2af4fd98"
         pr: 187
       - path: "runtime/src/lib.rs"
         lines: "1259-1259"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        ref: "v507"
+        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
         changed_in: "672d40a1851b1770dc864a0f045ff8ee2af4fd98"
         pr: 187
     live_since_spec: 480
     status: "live"
-    last_verified: "2026-12-15T18:53:43Z"
+    last_verified: "2026-12-15T23:54:05Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "yuma-004"
@@ -769,31 +785,31 @@ claims:
     evidence:
       - path: "pallets/swap/src/pallet/swap_step.rs"
         lines: "10-10"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        ref: "v507"
+        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
         changed_in: "d005de37e16fda9d4f2dac6d55604511ad4820de"
         pr: 2803
       - path: "pallets/swap/src/pallet/impls.rs"
         lines: "243-317"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        ref: "v507"
+        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
         changed_in: "5bc718c48d93444b17787504affebda7999fd53a"
         pr: 3432
       - path: "runtime/src/lib.rs"
         lines: "1292-1307"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        ref: "v507"
+        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
         changed_in: "5fe6d60dd97e9b3184cd57a04dec2433535abbd5"
         pr: 2505
     live_since_spec: 502
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-15T19:50:40Z"
+    last_verified: "2026-12-15T23:55:52Z"
     watched_paths:
       - "pallets/swap/src/pallet/impls.rs"
       - "pallets/swap/src/pallet/swap_step.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "dtao-009"
     section: "dtao"
@@ -853,24 +869,24 @@ claims:
     evidence:
       - path: "pallets/swap/src/pallet/mod.rs"
         lines: "189-211"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        ref: "v507"
+        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
         changed_in: "32fde3ce309d277f6cb630d362b280d1fbf17eb2"
         pr: 2370
       - path: "runtime/src/lib.rs"
         lines: "1292-1307"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        ref: "v507"
+        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
         changed_in: "5fe6d60dd97e9b3184cd57a04dec2433535abbd5"
         pr: 2505
     live_since_spec: 423
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-15T19:50:28Z"
+    last_verified: "2026-12-15T23:55:39Z"
     watched_paths:
       - "pallets/swap/src/pallet/mod.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "dtao-013"
     section: "dtao"
