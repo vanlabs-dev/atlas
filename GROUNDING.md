@@ -2,10 +2,10 @@
 spec_version: 502
 subtensor_tag: "v502"
 subtensor_commit: "5bc718c48d93444b17787504affebda7999fd53a"
-newest_tag: "v505"
+newest_tag: "v506"
 newest_tag_live: false
-last_updated: "2026-12-15T15:46:32Z"
-content_changed: "2026-12-15T15:46:32Z"
+last_updated: "2026-12-15T16:45:48Z"
+content_changed: "2026-12-15T16:45:48Z"
 pending_on_main:
   - "main states spec 506 (live is 502)"
   - "#3479 RaoFoundation/release-506"
