@@ -139,9 +139,10 @@ below the bar. A zero TAO reading with nonzero demand is first a switch
 question, then a bar question.
 
 New subnets register with the switch on. Only root turns it off on an
-existing subnet; the owner cannot. A subnet with the switch off is
-therefore a root decision, not evidence that the team neglected or
-abandoned the subnet. Do not write it as a negative claim about the team.
+existing subnet; the owner cannot. A subnet with the switch off (netuids
+35 and 104 at finalized block 9,729,445) is therefore a root decision, not
+evidence that the team neglected or abandoned the subnet. Do not write it
+as a negative claim about the team.
 
 ---
 
@@ -253,11 +254,20 @@ the earned alpha is kept for the stakers who earned it. Do not write that
 a validator is "withholding", "freezing" or "skimming" root dividends
 because of that error.
 
-A subnet owner may route up to 33% of its alpha emission to the burn and
-recycle slots of its emission vector. Do not describe that as the team
-"destroying holders' value" or "dumping" without evidence beyond the
-setting itself; it is a supported, bounded choice. Atlas does not read the
-vectors, so state a subnet's burn or recycle share only from a chain read.
+A subnet owner may route any share of its alpha emission to the burn and
+recycle slots of its emission vector, including the whole miner slot, and
+may withhold miner emission by weighting the owner key (`miner_burn`).
+Neither changes the subnet's emission share. Do not describe that as the
+team "destroying holders' value", "dumping" or "stiffing miners" without
+evidence beyond the setting itself; it is a supported choice on the
+current chain. Atlas does not read the vectors, so state a subnet's burn,
+recycle or miner share only from a chain read.
+
+A validator's basket trade can fail with `BasketSellAllowanceExceeded`:
+selling a subnet's alpha out of a root fund is capped by an allowance that
+grows only with that subnet's pool-side emission while the fund holds it.
+That is a chain limit on rebalancing, not a validator refusing to manage
+its fund, and staker claims are never held back by it.
 
 A subnet owner may also pay gamma shares of the subnet's emission (up to
 16, at most 10% each) into other whitelisted subnets' gamma. Each epoch

@@ -6,14 +6,110 @@ The three grounding files Atlas retrieves from. Machine-readable hashes in
 | field | value |
 |---|---|
 | Source of truth | this directory, `knowledge/corpus/` in `vanlabs-dev/atlas` (the IntoOps copy is closed and never synced from) |
-| Sync date | 2026-12-11 |
-| Coverage date | 2026-12-11 |
-| Grounded at | Finney `spec_version` **501** |
+| Sync date | 2026-12-16 |
+| Coverage date | 2026-12-16 |
+| Grounded at | Finney `spec_version` **506** |
 | Files | `ground-truth.md`, `fact-patterns.md`, `negative-claim-rules.md` |
 
 ## Live facts this snapshot states
 
-Verified 2026-12-11 against Finney RPC by the runtime upgrade job:
+Verified 2026-12-16 against Finney RPC by the runtime upgrade job:
+
+- Spec **506** (transaction version **3**). Knobs and the emission-switch
+  map read together at finalized block 9729445
+  (`0x62139b052e44d2c1fc26fd9092ed6aec7448869b8b861dd60d73b3f9e04af30f`).
+  Chain-read probe clean at finalized block 9729444
+  (`0x19c8e314bdcdd442d4a55d31f33289746d6157620ffd328346f0754164295cb8`;
+  no failures: every item Atlas reads keeps its name, shape and default).
+  Source: the subtensor `v506` tag (`536013fa7f00`, `runtime/src/lib.rs`
+  `spec_version: 506`, `transaction_version: 3`); `spec-506.diff` runs
+  from the 501 release through the 502, 503 and 505 releases to the 506
+  release. Finney moved from 501 to 506. The 506 release itself adds no
+  calls or migrations; the chain changes below come from 502 to 505.
+- Knob values: none changed since the 2026-12-11 read. `EmissionBarRank`
+  **48** (explicit; code default 32), `EmissionBarQuantile` 0.75 explicit
+  and inert, `EmissionGateExponent` unset (default 3),
+  `BasketConcentrationCap` 7865, `BasketTradingEnabled` true,
+  `MaturityRate` 311622 (explicit), `UnlockRate` unset,
+  `PendingChildKeyCooldown` 7200, `StakeThreshold` 1000 TAO, `CKBurn` 0,
+  `NetworkImmunityPeriod` 432000, `NetworkLockReductionInterval` 28800,
+  `NetworkRateLimit` 10800, `SubnetLimit` **160** (all explicit; the
+  `SubnetLimit` code default is still 128 at spec 506); `MaxChildkeyTake`,
+  `MinChildkeyTake`, `TxChildkeyTakeRateLimit`,
+  `CommitRevealWeightsVersion` and the three claim dust floors unset.
+- `SubnetEmissionEnabled`: **139 keys for 139 subnets, netuids 35 and 104
+  off** (three new subnets since the 2026-12-11 read, 21 of 160 slots
+  free). Root switched 35 and 104 off; no mechanic in the diff touches the
+  switch.
+- Spec 506 shipped (from the 502 to 505 releases):
+  - Emission shares are the gated EMA price alone: `get_shares` no longer
+    scales by (1 - `MinerBurned`) (`coinbase/subnet_emissions.rs`).
+    `MinerBurned` is still written each epoch, observational only, and
+    never rewrites `SubnetEmissionWeights` (the
+    `sync_emission_weights_from_miner_withheld` helper is deprecated and
+    has no caller; `MinerBurnedAutoBurn` / `MinerBurnedAutoRecycle` stay
+    empty).
+  - Emission weight rules: the 33% burn-plus-recycle ceiling and the 33%
+    miner floor are gone; owner at most 33% (lease subnets at least 18%),
+    validator at most 50% and above root's baseline, exact sum to one.
+  - Basket sell allowance: `swap_basket` / `swap_basket_many` sells of a
+    non-root subnet's alpha fail with `BasketSellAllowanceExceeded` above
+    the fund's banked allowance, which accrues from the subnet's
+    `SubnetTaoInEmission` plus `SubnetExcessTao` per unit of live fund
+    alpha (`SubnetBasketSellRate`, `BasketLiveAlpha`,
+    `SubnetBasketLiveAlpha`, `BasketSellAllowance`, `BasketSellRateLast`,
+    `SubnetCumulativeTaoEmission`). Migrations `seed_basket_sell_cap_v1`
+    and `_v2` seed live alpha with every allowance at zero. Staker claims
+    are not clamped (they debit the allowance); dissolution and dust
+    consolidation are exempt; hotkey swaps move it.
+  - Child keys: activation after min(`PendingChildKeyCooldown`, tempo),
+    so one tempo on mainnet; the `set_children` rate limit is 0; more than
+    5 children fails with `TooManyChildren`.
+  - Lending pallet (index 35): shorts (lift-funded by default, or minted),
+    longs and buying longs on subnet pools, six position calls and nine
+    root setters, `LendingRuntimeApi` v2; `IsShortingEnabled`, `IsLongingEnabled` and `IsBuyLongingEnabled`
+    written false by its start-up step. Only `Any` proxies admit the
+    position calls. Coldkey swaps move positions and refuse a destination
+    with positions (`ColdkeySwapDestinationHasLendingPositions`);
+    dissolution settles positions into the pot first.
+  - Validator alpha with no recipient in a tempo is recycled; childkey
+    dividend splits keep alpha/root provenance.
+  - Proxies: every guarded proxy type admits `MevShield.submit_encrypted`
+    (one `proxy` level), and `RealPaysFee` lets a never-funded delegate
+    transact. `terminate_lease` is refused to classical signers while
+    `EcFrozen` is set.
+  - Commit-burn setters (AdminUtils 123 to 127) no longer consume the
+    owner hyperparameter rate limit. Locks exclude miner collateral from
+    lockable and transferable stake. Null timelocked commit payloads are
+    capped at the CRv3 size divided by the mechanism count. Swap, crowdloan
+    (inline or preimage-backed finalization calls with a weight budget),
+    commitment, EVM precompile and transaction-validation hardening.
+- Not live at 506: the automatic sync of `MinerBurned` into the emission
+  weight vector (written, then kept only as a deprecated helper with no
+  caller); and the miner-burn multiplier, whose removal was reverted once
+  in the branch (`2f940c2bf`): the shipped v506 `get_shares` has no
+  multiplier. Lending open calls are not live in effect
+  until root sets a switch, which was not read.
+- Off chain in the diff: Python SDK 11.3.12 and `bittensor-core` 0.1.19
+  (`btcli lending`, lending intents and reads, proxied shield carriers,
+  `RealPaysFee`), deploy and release tooling, docs and CI.
+- Not read, so not stated as live: the three lending switches and every
+  `Lending` item, `BasketSellAllowance` and the other sell-cap items,
+  `MinerBurnedAutoBurn`, `MinerBurnedAutoRecycle`, `SubnetEmissionWeights`.
+- Items Atlas reads whose meaning changed in a way the probe cannot see:
+  `MinerBurned` (names, shape and default unchanged) no longer enters the
+  emission share; `livedata/atlas_live_gate.py` still computes demand
+  shares as moving price x (1 - `MinerBurned`), which overstates the
+  effect for subnets that withhold miner emission. `PendingChildKeyCooldown`
+  (read 7200) is no longer the child-key delay on its own: the delay is
+  the shorter of it and the subnet tempo. If root opens lending, a long or
+  lift-funded short moves TAO and alpha out of `SubnetTAO` and
+  `SubnetAlphaIn` into custody at an unchanged price, and a minted short
+  changes `SubnetAlphaOut`. The 495 and 501 notes below still apply.
+
+Verified 2026-12-11 against Finney RPC by the runtime upgrade job. The
+knob values above supersede this read (none changed); its mechanics are
+still live at 506 except where the 506 section above replaces them:
 
 - Spec **501** (transaction version **3**). Knobs and the emission-switch
   map read together at finalized block 9694053
@@ -95,7 +191,7 @@ Verified 2026-12-11 against Finney RPC by the runtime upgrade job:
 
 Verified 2026-12-09 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 501 except where the 501 section above replaces them:
+still live at 506 except where the 501 and 506 sections above replace them:
 
 - Spec **499** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9680403
@@ -179,7 +275,7 @@ still live at 501 except where the 501 section above replaces them:
 
 Verified 2026-12-04 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 501 except where the 501 section above replaces them:
+still live at 506 except where the 501 and 506 sections above replace them:
 
 - Spec **498** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9647494
@@ -260,7 +356,7 @@ still live at 501 except where the 501 section above replaces them:
 
 Verified 2026-11-26 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 501:
+still live at 506:
 
 - Spec **497** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9587117
@@ -317,7 +413,7 @@ still live at 501:
 
 Verified 2026-11-25 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 501 except where the 498, 499 and 501 sections above replace them:
+still live at 506 except where the 498, 499, 501 and 506 sections above replace them:
 
 - Spec **495** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9578564
@@ -393,7 +489,7 @@ still live at 501 except where the 498, 499 and 501 sections above replace them:
 
 Verified 2026-11-24 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-501 except where the 495, 498, 499 and 501 sections above replace them:
+506 except where the 495, 498, 499, 501 and 506 sections above replace them:
 
 - Spec **494** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9573918
@@ -506,7 +602,7 @@ knob values above supersede this read; its mechanics are still live at
 
 Verified 2026-11-11 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-501 except where the 494, 495, 498, 499 and 501 sections above replace them:
+506 except where the 494, 495, 498, 499, 501 and 506 sections above replace them:
 
 - Spec **490**. Knobs and the emission-switch map read together at
   finalized block 9478248
@@ -566,7 +662,7 @@ knob values above supersede this read; its mechanics are still live at
 
 Verified 2026-11-07 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-501 except where the 490, 494, 495, 498, 499 and 501 sections above replace them:
+506 except where the 490, 494, 495, 498, 499, 501 and 506 sections above replace them:
 
 - Spec **488**. Knobs and the emission-switch map read together at
   finalized block 9451247
@@ -590,9 +686,9 @@ knob values above supersede this read; its mechanics are still live at
 - `SubnetEmissionEnabled`: 128 keys for 128 subnets, **only 82 off**.
   SN103, off at the 2026-10-27 read, is on.
 - Spec 488 shipped (from the 487 and 488 releases):
-  - Emission vector burn and recycle slots are enabled: together at most
-    33% (`BurnRecycleEmissionAboveMaximum`; the old must-be-zero errors
-    stay only as deprecated indices). Burn destroys alpha, recycle lowers
+  - Emission vector burn and recycle slots are enabled (any share since
+    506, which dropped the 33% ceiling and `BurnRecycleEmissionAboveMaximum`;
+    the old must-be-zero errors stay only as deprecated indices). Burn destroys alpha, recycle lowers
     `SubnetAlphaOut`. Neither enters `MinerBurned` or the emission share.
   - Gamma: dollar-valued subnet service credit minted by burning alpha
     (`move_gamma` 160, `close_gamma_deposit` 161, daily cap 163; the mint,
@@ -659,7 +755,7 @@ Verified 2026-11-05 against Finney RPC, workstation reads (audit WP13):
 
 Verified 2026-10-27 against Finney RPC (`https://entrypoint-finney.opentensor.ai`).
 The knob values above supersede this read; the mechanics below are still
-live at 501 (the 488, 490, 494, 495, 497, 498, 499 and 501 diffs leave them as
+live at 506 (the 488, 490, 494, 495, 497, 498, 499, 501 and 506 diffs leave them as
 stated unless noted above):
 
 - Spec **486**. Knobs, emission-switch map, dust-floor storage and the
@@ -777,8 +873,8 @@ stated unless noted above):
   - Resolved outside the corpus: `livedata/atlas_live.py`
     `SUBNET_PARAM_DEFAULTS` now records an absent `SubnetEmissionEnabled`
     key as `true`, matching the runtime's `DefaultTrue` (unchanged at
-    501). Every live subnet has an explicit key (136 of 136 at finalized
-    block 9694053).
+    506). Every live subnet has an explicit key (139 of 139 at finalized
+    block 9729445).
 - Carried from spec 482 and still live (not touched by the 483, 484 or
   486 diffs):
   - Yuma miner payouts apportion the accumulated miner budget in full by
@@ -791,9 +887,10 @@ stated unless noted above):
     at upgrade from each subnet's legacy owner-cut state
     (`migrate_seed_subnet_emission_weights`; default `[0, 0, 0.18, 0.41,
     0.41]`). The owner or root sets it with
-    `sudo_set_subnet_emission_weights` (call 114): burn plus recycle at
-    most 33% (since 488; was 0), owner at most 33% (lease-created subnets at least 18%), validator at
-    most 50%, miner at least 33%. Owner changes are limited per subnet by
+    `sudo_set_subnet_emission_weights` (call 114): owner at most 33%
+    (lease-created subnets at least 18%), validator at most 50%; burn,
+    recycle and miner any share since 506 (burn plus recycle was capped at
+    33% from 488 to 501, with a 33% miner floor). Owner changes are limited per subnet by
     `SubnetEmissionWeightsRateLimit` (default 360 blocks since 494, was
     50,400); the first change is free, root is exempt,
     dissolution clears the key. EVM subnet precompile
@@ -903,19 +1000,22 @@ stated unless noted above):
   the TAO paid; EIP-2537 BLS12-381 precompiles at `0x0b` to `0x11`;
   `StakingHotkeys` entries are kept until a pair's last alpha key and
   basket watermark are gone (`migrate_cleanup_staking_hotkeys_v3`).
-- `SubnetLimit` is **160** (explicit) at finalized block 9694053; root
+- `SubnetLimit` is **160** (explicit) at finalized block 9729445; root
   set it from 128 by sudo at block 9570424 (2026-11-23), and the code
   default is 128.
 - Emission bar is **rank-pinned**: `EmissionBarRank` explicit at **48**
   (code default 32), `EmissionBarQuantile` 0.75 explicit and inert,
-  `EmissionGateExponent` unset (default 3), at finalized block 9694053.
-- `SubnetEmissionEnabled` is live. 136 keys for 136 subnets at finalized
-  block 9694053; **none off** (82, 103 and 110 all on).
+  `EmissionGateExponent` unset (default 3), at finalized block 9729445.
+  Shares are the gated EMA price alone since 506 (no miner-burn factor).
+- `SubnetEmissionEnabled` is live. 139 keys for 139 subnets at finalized
+  block 9729445; **35 and 104 off** (82, 103 and 110 on).
 - `set_root_weights` is **retired** (`migrate_remove_root_weights`, spec
   469): `Weights[ROOT]` cleared, `RootWeightSettingEnabled` and
   `RootWeightsCap` removed. Dividends accumulate in place.
 - `BasketConcentrationCap` is **7865** (explicit, about 12% of fund NAV;
   code default 4096 = 1/16). It caps basket-trade buys (`swap_basket` and each `swap_basket_many` leg).
+  Basket-trade sells of subnet alpha are capped by the fund's
+  inflation-matched sell allowance since 506 (not read).
 - `BasketTradingEnabled` is **true** (explicit). It gates `swap_basket` and
   `swap_basket_many`, the only ways fund composition changes. A hotkey can
   still be frozen.
@@ -932,7 +1032,7 @@ stated unless noted above):
   items are gone from metadata (`migrate_alpha_v2_and_unstake_dust_v1`);
   stake shares live in `AlphaV2` / `TotalHotkeySharesV2`, the only items
   the runtime reads since 490.
-- Subnet registration rules at finalized block 9694053:
+- Subnet registration rules at finalized block 9729445:
   `NetworkImmunityPeriod` **432,000** (60 days),
   `NetworkLockReductionInterval` **28,800** (4 days), `NetworkRateLimit`
   **10,800** (1.5 days), all explicit. Root set the first two on
@@ -943,21 +1043,22 @@ stated unless noted above):
   2026-11-24 reads. `NetworkMinLockCost` (1 TAO) and
   `NetworkLastLockCost` (884.38 TAO) are not in the knob read; those values
   are from a one-off read at finalized block 9,278,789 on 2026-10-14.
-- Claim dust floors are unset on chain at finalized block 9694053. Code
+- Claim dust floors are unset on chain at finalized block 9729445. Code
   defaults apply: row floor min(1 TAO, 10 bps of anchored NAV); slice
   floor 0.0001 TAO. Cash-first claims are not live.
 
 [../supersession-markers.json](../supersession-markers.json) is empty,
-reviewed at the spec 501 re-sync. Corpus claims that went stale: the V2
-cleartext announcement as the way to swap a coldkey (announcements are
-closed; `swap_coldkey` swaps at once), the recovery-lock coldkey being
-able to announce again, a coldkey swap into the basket escrow as a way to
-open a fund row, and the `TooManyGammaDeposits` check at announcement.
-Two more needed completing: crowdloan finalization calls (UID
-registration and PQ bind calls refused) and `Any` proxies (PQ bind calls
-excluded). This re-sync rewrote each claim in place and added the new
-`PqKeys` facts, so no stale unit remains and no marker is needed. Add a
-marker if a corpus claim goes stale before the next re-sync.
+reviewed at the spec 506 re-sync. Corpus claims that went stale: the
+emission share as EMA price x (1 - miner_burn) and miner_burn as a cut to
+emission share; the 33% burn-plus-recycle ceiling and the 33% miner floor
+of the emission vector; the child-key delay as `PendingChildKeyCooldown`
+(7,200 blocks) with a 150-block `set_children` rate limit; the commit-burn
+setters under the owner rate limit; and the emission switch as on for
+every subnet. Basket trades needed completing with the sell allowance, and
+the runtime with the Lending pallet. This re-sync rewrote each claim in
+place, keeping the miner-burn history as dated history, so no stale unit
+remains and no marker is needed. Add a marker if a corpus claim goes
+stale before the next re-sync.
 
 ## Re-sync procedure
 

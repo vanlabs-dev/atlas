@@ -48,15 +48,34 @@ during apply:
   ingestion are **removed**, not disabled. Their tables and rows stay. The
   `root-rotation` promotion item due 2026-11-04 is void.
 
-## Live chain (2026-12-11)
+## Live chain (2026-12-16)
 
-Finney `spec_version` **501**, transaction version **3** (knob and
-emission-switch read at finalized block 9694053; chain-read probe clean at
-finalized block 9694052). No knob value changed since the 2026-12-09 read:
+Finney `spec_version` **506**, transaction version **3** (knob and
+emission-switch read at finalized block 9729445; chain-read probe clean at
+finalized block 9729444). No knob value changed since the 2026-12-11 read:
 `EmissionBarRank` is explicit at **48** (code default 32),
 `NetworkRateLimit` is **10,800** blocks (1.5 days), `SubnetLimit` is
 explicit at **160** (code default 128). `SubnetEmissionEnabled` holds
-136 keys for 136 subnets with **none off**. Spec 501 (the 500 changes;
+139 keys for 139 subnets with **35 and 104 off** (root, no upgrade
+mechanic). Spec 506 (the 502 to 505 changes; 506 itself adds none)
+makes emission shares the gated EMA price alone: `MinerBurned` no longer
+scales them and never rewrites the emission vector. The vector loses the
+33% burn-plus-recycle ceiling and the 33% miner floor (owner at most 33%,
+validator at most 50% remain). Basket-trade sells of subnet alpha are
+capped by an inflation-matched per-fund sell allowance
+(`BasketSellAllowanceExceeded`), seeded at zero at the upgrade and grown
+only by that subnet's pool-side TAO emission; staker claims are not
+capped. A child-key change applies after the shorter of
+`PendingChildKeyCooldown` and the tempo (one tempo on mainnet) and
+`set_children` has no rate limit. The Lending pallet (index 35: shorts,
+longs, buying longs) ships with its three root switches written off (not
+read; `Any` proxies only). Every guarded proxy type can carry
+`MevShield.submit_encrypted` for its real. Validator alpha with no
+recipient is recycled; commit-burn setters skip the owner rate limit. No
+item Atlas reads changed name, shape or default (probe clean), but
+`MinerBurned` no longer enters the share: `livedata/atlas_live_gate.py`
+still weights demand shares by (1 - `MinerBurned`), which needs a
+`livedata/` change outside the upgrade job's scope. Spec 501 (the 500 changes;
 501 itself adds none) makes coldkey swaps immediate: the coldkey signs
 `swap_coldkey` (call 200, `Any` proxy only, 0.1 TAO key-swap cost) and
 both announce calls return `Deprecated`; earlier announcements still
@@ -165,8 +184,8 @@ deposits can open at an unassociated hotkey. The runtime reads only the V2
 stake items, and the EVM coldkey-total views meter gas per scanned step.
 No item Atlas reads was renamed, removed or reshaped (probe clean).
 Spec 488 (with the 487 release it includes) enables the emission
-vector's burn and recycle slots (together at most 33%; they destroy alpha
-and do not change emission share), adds gamma (a dollar-valued subnet
+vector's burn and recycle slots (together at most 33% until 506 dropped
+the ceiling; they destroy alpha and do not change emission share), adds gamma (a dollar-valued subnet
 service credit minted by burning alpha, gated by `GammaEnabled` and
 `SubnetGammaEnabled`, both off by default and not read) and `set_service`
 listings, adds hashed and post-quantum wallet accounts behind
@@ -201,15 +220,15 @@ Each subnet has an emission weight vector
 `[burn, recycle, owner, validator, miner]` (`SubnetEmissionWeights`,
 seeded 0/0/18/41/41). The owner or root sets it with
 `sudo_set_subnet_emission_weights` (call 114, owner rate limit a
-root-settable storage value, default 360 blocks; burn plus recycle at most 33%, owner at most 33%, validator at
-most 50%, miner at least 33%).
+root-settable storage value, default 360 blocks; owner at most 33%,
+validator at most 50%; burn, recycle and miner any share since 506).
 Root is paid its baseline share (default 41% validator share and the
 global `TaoWeight`) off the top of the validator slot every block. There is
 no per-subnet TAO weight: the multiplier and spec 480's `SubnetTaoWeight`
 were dropped before 481 shipped. The legacy owner-cut setters return
 `Deprecated`; `SubnetOwnerCut` and `OwnerCutEnabled` stay in metadata but
 drive no emission. Atlas does not read the vectors.
-`SubnetEmissionEnabled` off for **no netuid** (136 of 136 on). Emission bar
+`SubnetEmissionEnabled` off for **netuids 35 and 104** (137 of 139 on). Emission bar
 is rank-pinned (N explicit at 48, code default 32; q 0.75 explicit and
 inert; h unset, default 3). `set_root_weights` is retired (`Weights[ROOT]` cleared, the
 curation switch removed). `BasketTradingEnabled` is **true** (explicit).
@@ -240,15 +259,16 @@ leaves a delegator's stake on the old hotkey when it cannot follow without
 growing that list (`HotkeySwapStakeRetained`, root credits in
 `HotkeySwapBasketCredits`). EIP-7702 authorization lists are capped at 255
 entries before signature recovery, and EVM nonces survive balance-account
-reaping (`EVM.AccountNonces`). Registration rules at block 9694053:
+reaping (`EVM.AccountNonces`). Registration rules at block 9729445:
 immunity 432,000, lock reduction 28,800, rate limit 10,800, all explicit.
 Still open: `livedata/config.json` describes `SubnetLimit` as "still 128
-at spec 494"; the default is unchanged at 501, but the text needs a
+at spec 494"; the default is unchanged at 506, but the text needs a
 `livedata/` edit. Also still open: the mining screen's miner share
 (`fleet/atlas_fleet_mining.py`) still comes from `SubnetOwnerCut` and
 `OwnerCutEnabled`. That is correct only for subnets still on their seeded
-vector; a subnet can also divert up to 33% to burn and recycle, and since
-490 pay gamma shares out of the split. The fix needs a `SubnetEmissionWeights` read and a `fleet/`
+vector; since 506 a subnet can divert any share, the whole miner slot
+included, to burn and recycle, and since 490 pay gamma shares out of the
+split. The fix needs a `SubnetEmissionWeights` read and a `fleet/`
 change, both outside the upgrade job's scope. Resolved: the livedata
 switch watch now records an absent `SubnetEmissionEnabled` key as `true`,
 matching the runtime default.
