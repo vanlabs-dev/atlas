@@ -4,8 +4,8 @@ subtensor_tag: "v508"
 subtensor_commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
 newest_tag: "v508"
 newest_tag_live: true
-last_updated: "2026-12-16T20:57:10Z"
-content_changed: "2026-12-16T20:57:10Z"
+last_updated: "2026-12-16T21:54:42Z"
+content_changed: "2026-12-16T21:54:42Z"
 pending_on_main: []
 ---
 
@@ -58,26 +58,27 @@ with it, and code checked that every number in it appears in those lines.
 
 ## 3. dTAO pools, swaps, fees, slippage
 
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: On dynamic subnets (mechanism 1) `current_price` is `calculate_price` = (w1/w2)*(y/x), x = alpha reserve, y = TAO reserve, quote weight w2 stored in `SwapBalancer`; it returns 0 if the alpha reserve is zero, other mechanisms 1. [v506 sw/pallet/impls.rs:22-36; sw/pallet/balancer.rs:240-261; sw/pallet/mod.rs:102-111]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-14: Swap `price_limit` is RAO per alpha, divided by 1_000_000_000 into a price; if the current price is already past the limit the swap fails `PriceLimitExceeded`. [v502 sw/pallet/impls.rs:445-463,243-325; primitives/swap-interface/src/order.rs:44-87]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-14: `FeeRate` defaults to 33 parts of `u16::MAX`, taken from the input before the swap; `drop_fees` makes it zero and non-dynamic mechanisms pay none. [v502 sw/pallet/impls.rs:356-372; sw/pallet/mod.rs:89-97; sw/pallet/swap_step.rs:48-55]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: A swap step's `fee_to_block_author` is its whole fee (`fee_paid`); `settle_tao_fee_to_author` pays TAO fees to the block author and `settle_alpha_fee_to_author` sells alpha fees fee-free for TAO, burning the alpha if no author. [v506 sw/pallet/swap_step.rs:104-153; st/staking/stake_utils.rs:1147-1189]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: Net input above `MAX_SWAP_INPUT_RESERVE_MULTIPLIER` (1_000) times the input reserve fails `SwapInputTooLarge`; an output reserve below `MinimumReserve` (`SwapMinimumReserve` 1_000_000) fails `ReservesTooLow`. [v507 sw/pallet/swap_step.rs:10-10; sw/pallet/impls.rs:243-317; runtime/src/lib.rs:1292-1307]
+- On dynamic subnets (mechanism 1) `current_price` is `calculate_price` = (w1/w2)*(y/x), x = alpha reserve, y = TAO reserve, quote weight w2 stored in `SwapBalancer`; it returns 0 if the alpha reserve is zero, other mechanisms 1. [v508 sw/pallet/impls.rs:20-47; sw/pallet/balancer.rs:416-437; sw/pallet/mod.rs:102-111]
+- Swap `price_limit` is RAO per alpha, divided by 1_000_000_000 into a price; a buy needs current price below the limit and a sell above it, otherwise the swap fails `PriceLimitExceeded`. [v508 sw/pallet/impls.rs:426-445,300-313; primitives/swap-interface/src/order.rs:44-87]
+- `FeeRate` defaults to 33 parts of `u16::MAX`; `do_swap` takes amount × rate / `u16::MAX` off the input before swapping, and `drop_fees` or a mechanism other than 1 makes the rate 0. [v508 sw/pallet/mod.rs:89-97; sw/pallet/impls.rs:254-343]
+- A swap step's `fee_to_block_author` is its whole fee; `settle_tao_fee_to_author` pays TAO fees to the block author or, with no author, destroys them via `recycle_or_burn_tao`; `settle_alpha_fee_to_author` sells alpha fees fee-free for TAO or burns them. [v508 sw/pallet/swap_step.rs:96-119; st/staking/stake_utils.rs:1130-1178]
+- Net input above `MAX_SWAP_INPUT_RESERVE_MULTIPLIER` (1_000) times the input reserve fails `SwapInputTooLarge`; an output reserve below `MinimumReserve` (`SwapMinimumReserve` 1_000_000) fails `ReservesTooLow`. [v508 sw/pallet/swap_step.rs:11-11; sw/pallet/impls.rs:289-303; runtime/src/lib.rs:1292-1307]
 - User liquidity is permanently disabled: `add_liquidity`, `remove_liquidity`, `modify_position`, `toggle_user_liquidity` and `disable_lp` all return `Deprecated`. [v497 sw/pallet/mod.rs:213-270]
-- **UNVERIFIED (pending review)** (after one citation retry: critic: The reserve delta equals `amount_paid_in`, but the cited lines never show how `swap_inner` builds `amount_paid_in` from the...). last verified 2026-12-14: On a buy only the TAO that enters the reserve is added to `SubnetTAO` and `TotalStake`; the swap fee leaves the subnet account for the block author and is not counted. [v502 st/staking/stake_utils.rs:1021-1031]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `set_fee_rate` is root-only and capped by `MaxFeeRate`, which the runtime sets to `SwapMaxFeeRate` 10000. [v507 sw/pallet/mod.rs:189-211; runtime/src/lib.rs:1292-1307]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `SubnetFastMovingPrice` is an unclamped spot EMA, half-life `BASKET_FAST_EMA_HALF_LIFE_BLOCKS` 600, that `update_moving_prices` advances for each mechanism 1 subnet even before start_call. [v506 st/staking/stake_utils.rs:77-129; st/coinbase/block_step.rs:55-68; st/lib.rs:289-294]
+- On a buy `amount_paid_in` comes from the swap of the input net of fee (`requested_delta_in`), and only `amount_paid_in` is added to `SubnetTAO` and `TotalStake`; the fee is not counted as stake. [v508 sw/pallet/impls.rs:289-330; primitives/swap-interface/src/lib.rs:241-264; st/staking/stake_utils.rs:1016-1026]
+- `set_fee_rate` is root-only and capped by `MaxFeeRate`, which the runtime sets to `SwapMaxFeeRate` 10000. [v508 sw/pallet/mod.rs:189-211; runtime/src/lib.rs:1292-1307]
+- `SubnetFastMovingPrice` is an unclamped spot EMA, half-life `BASKET_FAST_EMA_HALF_LIFE_BLOCKS` 600, that `update_moving_prices_for` advances each block for every mechanism 1 subnet, even before start_call. [v508 st/staking/stake_utils.rs:100-165; st/coinbase/block_step.rs:6-107; st/lib.rs:289-294]
 
 ## 4. Staking
 
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-14: `do_set_perpetual_lock` stores `DecayingLock` = false, which `is_perpetual_lock` reads, so that lock's mass stops decaying while conviction still matures; a lock on the `SubnetOwnerHotkey` has conviction equal to its locked mass. [v502 st/staking/lock.rs:85-177,266-385,477-596]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `lock_stake` locks alpha per coldkey per subnet to one hotkey; the lock is subnet-wide, so `validate_remove_stake` rejects unstaking more than total minus locked minus miner collateral with `StakeUnavailable`. [v506 st/macros/dispatches.rs:2829-2850; st/staking/lock.rs:644-706; st/staking/stake_utils.rs:1921-1977]
-- **UNVERIFIED (pending review)** (citation pallets/subtensor/src/staking/lock.rs:266-386 is over 120 lines). last verified 2026-12-14: Non-perpetual locked mass decays by `exp_decay` of dt and `UnlockRate`; when `owner_lock` is false, conviction matures from it with timescale `MaturityRate`; both default to 934_866 blocks (code comment: 50% in ~90 days). [v502 st/lib.rs:2431-2449; st/staking/lock.rs:266-385,845-879]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: Stake weight per hotkey is inherited alpha plus inherited TAO times `get_tao_weight` (`TaoWeight` / u64::MAX); the runtime constant `SubtensorInitialTaoWeight` is 971_718_665_099_567_868 (~5.27%). [v507 st/staking/stake_utils.rs:234-295; st/subnets/emission_weights.rs:98-101; runtime/src/lib.rs:1189-1189]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: In `split_parent_child_dividends` (behind `get_parent_child_dividends_distribution`), the childkey take and the recycled `get_ck_burn` share come only from parents whose owning coldkey differs from the child's. [v506 st/coinbase/run_coinbase.rs:1054-1142,1176-1185]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `validate_remove_stake` on root requires `RootStakeUnlockInterval` blocks since the pair's `LastColdkeyHotkeyStakeBlock`, which root stake adds and removes reset via `touch_root_stake_age`, else `RootStakeLocked`; `0` disables the hold. [v506 st/staking/stake_utils.rs:1107-1128,1302-1411,1923-1991]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-14: A lock top-up must target the existing hotkey (`LockHotkeyMismatch`) and keep locked mass within subnet alpha minus miner collateral (`InsufficientStakeForLock`); `do_move_lock` zeroes conviction unless both hotkeys share an owning coldkey. [v502 st/staking/lock.rs:683-738,1562-1603]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-14: After `ONE_YEAR`, `change_subnet_owner_if_needed` hands the subnet to the top-conviction hotkey only if it alone holds over 18% of `SubnetAlphaOut` minus `SubnetProtocolAlpha` and burned alpha, its coldkey is new and real, and it registers. [v502 st/staking/lock.rs:14-14,931-970,1043-1115]
+- `do_set_perpetual_lock` stores `DecayingLock` = false, which `is_perpetual_lock` reads, so that lock's mass stops decaying while conviction still matures; a lock on the `SubnetOwnerHotkey` has conviction equal to its locked mass. [v508 st/staking/lock.rs:152-270,271-386,477-596]
+- `lock_stake` locks alpha per coldkey per subnet to one hotkey; the lock is subnet-wide, so `validate_remove_stake` rejects unstaking beyond total minus locked, miner collateral and (on root) lending-locked stake with `StakeUnavailable`. [v508 st/macros/dispatches.rs:2829-2850; st/staking/lock.rs:644-705; st/staking/stake_utils.rs:1912-1966]
+- Non-perpetual locked mass decays by `exp_decay` of dt and `UnlockRate`; when `owner_lock` is false, conviction matures from it with timescale `MaturityRate`; both default to 934_866 blocks (code comment: 50% in ~90 days). [v508 st/lib.rs:2580-2598; st/staking/lock.rs:266-385,871-907]
+- Stake weight per hotkey is inherited alpha plus inherited TAO times `get_tao_weight` (`TaoWeight` / u64::MAX); the runtime constant `SubtensorInitialTaoWeight` is 971_718_665_099_567_868 (~5.27%). [v508 st/staking/stake_utils.rs:270-331; st/subnets/emission_weights.rs:99-101; runtime/src/lib.rs:1189-1189]
+- In `split_parent_child_dividends` (behind `get_parent_child_dividends_distribution`), the childkey take and the recycled `get_ck_burn` share come only from parents whose owning coldkey differs from the child's. [v508 st/coinbase/run_coinbase.rs:942-1061,1062-1181,1182-1251]
+- `validate_remove_stake` on root needs `RootStakeUnlockInterval` blocks since the pair's `LastColdkeyHotkeyStakeBlock` (reset by root add and remove via `touch_root_stake_age`), else `RootStakeLocked`; `0` disables. [v508 st/staking/stake_utils.rs:1090-1111,1294-1400,1912-1977]
+- Lock top-ups must target the existing hotkey (`LockHotkeyMismatch`) and stay within alpha minus miner collateral and lending root lock (`InsufficientStakeForLock`); `do_move_lock` zeroes conviction unless hotkeys share an owning coldkey. [v508 st/staking/lock.rs:707-749,1590-1631]
+- After `ONE_YEAR`, `change_subnet_owner_if_needed` hands the subnet to the top-conviction hotkey only if it alone holds over 18% of `SubnetAlphaOut` minus `SubnetProtocolAlpha` and burned alpha, its coldkey is new and real, and it registers. [v508 st/staking/lock.rs:14-14,1071-1143]
+- Once `SubtokenEnabled`, `schedule_or_apply_ck` holds new children in `PendingChildKeys` for `PendingChildKeyCooldown` (default 7_200) capped at the subnet tempo. [v508 st/staking/set_children.rs:564-584; st/lib.rs:4585-4601,1652-1657]
 
 ## 5. Registration, immunity and pruning
 
@@ -116,7 +117,7 @@ with it, and code checked that every number in it appears in those lines.
 
 ## 8. Deprecated / common traps
 
-- `get_shares_with_total_price` gates the raw EMA-price shares and `MinerBurned` does not scale a subnet's share of chain emission. (stopped applying at spec 508) [v508 st/coinbase/subnet_emissions.rs:42-85,359-442,443-532]
+- `get_shares_with_total_price` gates the raw EMA-price shares and `MinerBurned` does not scale a subnet's share of chain emission. (stopped applying at spec 508, 2026-12-16) [v508 st/coinbase/subnet_emissions.rs:42-85,359-442,443-532]
 - **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: The runtime registers the `migrate_remove_root_weights` migration through its `remove_root_weights::Migration` wrapper. The migration clears `Weights[ROOT]` and kills `RootWeightSettingEnabled`, the storage retired with `set_root_weights`. Validators rebalance baskets with `swap_basket` (call 150) or `swap_basket_many` (call 151). [v507 st/migrations/migrate_remove_root_weights.rs:8-119; runtime/src/lib.rs:2199-2207; st/macros/dispatches.rs:2380-2427]
 - **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `SubnetOwnerCut` and `OwnerCutEnabled` no longer set the owner's emission, and their setters return `Error::Deprecated`; now the owner share is slot 2 of the per-subnet `SubnetEmissionWeights` vector, and zero disables it. [v506 st/lib.rs:2675-2713; au/lib.rs:1755-1765,3180-3192]
 - User liquidity positions no longer apply: `add_liquidity`, `remove_liquidity`, `modify_position`, `toggle_user_liquidity` and `disable_lp` always return `Deprecated`, and user liquidity is permanently disabled. (stopped applying at spec 423) [v497 sw/pallet/mod.rs:213-270]
@@ -127,6 +128,7 @@ with it, and code checked that every number in it appears in those lines.
 
 ## 9. Changelog of live spec bumps
 
+- spec 508 live 2026-12-16 (from 507): 6 PRs: #3484 #3490 #2853 #3491 #3487 #3492
 - spec 507 live 2026-12-15 (from 506): 1 PR: #3489
 - spec 506 live 2026-12-15 (from 502): 21 PRs: #3479 #3478 #3475 #3476 #3474 #3473 (+15 more)
 - spec 502 live 2026-12-11 (from 501): no PR merges
@@ -136,4 +138,3 @@ with it, and code checked that every number in it appears in those lines.
 - spec 497 live 2026-11-26 (from 495): 3 PRs: #3367 #3362 #3361
 - spec 495 live 2026-11-24 (from 494): 2 PRs: #3358 #3359
 - spec 494 live 2026-11-23 (from 493): 2 PRs: #3352 #3351
-- spec 493 live 2026-11-20 (from 492): 7 PRs: #3345 #3350 #3349 #3343 #3337 #3340 (+1 more)
