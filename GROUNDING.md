@@ -4,8 +4,8 @@ subtensor_tag: "v507"
 subtensor_commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
 newest_tag: "v507"
 newest_tag_live: true
-last_updated: "2026-12-15T23:55:52Z"
-content_changed: "2026-12-15T23:55:52Z"
+last_updated: "2026-12-16T00:51:49Z"
+content_changed: "2026-12-16T00:51:49Z"
 pending_on_main: []
 ---
 
@@ -73,7 +73,7 @@ with it, and code checked that every number in it appears in those lines.
 - `do_set_perpetual_lock` stores `DecayingLock` = false, which `is_perpetual_lock` reads, so that lock's mass stops decaying while conviction still matures; a lock on the `SubnetOwnerHotkey` has conviction equal to its locked mass. [v502 st/staking/lock.rs:85-177,266-385,477-596]
 - `lock_stake` locks alpha per coldkey per subnet to one hotkey; the lock is subnet-wide, so `validate_remove_stake` rejects unstaking more than total minus locked minus miner collateral with `StakeUnavailable`. [v506 st/macros/dispatches.rs:2829-2850; st/staking/lock.rs:644-706; st/staking/stake_utils.rs:1921-1977]
 - **UNVERIFIED (pending review)** (citation pallets/subtensor/src/staking/lock.rs:266-386 is over 120 lines). last verified 2026-12-14: Non-perpetual locked mass decays by `exp_decay` of dt and `UnlockRate`; when `owner_lock` is false, conviction matures from it with timescale `MaturityRate`; both default to 934_866 blocks (code comment: 50% in ~90 days). [v502 st/lib.rs:2431-2449; st/staking/lock.rs:266-385,845-879]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: Stake weight per hotkey is inherited alpha plus inherited TAO times `get_tao_weight` (`TaoWeight` / u64::MAX); the runtime constant `SubtensorInitialTaoWeight` is 971_718_665_099_567_868 (~5.27%). [v506 st/staking/stake_utils.rs:234-295; st/subnets/emission_weights.rs:99-101; runtime/src/lib.rs:1189-1189]
+- Stake weight per hotkey is inherited alpha plus inherited TAO times `get_tao_weight` (`TaoWeight` / u64::MAX); the runtime constant `SubtensorInitialTaoWeight` is 971_718_665_099_567_868 (~5.27%). [v507 st/staking/stake_utils.rs:234-295; st/subnets/emission_weights.rs:98-101; runtime/src/lib.rs:1189-1189]
 - In `split_parent_child_dividends` (behind `get_parent_child_dividends_distribution`), the childkey take and the recycled `get_ck_burn` share come only from parents whose owning coldkey differs from the child's. [v506 st/coinbase/run_coinbase.rs:1054-1142,1176-1185]
 - `validate_remove_stake` on root requires `RootStakeUnlockInterval` blocks since the pair's `LastColdkeyHotkeyStakeBlock`, which root stake adds and removes reset via `touch_root_stake_age`, else `RootStakeLocked`; `0` disables the hold. [v506 st/staking/stake_utils.rs:1107-1128,1302-1411,1923-1991]
 - A lock top-up must target the existing hotkey (`LockHotkeyMismatch`) and keep locked mass within subnet alpha minus miner collateral (`InsufficientStakeForLock`); `do_move_lock` zeroes conviction unless both hotkeys share an owning coldkey. [v502 st/staking/lock.rs:683-738,1562-1603]
@@ -93,18 +93,18 @@ with it, and code checked that every number in it appears in those lines.
 
 ## 6. Key hyperparameter defaults
 
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `Tempo` defaults to `INITIAL_SUBNET_TEMPO` = `prod_or_fast!(360, 10)`. [v506 runtime/src/lib.rs:1117-1222; st/lib.rs:1331-1335,2757-2759]
+- `Tempo` defaults to `INITIAL_SUBNET_TEMPO` = `prod_or_fast!(360, 10)`. (live at snapshot: 360 on 135 of 139 subnets) [v507 runtime/src/lib.rs:1117-1222; st/lib.rs:1331-1335,2757-2759]
 - `CommitRevealWeightsEnabled` defaults to true on every subnet. (live at snapshot: true on 100 of 139 subnets) [v506 st/lib.rs:1563-1567,3105-3108]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `WeightsSetRateLimit` defaults to 100 blocks per subnet; the value is hardcoded in the pallet, not set in runtime config. [v506 st/lib.rs:1337-1341,3075-3078]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: The runtime's initial immunity period is 4096 blocks, but `init_new_network` sets 5000 on each new subnet. [v506 runtime/src/lib.rs:1141-1141; st/subnets/subnet.rs:542-573; st/utils/misc.rs:572-575]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `MaxAllowedUids` defaults to 256 per subnet. [v506 runtime/src/lib.rs:1129-1213; st/lib.rs:1379-1383,3014-3017]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: The runtime's initial maximum allowed validators is 128, but `init_new_network` requests 64 for each new subnet. [v506 runtime/src/lib.rs:1135-1135; st/subnets/subnet.rs:542-573; st/utils/misc.rs:734-745]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `MaxDelegateTake` defaults to 11_796 (18%) and `MinDelegateTake` defaults to 0. [v506 runtime/src/lib.rs:1148-1234; st/lib.rs:1044-1060,1846-1852]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `MinBurn` defaults to 500_000 RAO and `MaxBurn` defaults to 100_000_000_000. [v506 runtime/src/lib.rs:1158-1242; st/lib.rs:1163-1173,3118-3126]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `Kappa` defaults to 32_767 (0.5 of 65535) per subnet. [v506 runtime/src/lib.rs:1128-1211; st/lib.rs:1367-1371,2990-2992]
+- `WeightsSetRateLimit` defaults to 100 blocks per subnet; the value is hardcoded in the pallet, not set in runtime config. (live at snapshot: 100 on 133 of 139 subnets) [v507 st/lib.rs:1337-1341,3075-3078]
+- The runtime's initial immunity period is 4096 blocks, but `init_new_network` sets 5000 on each new subnet. (live at snapshot: 5000 on 78 of 139 subnets) [v507 runtime/src/lib.rs:1141-1141; st/subnets/subnet.rs:542-573; st/utils/misc.rs:572-575]
+- `MaxAllowedUids` defaults to 256 per subnet. (live at snapshot: 256 on 125 of 139 subnets) [v507 runtime/src/lib.rs:1129-1213; st/lib.rs:1379-1383,3014-3017]
+- The runtime's initial maximum allowed validators is 128, but `init_new_network` requests 64 for each new subnet. (live at snapshot: 64 on 128 of 139 subnets) [v507 runtime/src/lib.rs:1135-1135; st/subnets/subnet.rs:542-573; st/utils/misc.rs:734-745]
+- `MaxDelegateTake` defaults to 11_796 (18%) and `MinDelegateTake` defaults to 0. (live at snapshot: 11796 (unset, default)) [v507 runtime/src/lib.rs:1148-1234; st/lib.rs:1044-1060,1846-1852]
+- `MinBurn` defaults to 500_000 RAO and `MaxBurn` defaults to 100_000_000_000. (live at snapshot: 500000 on 67 of 139 subnets) [v507 runtime/src/lib.rs:1158-1242; st/lib.rs:1163-1173,3118-3126]
+- `Kappa` defaults to 32_767 (0.5 of 65535) per subnet. (live at snapshot: 32767 on all 139 subnets) [v507 runtime/src/lib.rs:1128-1211; st/lib.rs:1367-1371,2990-2992]
 - `LiquidAlphaOn` defaults to false; `AlphaValues` default to (45875, 58982). (live at snapshot: false on 131 of 139 subnets) [v506 st/lib.rs:1575-1591,3182-3195]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `NetworkRateLimit` (blocks between subnet registrations) defaults to 7200, or 0 in `pow-faucet` builds. [v506 runtime/src/lib.rs:1180-1260; st/lib.rs:1271-1278,2721-2723]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: The runtime's initial minimum allowed weights is 1024, but `init_new_network` sets 1 on each new subnet. [v506 runtime/src/lib.rs:1131-1131; st/subnets/subnet.rs:542-573; st/utils/misc.rs:587-590]
+- `NetworkRateLimit` (blocks between subnet registrations) defaults to 7200, or 0 in `pow-faucet` builds. (live at snapshot: 10800) [v507 runtime/src/lib.rs:1180-1260; st/lib.rs:1271-1278,2721-2723]
+- The runtime's initial minimum allowed weights is 1024, but `init_new_network` sets 1 on each new subnet. (live at snapshot: 1 on all 139 subnets) [v507 runtime/src/lib.rs:1131-1131; st/subnets/subnet.rs:542-573; st/utils/misc.rs:587-590]
 - `Yuma3On` defaults to false, but `init_new_network` calls `set_yuma3_enabled` with true on each new subnet. (live at snapshot: false on 90 of 139 subnets) [v506 st/lib.rs:1581-1585,3187-3190; st/subnets/subnet.rs:542-574]
 
 ## 7. Coldkey swap and other safety delays
@@ -112,7 +112,7 @@ with it, and code checked that every number in it appears in those lines.
 - New coldkey swap announcements no longer apply; now `announce_coldkey_swap` and `announce_coldkey_swap_v2` fail `Deprecated`, and an existing announcement runs via `swap_coldkey_announced` only once `now >= when`, else `ColdkeySwapTooEarly`. [v506 st/macros/dispatches.rs:2458-2539]
 - **UNVERIFIED (pending review)** (after one citation retry: critic: The statement leaves out conditions that change the result: a coldkey whose dispute block is nonzero fails with `ColdkeySwa...). never verified, proposed: `CheckColdkeySwap` fails an announced coldkey's calls with `ColdkeySwapAnnounced` except `swap_coldkey_announced`, `dispute_coldkey_swap`, `submit_encrypted`, `remove_announcement`, `clear_coldkey_swap_announcement`, announce and reservation release. [v497 st/guards/check_coldkey_swap.rs:41-82]
 - `clear_coldkey_swap_announcement` fails `ColdkeySwapClearTooEarly` before `when` plus `ColdkeySwapReannouncementDelay`, and `CheckColdkeySwap` blocks it once the swap is disputed or root-locked. [v506 st/macros/dispatches.rs:2751-2768; st/guards/check_coldkey_swap.rs:12-82]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: A single-subnet hotkey swap, when `LastHotkeySwapOnNetuid` holds a nonzero block for that subnet and coldkey, fails `HotKeySwapOnSubnetIntervalNotPassed` until over `HotkeySwapOnSubnetInterval` (`24 * 60 * 60 / 12` blocks in production builds) after that stored block. [v506 st/swap/swap_hotkey.rs:781-796; runtime/src/lib.rs:1194-1203,1275-1275]
+- A single-subnet hotkey swap, when `LastHotkeySwapOnNetuid` holds a nonzero block for that subnet and coldkey, fails `HotKeySwapOnSubnetIntervalNotPassed` until over `HotkeySwapOnSubnetInterval` (`24 * 60 * 60 / 12` blocks in production) after that block. [v507 st/swap/swap_hotkey.rs:781-796; runtime/src/lib.rs:1194-1194,1275-1275]
 
 ## 8. Deprecated / common traps
 
