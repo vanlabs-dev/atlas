@@ -4,8 +4,8 @@ subtensor_tag: "v507"
 subtensor_commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
 newest_tag: "v507"
 newest_tag_live: true
-last_updated: "2026-12-16T00:51:49Z"
-content_changed: "2026-12-16T00:51:49Z"
+last_updated: "2026-12-16T01:48:11Z"
+content_changed: "2026-12-16T01:48:11Z"
 pending_on_main: []
 ---
 
@@ -117,7 +117,7 @@ with it, and code checked that every number in it appears in those lines.
 ## 8. Deprecated / common traps
 
 - Reweighting price shares by `MinerBurned` before the gate no longer applies; now `get_shares` gates the raw EMA-price shares and `MinerBurned` does not scale a subnet's share of chain emission. (stopped applying at spec 505, live from spec 506 (2026-12-15)) [v506 st/coinbase/subnet_emissions.rs:350-362; st/lib.rs:2914-2924]
-- **UNVERIFIED (pending review)** (after one citation retry: critic: The cited code shows that the runtime `Migrations` tuple runs `migrate_remove_root_weights` and that it clears `Weights[ROO...). last verified 2026-12-10: `set_root_weights` no longer applies and `Weights[ROOT]` is cleared; now validators rebalance baskets with `swap_basket` or `swap_basket_many`. [v501 st/migrations/migrate_remove_root_weights.rs:8-39; runtime/src/lib.rs:2093-2101; st/macros/dispatches.rs:2376-2423]
+- The runtime registers the `migrate_remove_root_weights` migration through its `remove_root_weights::Migration` wrapper. The migration clears `Weights[ROOT]` and kills `RootWeightSettingEnabled`, the storage retired with `set_root_weights`. Validators rebalance baskets with `swap_basket` (call 150) or `swap_basket_many` (call 151). (stopped applying at spec 461, live from spec 464 (2026-09-17)) [v507 st/migrations/migrate_remove_root_weights.rs:8-119; runtime/src/lib.rs:2199-2207; st/macros/dispatches.rs:2380-2427]
 - `SubnetOwnerCut` and `OwnerCutEnabled` no longer set the owner's emission, and their setters return `Error::Deprecated`; now the owner share is slot 2 of the per-subnet `SubnetEmissionWeights` vector, and zero disables it. (stopped applying at spec 480, live from spec 481 (2026-10-19)) [v506 st/lib.rs:2675-2713; au/lib.rs:1755-1765,3180-3192]
 - User liquidity positions no longer apply: `add_liquidity`, `remove_liquidity`, `modify_position`, `toggle_user_liquidity` and `disable_lp` always return `Deprecated`, and user liquidity is permanently disabled. (stopped applying at spec 423) [v497 sw/pallet/mod.rs:213-270]
 - SubtensorModule `set_tempo` (call 139) no longer changes tempo: it charges a fee and returns success without changing state; now use `AdminUtils::sudo_set_tempo`. (stopped applying at spec 431, live from spec 432 (2026-07-16)) [v506 st/macros/dispatches.rs:2891-2903]

@@ -8,9 +8,9 @@ meta:
   subtensor_commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
   newest_tag: "v507"
   newest_tag_live: true
-  last_updated: "2026-12-16T00:51:49Z"
-  content_changed: "2026-12-16T00:51:49Z"
-  content_hash: "36696f74d77e67ccc2115352bf277db7b7749b7a8bc13006ff604a0214c484ab"
+  last_updated: "2026-12-16T01:48:11Z"
+  content_changed: "2026-12-16T01:48:11Z"
+  content_hash: "72695b9a44fc404358f74ab32e50eada884a70e278a261210b9f27330ee97047"
   pending_on_main: []
   verified_through: null
   queued_items: {}
@@ -1891,52 +1891,36 @@ claims:
     review: null
   - id: "traps-002"
     section: "traps"
-    statement: "`set_root_weights` no longer applies and `Weights[ROOT]` is cleared; now validators rebalance baskets with `swap_basket` or `swap_basket_many`."
+    statement: "The runtime registers the `migrate_remove_root_weights` migration through its `remove_root_weights::Migration` wrapper. The migration clears `Weights[ROOT]` and kills `RootWeightSettingEnabled`, the storage retired with `set_root_weights`. Validators rebalance baskets with `swap_basket` (call 150) or `swap_basket_many` (call 151)."
     evidence:
       - path: "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
-        lines: "8-39"
-        ref: "v501"
-        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
-        changed_in: "2a0a9d5bcd92a5df8997bfb63a364df250c52e82"
-        pr: 3155
+        lines: "8-119"
+        ref: "v507"
+        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+        changed_in: "82e6d1d42a45f89ed953637aa4c5ddc8b1b882e8"
+        pr: 3179
       - path: "runtime/src/lib.rs"
-        lines: "2093-2101"
-        ref: "v501"
-        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        lines: "2199-2207"
+        ref: "v507"
+        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
         changed_in: "2a0a9d5bcd92a5df8997bfb63a364df250c52e82"
         pr: 3155
       - path: "pallets/subtensor/src/macros/dispatches.rs"
-        lines: "2376-2423"
-        ref: "v501"
-        commit: "5e9fae3aaddeb94f1501307b49ec7f4edede1bfb"
+        lines: "2380-2427"
+        ref: "v507"
+        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
     live_since_spec: 488
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-12-10T21:53:34Z"
+    last_verified: "2026-12-16T01:48:10Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
       - "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
       - "runtime/src/lib.rs"
-    stale: true
-    review:
-      reason: "after one citation retry: critic: The cited code shows that the runtime `Migrations` tuple runs `migrate_remove_root_weights` and that it clears `Weights[ROOT]`, but the extrinsic's removal and the claim that composition changes only through `swap_basket` rest on doc comments alone, with no dispatch"
-      proposed: "`set_root_weights` no longer applies: the extrinsic was removed, and the runtime `Migrations` tuple runs `migrate_remove_root_weights`, clearing `Weights[ROOT]`; composition now changes only through `swap_basket`."
-      proposed_evidence:
-        - path: "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
-          lines: "8-119"
-          ref: "v506"
-          commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        - path: "runtime/src/lib.rs"
-          lines: "2158-2207"
-          ref: "v506"
-          commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        - path: "pallets/subtensor/src/macros/errors.rs"
-          lines: "360-363"
-          ref: "v506"
-          commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-      at: "2026-12-15T20:53:58Z"
+    stale: false
+    review: null
     deprecated_since_spec: 461
     deprecated_since_floor: false
     marker: "remove_root_weights_v1"
