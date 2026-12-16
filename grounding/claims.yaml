@@ -8,9 +8,9 @@ meta:
   subtensor_commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
   newest_tag: "v508"
   newest_tag_live: true
-  last_updated: "2026-12-16T01:48:11Z"
-  content_changed: "2026-12-16T01:48:11Z"
-  content_hash: "72695b9a44fc404358f74ab32e50eada884a70e278a261210b9f27330ee97047"
+  last_updated: "2026-12-16T20:57:10Z"
+  content_changed: "2026-12-16T20:57:10Z"
+  content_hash: "815760fcba022c3af1e7a56d7a3fc81144ca34323aef62f436320ed9d58b777b"
   pending_on_main: []
   verified_through: null
   queued_items:
@@ -223,328 +223,347 @@ claims:
     last_verified: "2026-12-15T18:50:31Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-    stale: true
-    review: null
+    stale: false
+    review:
+      reason: "after one citation retry: critic: The cited lines show `get_shares_with_total_price` calling `get_shares_price_ema_with_total`, then `maybe_update_emission_gate_bar` and `apply_emission_gate`, but they lack that function's body (only a comment says it normalizes EMA prices) and nothing ties `run_coi"
+      proposed: "Mainnet shares come from `get_shares_with_total_price`: normalized EMA prices, then `maybe_update_emission_gate_bar` and `apply_emission_gate`."
+      proposed_evidence:
+        - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
+          lines: "75-128"
+          ref: "v508"
+          commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
+          lines: "42-48"
+          ref: "v508"
+          commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
+          lines: "359-379"
+          ref: "v508"
+          commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+      at: "2026-12-16T20:52:58Z"
     live_since_floor: false
   - id: "emission-002"
     section: "emission"
     statement: "`apply_emission_gate` multiplies each positive share by 1 / (1 + (theta/s)^h), h = `EmissionGateExponent` (default 3), and renormalizes; a zero `EmissionGateBar` disables it, and an all-zero result restores the ungated shares."
     evidence:
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "427-477"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "444-494"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "7e20eb76c0a9d1068d7d6e536c73a6eedcc06e90"
         pr: 2990
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2602-2617"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "2685-2700"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "8b9d55c723e00d0d713eed799de627e94603dfd4"
         pr: 2968
     live_since_spec: 441
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-15T18:50:34Z"
+    last_verified: "2026-12-16T20:52:50Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "emission-003"
     section: "emission"
-    statement: "`EmissionGateBar` is recomputed only at blocks divisible by `EMISSION_BAR_UPDATE_INTERVAL` (360) or when zero; with `EmissionBarRank` 32 (default) it is the 32nd-largest positive share, or the smallest if fewer exist."
+    statement: "`EmissionGateBar` is recomputed only at blocks divisible by `EMISSION_BAR_UPDATE_INTERVAL` (360) or when zero; with `EmissionBarRank` 32 (default) it is the 32nd-largest positive share (smallest if fewer); rank 0 uses `EmissionBarQuantile`."
     evidence:
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "364-425"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "381-442"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "8b9d55c723e00d0d713eed799de627e94603dfd4"
         pr: 2968
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2587-2600"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "2657-2683"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "8b9d55c723e00d0d713eed799de627e94603dfd4"
         pr: 2968
     live_since_spec: 441
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-15T18:50:36Z"
+    last_verified: "2026-12-16T20:52:53Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "emission-004"
     section: "emission"
     statement: "`get_subnets_to_emit_to` admits only non-root subnets that have `FirstEmissionBlockNumber` set, have `SubtokenEnabled` true and pass `get_network_registration_allowed`."
     evidence:
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "21-32"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "19645386790decf44b5e2452879c379b760946c4"
-        pr: 2382
-    live_since_spec: 397
+        lines: "8-32"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
+        pr: 2867
+    live_since_spec: 429
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-15T18:50:43Z"
+    last_verified: "2026-12-16T20:52:54Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-    stale: true
+    stale: false
     review: null
   - id: "emission-005"
     section: "emission"
-    statement: "Reweighting price shares by `MinerBurned` before the gate no longer applies; now `get_shares` gates the raw EMA-price shares and `MinerBurned` does not scale a subnet's share of chain emission."
+    statement: "`get_shares_with_total_price` gates the raw EMA-price shares and `MinerBurned` does not scale a subnet's share of chain emission."
     evidence:
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "350-362"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "9eb96993606a02fa9c54facbeafea7d48835387e"
-        pr: 3456
-      - path: "pallets/subtensor/src/lib.rs"
-        lines: "2914-2924"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "ca25156cfe97825d7cf907d428ddfc73c4e1c216"
-        pr: 3456
-    live_since_spec: 505
+        lines: "42-85"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
+      - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
+        lines: "359-442"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
+      - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
+        lines: "443-532"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
+    live_since_spec: 508
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-12-15T18:50:32Z"
+    last_verified: "2026-12-16T20:52:57Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review: null
-    deprecated_since_spec: 505
+    deprecated_since_spec: 508
     deprecated_since_floor: false
   - id: "emission-006"
     section: "emission"
-    statement: "In `distribute_dividends_and_incentives`, miner incentive to owner hotkeys is recycled or burned per `RecycleOrBurn` (burned when unset), and `MinerBurned` records that withheld fraction for observation only."
+    statement: "In `distribute_dividends_and_incentives`, miner incentive to owner hotkeys is recycled or burned per `RecycleOrBurn` (burned when unset), and `MinerBurned` records that withheld fraction."
     evidence:
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "675-754"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "707-781"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "613184ce2dae436d379d7dafdf8ba6deb21076b4"
+        pr: 3484
+      - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
+        lines: "817-826"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "ca25156cfe97825d7cf907d428ddfc73c4e1c216"
         pr: 3456
-    live_since_spec: 505
+    live_since_spec: 508
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-15T18:50:43Z"
+    last_verified: "2026-12-16T20:52:57Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
-    stale: true
+    stale: false
     review: null
   - id: "emission-007"
     section: "emission"
-    statement: "`get_subnet_terms` sets `alpha_in` to the TAO share divided by spot `current_alpha_price`, capped at `root_proportion` times the alpha emission; the TAO the cap leaves over becomes `excess_tao`."
+    statement: "`get_subnet_terms` sets `alpha_in` to the TAO share divided by spot `current_alpha_price`, capped at `root_proportion` times the alpha emission (then `tao_in` = `alpha_in` times price); the TAO left over becomes `excess_tao`."
     evidence:
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "248-302"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "c3841130c9d22aff0018c113e25559156a1fdfd0"
-        pr: 2779
-      - path: "pallets/subtensor/src/coinbase/block_step.rs"
-        lines: "81-97"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "bb845ca1b975065be587630f5d529440ba132703"
-        pr: 3264
-    live_since_spec: 481
+        lines: "297-360"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
+      - path: "pallets/subtensor/src/subnets/emission_weights.rs"
+        lines: "110-115"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
+    live_since_spec: 508
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-15T18:50:49Z"
+    last_verified: "2026-12-16T20:52:54Z"
     watched_paths:
-      - "pallets/subtensor/src/coinbase/block_step.rs"
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
-    stale: true
+      - "pallets/subtensor/src/subnets/emission_weights.rs"
+    stale: false
     review: null
   - id: "emission-008"
     section: "emission"
     statement: "`inject_and_maybe_swap` spends `excess_tao` on a chain buy via `swap_tao_for_alpha` (bought alpha to `SubnetProtocolAlpha`); `tao_in` and `alpha_in` are spent and minted in full, but only the `adjust_protocol_liquidity` price-active part enters reserves."
     evidence:
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "102-183"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "c3ce375c6760dd6c54f10cf96e80f26dc64117ad"
-        pr: 3456
+        lines: "155-226"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "184-246"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "c3ce375c6760dd6c54f10cf96e80f26dc64117ad"
-        pr: 3456
-    live_since_spec: 505
+        lines: "227-295"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "17583dbfda96919d078fe892012e61cd6b88b153"
+        pr: 3484
+    live_since_spec: 508
     status: "live"
-    last_verified: "2026-12-15T18:50:50Z"
+    last_verified: "2026-12-16T20:52:55Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "emission-009"
     section: "emission"
-    statement: "`get_subnet_block_emissions` gives subnets with `SubnetEmissionEnabled` false zero TAO and renormalizes over enabled ones, but keeps them in the map so `emit_to_subnets` still mints their alpha_out."
+    statement: "`get_subnet_block_emissions_with_total_price` gives subnets with `SubnetEmissionEnabled` false zero TAO and renormalizes over enabled ones, but keeps them in the map so `emit_to_subnets` still mints their alpha_out."
     evidence:
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "34-76"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "bb3591e715a4e283e4d3996b8c12058e0c7d8f3a"
-        pr: 2800
+        lines: "42-85"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "58-75"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "7fde41975926802b27a3a40ca28ed2cf74f164af"
-        pr: 2524
+        lines: "96-128"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "304-337"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "73d831ced14b716965f915d955c84c940c601ad5"
-        pr: 3264
-    live_since_spec: 480
+        lines: "298-417"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "613184ce2dae436d379d7dafdf8ba6deb21076b4"
+        pr: 3484
+    live_since_spec: 508
     status: "live"
-    last_verified: "2026-12-15T18:51:03Z"
+    last_verified: "2026-12-16T20:52:58Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "emission-010"
     section: "emission"
-    statement: "A subnet's alpha_out comes from `get_block_emission_for_issuance` on its own alpha issuance, not its TAO share, and is split by the `[burn, recycle, owner, validator, miner]` slots plus any `SubnetGammaEmission` shares."
+    statement: "A subnet's alpha_out comes from `get_block_emission_for_issuance` on its own alpha issuance, not its TAO share, and is apportioned in whole rao over `[burn, recycle, owner, validator, miner, gamma]`, gamma summing `SubnetGammaEmission`."
     evidence:
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "248-302"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "c3841130c9d22aff0018c113e25559156a1fdfd0"
-        pr: 2779
+        lines: "317-331"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "328-411"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "9eb96993606a02fa9c54facbeafea7d48835387e"
-        pr: 3456
-    live_since_spec: 505
+        lines: "390-417"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "0aa4a8b5be47ed07a6fa3727052a9cec0ddcba4b"
+        pr: 3490
+    live_since_spec: 508
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-15T18:51:09Z"
+    last_verified: "2026-12-16T20:52:55Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: true
+    stale: false
     review: null
   - id: "emission-012"
     section: "emission"
-    statement: "`init_new_network` calls `seed_subnet_emission_weights`, storing `default_emission_weights` `[0, 0, owner, validator, miner]`: owner is `InitialSubnetOwnerCut` in u64 parts, validator half the remainder, miner the rest."
+    statement: "`init_new_network` calls `seed_subnet_emission_weights`, which (skipping root) stores `default_emission_weights` `[0, 0, owner, validator, miner]`: owner `InitialSubnetOwnerCut` in u64 parts, validator half the rest, miner the remainder."
     evidence:
       - path: "pallets/subtensor/src/subnets/subnet.rs"
-        lines: "542-560"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "542-556"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "1f958113af444b772b3a0da4d53fc86adf5ad719"
         pr: 3101
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
-        lines: "239-266"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "243-270"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "73d831ced14b716965f915d955c84c940c601ad5"
         pr: 3264
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
-        lines: "408-422"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "436-444"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "bb845ca1b975065be587630f5d529440ba132703"
         pr: 3264
     live_since_spec: 484
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-15T18:51:10Z"
+    last_verified: "2026-12-16T20:52:57Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "runtime/src/lib.rs"
-    stale: true
-    review:
-      reason: "after one citation retry: critic: The cited `seed_subnet_emission_weights` returns early when `netuid.is_root()` and stores nothing, so the claim's unconditional statement that `init_new_network` stores `[0, 0, owner, validator, miner]` leaves out the root-subnet exception (the owner/validator/miner"
-      proposed: "`init_new_network` calls `seed_subnet_emission_weights`, storing `[0, 0, owner, validator, miner]`: owner is `InitialSubnetOwnerCut` in u64 parts, validator half the rest, miner the remainder."
-      proposed_evidence:
-        - path: "pallets/subtensor/src/subnets/subnet.rs"
-          lines: "542-556"
-          ref: "v507"
-          commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
-        - path: "pallets/subtensor/src/subnets/emission_weights.rs"
-          lines: "232-266"
-          ref: "v507"
-          commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
-        - path: "pallets/subtensor/src/subnets/emission_weights.rs"
-          lines: "414-422"
-          ref: "v507"
-          commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
-      at: "2026-12-15T23:51:13Z"
+    stale: false
+    review: null
   - id: "yuma-001"
     section: "yuma"
     statement: "In the sparse epoch, without `Yuma3On` bonds use `compute_ema_bonds_normal_sparse` with fixed alpha = 1 − `get_bonds_moving_average`/1_000_000, ignoring `LiquidAlphaOn`; liquid alpha runs only via `compute_bonds_sparse` under Yuma3."
     evidence:
       - path: "pallets/subtensor/src/epoch/run_epoch.rs"
-        lines: "1043-1134"
-        ref: "v502"
-        commit: "5bc718c48d93444b17787504affebda7999fd53a"
+        lines: "1035-1126"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "3c8492a5b75e753574770d0ba9d69c8d6e5ba80e"
         pr: 3206
       - path: "pallets/subtensor/src/epoch/run_epoch.rs"
-        lines: "1477-1495"
-        ref: "v502"
-        commit: "5bc718c48d93444b17787504affebda7999fd53a"
+        lines: "1469-1494"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "27ddaffc0a8d721613a90ae0751fadfacc7cd697"
         pr: 1984
       - path: "pallets/subtensor/src/epoch/run_epoch.rs"
-        lines: "1586-1613"
-        ref: "v502"
-        commit: "5bc718c48d93444b17787504affebda7999fd53a"
-        changed_in: "479868e8834ff8a09ebc4e6f804cdddace82815d"
-        pr: 3070
-    live_since_spec: 474
+        lines: "1578-1600"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "1b7e5909f5b310c3dcdafe77960fd1ca34788bfb"
+        pr: 3484
+    live_since_spec: 508
     status: "live"
-    last_verified: "2026-12-14T22:55:09Z"
+    last_verified: "2026-12-16T20:56:18Z"
     watched_paths:
       - "pallets/subtensor/src/epoch/run_epoch.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "yuma-002"
     section: "yuma"
-    statement: "Each block `run_coinbase` (via `run_coinbase_weighing_null_epochs`) calls `emit_to_subnets`, which splits `alpha_out` by `get_subnet_emission_weights` `[burn, recycle, owner, validator, miner]`; burn and recycle act at once, owner accrues to `PendingOwnerCut`, miner to `PendingServerEmission`."
+    statement: "Each block `run_coinbase_for` calls `emit_to_subnets`, which splits `alpha_out` in whole rao by `apportion_largest_remainder` over `[burn, recycle, owner, validator, miner, gamma]`; burn and recycle act at once, owner accrues to `PendingOwnerCut`, miner to `PendingServerEmission`."
     evidence:
+      - path: "pallets/subtensor/src/coinbase/block_step.rs"
+        lines: "7-37"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "32-85"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "62306601f64406ed5e9642d9abd97a705e7e04fe"
-        pr: 3359
+        lines: "96-138"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "304-411"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "9eb96993606a02fa9c54facbeafea7d48835387e"
-        pr: 3456
-    live_since_spec: 505
+        lines: "362-465"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "613184ce2dae436d379d7dafdf8ba6deb21076b4"
+        pr: 3484
+    live_since_spec: 508
     status: "live"
-    last_verified: "2026-12-15T18:53:21Z"
+    last_verified: "2026-12-16T20:57:08Z"
     watched_paths:
+      - "pallets/subtensor/src/coinbase/block_step.rs"
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "yuma-003"
@@ -552,130 +571,130 @@ claims:
     statement: "`default_emission_weights` is `[0, 0, owner, validator, miner]`: owner is `InitialSubnetOwnerCut` (`SubtensorInitialSubnetOwnerCut` = 11_796 of `u16::MAX`) scaled, validator half the remainder, miner the rest."
     evidence:
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
-        lines: "232-266"
-        ref: "v507"
-        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+        lines: "236-270"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "ea7f6d163117915ed8cb27d8866a93d8f6f9a34c"
         pr: 3264
       - path: "runtime/src/lib.rs"
         lines: "1178-1178"
-        ref: "v507"
-        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "672d40a1851b1770dc864a0f045ff8ee2af4fd98"
         pr: 187
       - path: "runtime/src/lib.rs"
         lines: "1259-1259"
-        ref: "v507"
-        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "672d40a1851b1770dc864a0f045ff8ee2af4fd98"
         pr: 187
     live_since_spec: 480
     status: "live"
-    last_verified: "2026-12-15T23:54:05Z"
+    last_verified: "2026-12-16T20:56:40Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "yuma-004"
     section: "yuma"
-    statement: "Root is paid off the top of the validator slot: `alpha_out` × `get_root_emission_share` (baseline at default validator share and global `TaoWeight`, capped at the slot); without `root_sell_flag` it is recycled."
+    statement: "Root is paid off the top of the validator slot: `alpha_out` × `baseline_root_emission_share` (default validator share, global `TaoWeight`), capped at the slot; with `root_sell_flag` it accrues to `PendingRootAlphaDivs`, else it is recycled."
     evidence:
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "372-421"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "0b9d7403b12847a1807be0d328617517114aae6d"
-        pr: 3308
+        lines: "390-478"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "613184ce2dae436d379d7dafdf8ba6deb21076b4"
+        pr: 3484
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
-        lines: "372-395"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "376-390"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "bb845ca1b975065be587630f5d529440ba132703"
         pr: 3264
-    live_since_spec: 489
+    live_since_spec: 508
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-15T18:53:43Z"
+    last_verified: "2026-12-16T20:56:41Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: true
+    stale: false
     review: null
   - id: "yuma-005"
     section: "yuma"
     statement: "Consensus is the `active_stake`-weighted column median of weights at `get_float_kappa` (`get_kappa`/`u16::MAX`); weights are clipped to it and incentive is normalized clipped weights × `active_stake`."
     evidence:
       - path: "pallets/subtensor/src/epoch/run_epoch.rs"
-        lines: "999-1027"
-        ref: "v502"
-        commit: "5bc718c48d93444b17787504affebda7999fd53a"
+        lines: "995-1019"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "96dbbb1717c30c7f26e112d16c7090e269b1e9bc"
         pr: 3206
       - path: "pallets/subtensor/src/epoch/run_epoch.rs"
-        lines: "1319-1322"
-        ref: "v502"
-        commit: "5bc718c48d93444b17787504affebda7999fd53a"
+        lines: "1311-1314"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "c19138464045b321881d576eca6f5205fe8d52a8"
         pr: 1740
       - path: "pallets/subtensor/src/utils/misc.rs"
         lines: "609-611"
-        ref: "v502"
-        commit: "5bc718c48d93444b17787504affebda7999fd53a"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "c19138464045b321881d576eca6f5205fe8d52a8"
         pr: 1740
     live_since_spec: 474
     status: "live"
-    last_verified: "2026-12-14T22:55:48Z"
+    last_verified: "2026-12-16T20:56:58Z"
     watched_paths:
       - "pallets/subtensor/src/epoch/math.rs"
       - "pallets/subtensor/src/epoch/run_epoch.rs"
       - "pallets/subtensor/src/utils/misc.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "yuma-009"
     section: "yuma"
-    statement: "`validate_subnet_emission_weights` enforces `MAX_OWNER_EMISSION` `emission_fraction(33, 100)`, `MAX_VALIDATOR_EMISSION` (50, 100) and exact sum to one; `MAX_BURN_RECYCLE_EMISSION` and `MIN_MINER_EMISSION` are no longer enforced, so miner may be zero."
+    statement: "`validate_subnet_emission_weights` caps owner at `MAX_OWNER_EMISSION` (33, 100) and validator at `MAX_VALIDATOR_EMISSION` (50, 100) and needs slots plus gamma shares to sum to `EMISSION_WEIGHT_ONE`; miner may be zero."
     evidence:
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
-        lines: "70-80"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "50-86"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "9eb96993606a02fa9c54facbeafea7d48835387e"
         pr: 3456
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
-        lines: "489-530"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "511-552"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "9eb96993606a02fa9c54facbeafea7d48835387e"
         pr: 3456
     live_since_spec: 505
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-15T18:53:44Z"
+    last_verified: "2026-12-16T20:56:58Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: true
+    stale: false
     review: null
   - id: "yuma-013"
     section: "yuma"
     statement: "With commit-reveal on, weights to a UID registered after the validator's earliest unexpired commit (`WeightCommits` or `TimelockedWeightCommits`) are masked; self-weights are masked except the owner UID."
     evidence:
       - path: "pallets/subtensor/src/epoch/run_epoch.rs"
-        lines: "865-928"
-        ref: "v502"
-        commit: "5bc718c48d93444b17787504affebda7999fd53a"
+        lines: "857-920"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "1fc3e8824516f7181eafe7dae36c0c59a1149401"
         pr: 2638
     live_since_spec: 423
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-14T22:55:54Z"
+    last_verified: "2026-12-16T20:57:05Z"
     watched_paths:
       - "pallets/subtensor/src/epoch/run_epoch.rs"
-    stale: true
+    stale: false
     review: null
   - id: "dtao-001"
     section: "dtao"
@@ -2142,81 +2161,58 @@ claims:
     statement: "Liquid alpha uses current consensus or the stored `ConsensusByMechanism` per `get_liquid_alpha_consensus_mode`; `ConsensusMode::Auto` uses previous only when `get_bonds_penalty` is `u16::MAX`."
     evidence:
       - path: "pallets/subtensor/src/epoch/run_epoch.rs"
-        lines: "1615-1645"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "1704-1722"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "959e703df6f2a2777f9f6982ce045397ac1d3ef1"
         pr: 3070
       - path: "pallets/subtensor/src/utils/misc.rs"
         lines: "844-846"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "76671f67957dad028697cce9e735c1b56fbd14a5"
-        pr: 3070
-      - path: "pallets/subtensor/src/lib.rs"
-        lines: "3197-3200"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "76671f67957dad028697cce9e735c1b56fbd14a5"
         pr: 3070
     live_since_spec: 446
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-15T18:53:47Z"
+    last_verified: "2026-12-16T20:57:10Z"
     watched_paths:
       - "pallets/subtensor/src/epoch/run_epoch.rs"
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/utils/misc.rs"
-    stale: true
+    stale: false
     review: null
   - id: "yuma-015"
     section: "yuma"
-    statement: "Under `EpochConsensus::Null`, only the top-stake UID (`null_validator_winner`) holds a permit, its weights alone set incentive, dividends follow `total_stake`, no bonds."
+    statement: "Under `EpochConsensus::Null`, only the top-stake UID (`null_validator_winner`) holds a permit; its weights set incentive (equal shares for all UIDs if its row is all zero), dividends follow `total_stake`, no bonds."
     evidence:
       - path: "pallets/subtensor/src/epoch/run_epoch.rs"
-        lines: "744-856"
-        ref: "v502"
-        commit: "5bc718c48d93444b17787504affebda7999fd53a"
+        lines: "770-808"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "0fc9862a61ad9342246b8e4bb24bb325d23e472b"
         pr: 3206
       - path: "pallets/subtensor/src/epoch/run_epoch.rs"
-        lines: "938-997"
-        ref: "v502"
-        commit: "5bc718c48d93444b17787504affebda7999fd53a"
+        lines: "930-990"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "b9f08080e1f3814a9d75817979d525f4e7f825ca"
         pr: 3206
       - path: "pallets/subtensor/src/epoch/run_epoch.rs"
-        lines: "1342-1351"
-        ref: "v502"
-        commit: "5bc718c48d93444b17787504affebda7999fd53a"
+        lines: "1334-1343"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "b9f08080e1f3814a9d75817979d525f4e7f825ca"
         pr: 3206
     live_since_spec: 474
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-14T22:55:59Z"
+    last_verified: "2026-12-16T20:57:07Z"
     watched_paths:
-      - "pallets/admin-utils/src/lib.rs"
       - "pallets/subtensor/src/epoch/run_epoch.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: true
-    review:
-      reason: "critic: When the winner's weight row is all zero, incentive falls back to equal shares for every UID, so the winner's weights alone do not always set incentive."
-      proposed: "Under `EpochConsensus::Null`, only the top-stake UID (`null_validator_winner`) holds a permit, its weights alone set incentive, dividends follow `total_stake`, no bonds."
-      proposed_evidence:
-        - path: "pallets/subtensor/src/epoch/run_epoch.rs"
-          lines: "744-856"
-          ref: "v506"
-          commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        - path: "pallets/subtensor/src/epoch/run_epoch.rs"
-          lines: "938-997"
-          ref: "v506"
-          commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        - path: "pallets/subtensor/src/epoch/run_epoch.rs"
-          lines: "1342-1351"
-          ref: "v506"
-          commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-      at: "2026-12-15T18:53:47Z"
+    stale: false
+    review: null
   - id: "yuma-016"
     section: "yuma"
     statement: "`SubnetGammaEmission` shares (up to `MAX_GAMMA_SHARES` 16) of `alpha_out` accrue to `PendingGammaEmission`, later converted to a target subnet's gamma for the owner hotkey."
@@ -2239,24 +2235,24 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
-    stale: true
+    stale: false
     review:
-      reason: "after one citation retry: critic: The cited lines show the accrual into `PendingGammaEmission` and the allot/sell/buy-burn/credit steps, but they do not show that the accrual code runs each block or that `distribute_emissions_to_subnets` (and so `mint_gamma_emission`) runs at the subnet's epoch, bec"
-      proposed: "`SubnetGammaEmission` shares of the subnet's alpha out accrue each block to `PendingGammaEmission`; at the subnet's epoch `mint_gamma_emission` allots that alpha to the gamma shares, sells as much of it as the sale cap allows, buys and burns target-subnet alpha and credits gamma to the owner hotkey."
+      reason: "after one citation retry: critic: `mint_gamma_emission_share` does not sell all the pending gamma alpha: it allots only proportional whole shares (the rounding remainder stays pending) and sells at most `min(unconverted, room)` within the price floor and ceiling, so part can stay unconverted for lat"
+      proposed: "`emit_to_subnets` accrues the `SubnetGammaEmission` shares of `alpha_out` to `PendingGammaEmission`; at the subnet's epoch `mint_gamma_emission` sells it, buys and burns target alpha, and credits gamma to the owner hotkey."
       proposed_evidence:
         - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-          lines: "393-407"
-          ref: "v506"
-          commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+          lines: "392-461"
+          ref: "v508"
+          commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-          lines: "568-594"
-          ref: "v506"
-          commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+          lines: "540-656"
+          ref: "v508"
+          commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         - path: "pallets/subtensor/src/subnets/gamma.rs"
           lines: "304-372"
-          ref: "v506"
-          commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-      at: "2026-12-15T18:53:47Z"
+          ref: "v508"
+          commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+      at: "2026-12-16T20:57:10Z"
 seeds:
   - id: "tao-flow"
     topic: "TAO flow (net TAO flow) emission: subnet emission shares set from TAO flows by get_shares_flow, replaced by EMA-price shares."
