@@ -8,9 +8,9 @@ meta:
   subtensor_commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
   newest_tag: "v508"
   newest_tag_live: true
-  last_updated: "2026-12-16T22:55:13Z"
-  content_changed: "2026-12-16T22:55:13Z"
-  content_hash: "527519612504a5916f14cc81f871c01924e7ba0a1c16fec5576e92bf8f8e0b8f"
+  last_updated: "2026-12-16T23:49:36Z"
+  content_changed: "2026-12-16T23:49:36Z"
+  content_hash: "6e5c0d5ac73cc706bc78d3d9766f3cee2cdf4ac2c248aecfeb9cc8b59127836e"
   pending_on_main: []
   verified_through: null
   queued_items: {}
@@ -1870,64 +1870,64 @@ claims:
     statement: "A single-subnet hotkey swap, when `LastHotkeySwapOnNetuid` holds a nonzero block for that subnet and coldkey, fails `HotKeySwapOnSubnetIntervalNotPassed` until over `HotkeySwapOnSubnetInterval` (`24 * 60 * 60 / 12` blocks in production) after that block."
     evidence:
       - path: "pallets/subtensor/src/swap/swap_hotkey.rs"
-        lines: "781-796"
-        ref: "v507"
-        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+        lines: "778-803"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "fbbbd6185f1d3836ab2dd9d2f66929e08807c072"
         pr: 3397
       - path: "runtime/src/lib.rs"
         lines: "1194-1194"
-        ref: "v507"
-        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "7c1b0e2697120cd8d3f4b5559d37dbb4ea35e569"
         pr: 2527
       - path: "runtime/src/lib.rs"
         lines: "1275-1275"
-        ref: "v507"
-        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "1b665ff430da0afc1c6aba07853ce41d93f81225"
         pr: 1754
     live_since_spec: 500
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-16T00:51:49Z"
+    last_verified: "2026-12-16T23:47:30Z"
     watched_paths:
       - "pallets/subtensor/src/swap/hotkey_lineage.rs"
       - "pallets/subtensor/src/swap/swap_hotkey.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "traps-002"
     section: "traps"
-    statement: "The runtime registers the `migrate_remove_root_weights` migration through its `remove_root_weights::Migration` wrapper. The migration clears `Weights[ROOT]` and kills `RootWeightSettingEnabled`, the storage retired with `set_root_weights`. Validators rebalance baskets with `swap_basket` (call 150) or `swap_basket_many` (call 151)."
+    statement: "`set_root_weights` no longer applies: `migrate_remove_root_weights` clears `Weights[ROOT]` and kills `RootWeightSettingEnabled`; now validators rebalance funds with `swap_basket` (call 150) or `swap_basket_many` (call 151)."
     evidence:
       - path: "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
-        lines: "8-119"
-        ref: "v507"
-        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+        lines: "8-91"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "82e6d1d42a45f89ed953637aa4c5ddc8b1b882e8"
         pr: 3179
       - path: "runtime/src/lib.rs"
         lines: "2199-2207"
-        ref: "v507"
-        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "2a0a9d5bcd92a5df8997bfb63a364df250c52e82"
         pr: 3155
       - path: "pallets/subtensor/src/macros/dispatches.rs"
         lines: "2380-2427"
-        ref: "v507"
-        commit: "c105acbefb108ef76170fcffeedd01a676ae2b40"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
     live_since_spec: 488
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-12-16T01:48:10Z"
+    last_verified: "2026-12-16T23:49:22Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
       - "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 461
     deprecated_since_floor: false
@@ -1937,36 +1937,36 @@ claims:
     statement: "`SubnetOwnerCut` and `OwnerCutEnabled` no longer set the owner's emission, and their setters return `Error::Deprecated`; now the owner share is slot 2 of the per-subnet `SubnetEmissionWeights` vector, and zero disables it."
     evidence:
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2675-2713"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "2758-2796"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "e1f25e4ae38c71d8f0181ca09ecc6d3c332b081a"
         pr: 3364
       - path: "pallets/admin-utils/src/lib.rs"
         lines: "1755-1765"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "9ed2122cb802510c87a64ef8243be2d64ac81db2"
         pr: 3264
       - path: "pallets/admin-utils/src/lib.rs"
         lines: "3180-3192"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "9ed2122cb802510c87a64ef8243be2d64ac81db2"
         pr: 3264
     live_since_spec: 498
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-12-15T20:53:44Z"
+    last_verified: "2026-12-16T23:49:24Z"
     watched_paths:
       - "pallets/admin-utils/src/lib.rs"
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 480
     deprecated_since_floor: false
-    marker: "superseded by the owner slot of [`SubnetEmissionWeights`]"
+    marker: "set slot 2 (owner) through"
   - id: "traps-005"
     section: "traps"
     statement: "User liquidity positions no longer apply: `add_liquidity`, `remove_liquidity`, `modify_position`, `toggle_user_liquidity` and `disable_lp` always return `Deprecated`, and user liquidity is permanently disabled."
@@ -2035,62 +2035,69 @@ claims:
     statement: "The `BlockEmission` storage item is deprecated; now `calculate_block_emission()` derives each block's emission from total issuance."
     evidence:
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "2086-2090"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
+        lines: "2127-2131"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
       - path: "pallets/subtensor/src/coinbase/block_emission.rs"
-        lines: "31-45"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "cc2fc3bd6efe363bec2929da52fc62de607c7300"
+        lines: "21-35"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "8dcb469101861d16f068f1cf74dcb08e55a6aa7d"
         pr: 2524
-    live_since_spec: 429
+      - path: "pallets/subtensor/src/coinbase/block_step.rs"
+        lines: "7-24"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
+    live_since_spec: 508
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-12-15T20:53:57Z"
+    last_verified: "2026-12-16T23:49:34Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/block_emission.rs"
+      - "pallets/subtensor/src/coinbase/block_step.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 428
     deprecated_since_floor: false
     marker: "Use calculate_block_emission() or the block emission RPC instead."
   - id: "traps-012"
     section: "traps"
-    statement: "TAO-flow emission shares no longer apply: `get_shares` used to call `get_shares_flow`; now it uses `get_shares_price_ema` plus the emission gate, and `MinerBurned` does not lower a subnet's share."
+    statement: "TAO-flow emission shares no longer apply: at spec 419 `get_shares` called `get_shares_flow`; now `get_shares_with_total_price` passes `get_shares_price_ema_with_total` shares through the emission gate, and `MinerBurned` does not lower a share."
     evidence:
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
         lines: "332-336"
         ref: "spec-419"
         commit: "fa83646297f45a1a8108f70ba2ebf32d4f35b5c2"
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "34-40"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "bb3591e715a4e283e4d3996b8c12058e0c7d8f3a"
-        pr: 2800
+        lines: "359-379"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "350-362"
-        ref: "v506"
-        commit: "536013fa7f00bff3aa254cc818d80d64da4772c9"
-        changed_in: "9eb96993606a02fa9c54facbeafea7d48835387e"
-        pr: 3456
-    live_since_spec: 505
+        lines: "42-49"
+        ref: "v508"
+        commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
+        changed_in: "995121ac7997c1076713164b89560eed268a5545"
+        pr: 3484
+    live_since_spec: 508
     status: "deprecated"
-    last_verified: "2026-12-15T20:53:41Z"
+    last_verified: "2026-12-16T23:49:25Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-    stale: true
+    stale: false
     review: null
     seed: "tao-flow"
     removed: "Self::get_shares_flow("
     live_since_floor: false
     deprecated_since_spec: 421
     deprecated_since_floor: false
-    marker: "In particular `MinerBurned`"
+    marker: "get_shares_price_ema_with_total"
   - id: "hyperparameters-015"
     section: "hyperparameters"
     statement: "`Yuma3On` defaults to false, but `init_new_network` calls `set_yuma3_enabled` with true on each new subnet."
