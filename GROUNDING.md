@@ -4,8 +4,8 @@ subtensor_tag: "v508"
 subtensor_commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
 newest_tag: "v508"
 newest_tag_live: true
-last_updated: "2026-12-16T21:54:42Z"
-content_changed: "2026-12-16T21:54:42Z"
+last_updated: "2026-12-16T22:55:13Z"
+content_changed: "2026-12-16T22:55:13Z"
 pending_on_main: []
 ---
 
@@ -82,31 +82,32 @@ with it, and code checked that every number in it appears in those lines.
 
 ## 5. Registration, immunity and pruning
 
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: Subnet lock cost from `get_network_lock_cost` is `last_lock * mult - (last_lock / lock_reduction_interval) * (current_block - last_lock_block)`, where `mult` is 2 (1 if `last_lock_block == 0`), floored at `min_lock`. [v497 st/coinbase/root.rs:288-328]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: Dissolution refunds the owner only if `NetworkRegisteredAt` < `NetworkRegistrationStartBlock`; `refund` starts as lock minus `SubnetOwnerCutAccrued` (`legacy_owner_cut_accrued` if no entry) at `current_alpha_price`. [v506 st/staking/remove_stake.rs:610-689; st/subnets/emission_weights.rs:424-449]
-- **UNVERIFIED (pending review)** (after one citation retry: critic: The gating (half_life > 0 and block > 1), the min/max clamp and the BurnIncreaseMult floor of 1 are all shown, but the body...). never verified, proposed: After block 1, `update_registration_prices_for_networks` multiplies the burn each block by `f` where `f ^ BurnHalfLife = 1/2` (no decay if `half_life` is 0) and always clamps it to [`MinBurn`, `MaxBurn`]; a post-registration bump multiplies it by `BurnIncreaseMult` (at least 1). [v497 st/subnets/registration.rs:815-850,909-918]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-14: Of the burn price, the `(1 - p)` share is burned and `p` (`get_collateral_requirement_tao`) is locked to the hotkey as miner collateral; a returning hotkey still pays the burned share but tops up collateral only by the shortfall, valued at `get_moving_alpha_price`. [v502 st/subnets/registration.rs:361-418; st/subnets/collateral.rs:208-247,348-450]
-- **UNVERIFIED (pending review)** (critic: The statement leaves out that owner-immortal hotkeys from `get_immune_owner_hotkeys` are skipped entirely and excluded from the non-immune count, so...). last verified 2026-11-26: `get_neuron_to_prune` replaces the uid with the lowest `Emission`, then the oldest registration, then the lowest uid; it picks an immune uid only when non-immune uids number at most `get_min_non_immune_uids`. [v497 st/subnets/registration.rs:592-671]
+- Subnet lock cost from `get_network_lock_cost` is `last_lock * mult - (last_lock / lock_reduction_interval) * (current_block - last_lock_block)`, where `mult` is 2 (1 if `last_lock_block == 0`), floored at `min_lock`. [v508 st/coinbase/root.rs:285-328]
+- Dissolution refunds the owner only if `NetworkRegisteredAt` < `NetworkRegistrationStartBlock`; `refund` starts as lock minus `SubnetOwnerCutAccrued` (`legacy_owner_cut_accrued` if no entry) at `current_alpha_price`. [v508 st/staking/remove_stake.rs:610-689; st/subnets/emission_weights.rs:446-471]
+- **UNVERIFIED (pending review)** (after one citation retry: critic: The call chain, decay condition and min/max clamp are shown, but the claim that each registration multiplies the burn by `B...). never verified, proposed: Each block `block_step` calls `update_registration_prices_for`, which, when `BurnHalfLife` > 0 and the current block is past 1, scales the burn by `decay_factor_q32`, clamped to [`get_min_burn`, `get_max_burn`]; each burned registration multiplies it by `BurnIncreaseMult` (min 1). [v497 st/subnets/registration.rs:815-850,909-918]
+- Of the burn price, the `(1 - p)` share is burned and `p` (`get_collateral_requirement_tao`) is locked to the hotkey as miner collateral; a returning hotkey still pays the burned share but tops up collateral only by the shortfall, valued at `get_moving_alpha_price`. [v508 st/subnets/registration.rs:381-440; st/subnets/collateral.rs:214-253,354-473]
+- `get_neuron_to_prune` ignores owner-immortal hotkeys, then picks the lowest-`Emission` uid (ties: older registration, lower uid); it takes an immune uid only if non-immune uids are at most `get_min_non_immune_uids`. [v508 st/subnets/registration.rs:625-706]
 - A neuron is immune while `current_block - registered_at < ImmunityPeriod`, which is set per subnet. [v497 st/utils/misc.rs:568-582]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-10: `get_neuron_to_prune` skips `get_immune_owner_hotkeys`: up to `ImmuneOwnerUidsLimit` owner-coldkey uids on the subnet, earliest `BlockAtRegistration` first, `SubnetOwnerHotkey` inserted first; `get_neuron_to_prune` never returns these, even when it falls back to an immune uid. [v501 st/subnets/registration.rs:543-598,600-680]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-11-26: `get_lock_reduction_interval` multiplies `NetworkLockReductionInterval` by block emission / 1_000_000_000, so each emission halving halves the lock-cost decay window. [v497 st/coinbase/root.rs:366-383]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-10: `do_pow_register` needs a seal binding netuid, block hash, hotkey and coldkey from a block at most `POW_MAX_WORK_AGE_BLOCKS` (5) old and after `LastPowRegistrationBlock`; it bumps `Difficulty`, never the burn. [v501 st/subnets/registration.rs:85-190,192-253,929-942]
+- Owner-immortal hotkeys (`immune_owner_tuples_from_keys`) are up to `ImmuneOwnerUidsLimit` subnet uids whose `Owner` is the subnet owner coldkey, earliest `BlockAtRegistration` first, with `SubnetOwnerHotkey` inserted first. [v508 st/subnets/registration.rs:574-623,626-658]
+- `get_lock_reduction_interval` multiplies `NetworkLockReductionInterval` by block emission / 1_000_000_000, so each emission halving halves the lock-cost decay window. [v508 st/coinbase/root.rs:370-383]
+- `do_pow_register` needs a seal over netuid, block hash, hotkey and coldkey from a block at most `POW_MAX_WORK_AGE_BLOCKS` (5) old and newer than the hotkey's `LastPowRegistrationBlock`; it bumps `Difficulty`, never the burn. [v508 st/subnets/registration.rs:85-193,194-261,960-973]
+- `set_new_network_state` keeps the whole paid lock in the pool: `SubnetTAO` = lock and `SubnetAlphaIn` = lock / `median_subnet_alpha_price`, also stored as `SubnetLocked`. [v508 st/subnets/subnet.rs:340-363,412-497; st/coinbase/tao.rs:450-479]
 
 ## 6. Key hyperparameter defaults
 
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `Tempo` defaults to `INITIAL_SUBNET_TEMPO` = `prod_or_fast!(360, 10)`. [v507 runtime/src/lib.rs:1117-1222; st/lib.rs:1331-1335,2757-2759]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `CommitRevealWeightsEnabled` defaults to true on every subnet. [v506 st/lib.rs:1563-1567,3105-3108]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `WeightsSetRateLimit` defaults to 100 blocks per subnet; the value is hardcoded in the pallet, not set in runtime config. [v507 st/lib.rs:1337-1341,3075-3078]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: The runtime's initial immunity period is 4096 blocks, but `init_new_network` sets 5000 on each new subnet. [v507 runtime/src/lib.rs:1141-1141; st/subnets/subnet.rs:542-573; st/utils/misc.rs:572-575]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `MaxAllowedUids` defaults to 256 per subnet. [v507 runtime/src/lib.rs:1129-1213; st/lib.rs:1379-1383,3014-3017]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: The runtime's initial maximum allowed validators is 128, but `init_new_network` requests 64 for each new subnet. [v507 runtime/src/lib.rs:1135-1135; st/subnets/subnet.rs:542-573; st/utils/misc.rs:734-745]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `MaxDelegateTake` defaults to 11_796 (18%) and `MinDelegateTake` defaults to 0. [v507 runtime/src/lib.rs:1148-1234; st/lib.rs:1044-1060,1846-1852]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `MinBurn` defaults to 500_000 RAO and `MaxBurn` defaults to 100_000_000_000. [v507 runtime/src/lib.rs:1158-1242; st/lib.rs:1163-1173,3118-3126]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `Kappa` defaults to 32_767 (0.5 of 65535) per subnet. [v507 runtime/src/lib.rs:1128-1211; st/lib.rs:1367-1371,2990-2992]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `LiquidAlphaOn` defaults to false; `AlphaValues` default to (45875, 58982). [v506 st/lib.rs:1575-1591,3182-3195]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `NetworkRateLimit` (blocks between subnet registrations) defaults to 7200, or 0 in `pow-faucet` builds. [v507 runtime/src/lib.rs:1180-1260; st/lib.rs:1271-1278,2721-2723]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: The runtime's initial minimum allowed weights is 1024, but `init_new_network` sets 1 on each new subnet. [v507 runtime/src/lib.rs:1131-1131; st/subnets/subnet.rs:542-573; st/utils/misc.rs:587-590]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `Yuma3On` defaults to false, but `init_new_network` calls `set_yuma3_enabled` with true on each new subnet. [v506 st/lib.rs:1581-1585,3187-3190; st/subnets/subnet.rs:542-574]
+- **UNVERIFIED (pending review)** (after one citation retry: critic: The lines show `DefaultTempo` returning `T::InitialTempo`, which is bound through `SubtensorInitialTempo` to `INITIAL_SUBNE...). last verified 2026-12-16: `Tempo` defaults to `INITIAL_SUBNET_TEMPO` = `prod_or_fast!(360, 10)`. [v507 runtime/src/lib.rs:1117-1222; st/lib.rs:1331-1335,2757-2759]
+- `CommitRevealWeightsEnabled` defaults to true on every subnet. (live at snapshot: true on 100 of 139 subnets) [v508 st/lib.rs:1604-1608,3190-3191]
+- `WeightsSetRateLimit` defaults to 100 blocks per subnet; the value is hardcoded in the pallet, not set in runtime config. (live at snapshot: 100 on 133 of 139 subnets) [v508 st/lib.rs:1371-1375,3160-3161]
+- The runtime's initial immunity period is 4096 blocks, but `init_new_network` sets 5000 on each new subnet. (live at snapshot: 5000 on 77 of 139 subnets) [v508 runtime/src/lib.rs:1141-1141; st/subnets/subnet.rs:542-573; st/utils/misc.rs:572-575]
+- `MaxAllowedUids` defaults to 256 per subnet. (live at snapshot: 256 on 125 of 139 subnets) [v508 runtime/src/lib.rs:1129-1213; st/lib.rs:1413-1417,3099-3100]
+- The runtime's initial maximum allowed validators is 128, but `init_new_network` requests 64 for each new subnet. (live at snapshot: 64 on 128 of 139 subnets) [v508 runtime/src/lib.rs:1135-1135; st/subnets/subnet.rs:542-573; st/utils/misc.rs:734-745]
+- `MaxDelegateTake` defaults to 11_796 (18%) and `MinDelegateTake` defaults to 0. (live at snapshot: 11796 (unset, default)) [v508 runtime/src/lib.rs:1148-1234; st/lib.rs:1078-1094,1889-1893]
+- `MinBurn` defaults to 500_000 RAO and `MaxBurn` defaults to 100_000_000_000. (live at snapshot: 500000 on 67 of 139 subnets) [v508 runtime/src/lib.rs:1157-1242; st/lib.rs:1197-1207,3203-3209]
+- `Kappa` defaults to 32_767 (0.5 of 65535) per subnet. (live at snapshot: 32767 on all 139 subnets) [v508 runtime/src/lib.rs:1128-1211; st/lib.rs:1401-1405,3075-3075]
+- `LiquidAlphaOn` defaults to false; `AlphaValues` default to (45875, 58982). (live at snapshot: false on 131 of 139 subnets) [v508 st/lib.rs:1616-1632,3267-3278]
+- `NetworkRateLimit` (blocks between subnet registrations) defaults to 7200, or 0 in `pow-faucet` builds. (live at snapshot: 10800) [v508 runtime/src/lib.rs:1180-1260; st/lib.rs:1305-1312,2806-2806]
+- The runtime's initial minimum allowed weights is 1024, but `init_new_network` sets 1 on each new subnet. (live at snapshot: 1 on all 139 subnets) [v508 runtime/src/lib.rs:1131-1131; st/subnets/subnet.rs:542-573; st/utils/misc.rs:587-590]
+- `Yuma3On` defaults to false, but `init_new_network` calls `set_yuma3_enabled` with true on each new subnet. (live at snapshot: false on 90 of 139 subnets) [v508 st/lib.rs:1622-1626,3272-3273; st/subnets/subnet.rs:542-573]
 
 ## 7. Coldkey swap and other safety delays
 
