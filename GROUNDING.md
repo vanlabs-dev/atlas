@@ -4,8 +4,8 @@ subtensor_tag: "v600"
 subtensor_commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
 newest_tag: "v600"
 newest_tag_live: true
-last_updated: "2026-12-18T21:54:09Z"
-content_changed: "2026-12-18T21:54:09Z"
+last_updated: "2026-12-18T22:50:37Z"
+content_changed: "2026-12-18T22:50:37Z"
 pending_on_main: []
 ---
 
@@ -115,18 +115,18 @@ with it, and code checked that every number in it appears in those lines.
 - New coldkey swap announcements no longer apply; now `announce_coldkey_swap` and `announce_coldkey_swap_v2` fail `Deprecated`, and an existing announcement runs via `swap_coldkey_announced` only once `now >= when`, else `ColdkeySwapTooEarly`. [v509 st/macros/dispatches.rs:2472-2553]
 - **UNVERIFIED (pending review)** (after one citation retry: critic: The statement leaves out conditions that change the result: a coldkey whose dispute block is nonzero fails with `ColdkeySwa...). never verified, proposed: `CheckColdkeySwap` fails an announced coldkey's calls with `ColdkeySwapAnnounced` except `swap_coldkey_announced`, `dispute_coldkey_swap`, `submit_encrypted`, `remove_announcement`, `clear_coldkey_swap_announcement`, announce and reservation release. [v497 st/guards/check_coldkey_swap.rs:41-82]
 - `clear_coldkey_swap_announcement` fails `ColdkeySwapClearTooEarly` before `when` plus `ColdkeySwapReannouncementDelay`, and `CheckColdkeySwap` blocks it once the swap is disputed or root-locked. [v509 st/macros/dispatches.rs:2778-2805; st/guards/check_coldkey_swap.rs:12-82]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: A single-subnet hotkey swap, when `LastHotkeySwapOnNetuid` holds a nonzero block for that subnet and coldkey, fails `HotKeySwapOnSubnetIntervalNotPassed` until over `HotkeySwapOnSubnetInterval` (`24 * 60 * 60 / 12` blocks in production) after that block. [v509 st/swap/swap_hotkey.rs:778-803; runtime/src/lib.rs:1194-1194,1275-1275]
+- Hotkey swaps (single-subnet, or all-subnets on each subnet where the old hotkey is a member or parent) fail `HotKeySwapOnSubnetIntervalNotPassed` unless `LastHotkeySwapOnNetuid` is 0 or over `HotkeySwapOnSubnetInterval` (`24 * 60 * 60 / 12` blocks in production builds) ago. [v600 st/swap/swap_hotkey.rs:478-528,788-803; runtime/src/lib.rs:1194-1275]
 
 ## 8. Deprecated / common traps
 
 - **UNVERIFIED (pending review)** (after one citation retry: critic: The `evaluate_emission_gate` excerpt stops partway through Stage 3, and the bodies of the gate helpers (`maybe_update_emiss...). last verified 2026-12-16: `get_shares_with_total_price` gates the raw EMA-price shares and `MinerBurned` does not scale a subnet's share of chain emission. [v508 st/coinbase/subnet_emissions.rs:42-85,359-442,443-532]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: `set_root_weights` no longer applies: `migrate_remove_root_weights` clears `Weights[ROOT]` and kills `RootWeightSettingEnabled`; now validators rebalance funds with `swap_basket` (call 150) or `swap_basket_many` (call 151). [v509 st/migrations/migrate_remove_root_weights.rs:8-91; runtime/src/lib.rs:2199-2207; st/macros/dispatches.rs:2394-2441]
+- `set_root_weights` no longer applies: `migrate_remove_root_weights` clears `Weights[ROOT]` and kills `RootWeightSettingEnabled`; now validators rebalance funds with `swap_basket` (call 150) or `swap_basket_many` (call 151). (stopped applying at spec 461, live from spec 464 (2026-09-17)) [v600 st/migrations/migrate_remove_root_weights.rs:8-91; runtime/src/lib.rs:2199-2207; st/macros/dispatches.rs:2394-2441]
 - `SubnetOwnerCut` and `OwnerCutEnabled` no longer set the owner's emission, and their setters return `Error::Deprecated`; now the owner share is slot 2 of the per-subnet `SubnetEmissionWeights` vector, and zero disables it. (stopped applying at spec 480, live from spec 481 (2026-10-19)) [v509 st/lib.rs:2889-2927; au/lib.rs:1805-1815,3328-3340]
 - User liquidity positions no longer apply: `add_liquidity`, `remove_liquidity`, `modify_position`, `toggle_user_liquidity` and `disable_lp` always return `Deprecated`, and user liquidity is permanently disabled. (stopped applying at spec 423) [v497 sw/pallet/mod.rs:213-270]
 - SubtensorModule `set_tempo` (call 139) no longer changes tempo: it charges a fee and returns success without changing state; now use `AdminUtils::sudo_set_tempo`. (stopped applying at spec 431, live from spec 432 (2026-07-16)) [v509 st/macros/dispatches.rs:2928-2940]
 - `swap_hotkey` (call 70) is deprecated; now use `swap_hotkey_v2` (call 72), whose `keep_stake` flag can leave the stake on the old hotkey. (stopped applying at spec 391) [v509 st/macros/dispatches.rs:887-931]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: The `BlockEmission` storage item is deprecated; now `calculate_block_emission()` derives each block's emission from total issuance. [v509 st/lib.rs:2127-2131; st/coinbase/block_emission.rs:21-35; st/coinbase/block_step.rs:7-25]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: At spec 419 `get_shares` called `get_shares_flow`; now `get_shares_with_total_price` calls `evaluate_emission_gate`, which on its fast path normalizes `get_moving_alpha_price` EMA prices, gated when `PriceGateEnabled`. [spec-419 st/coinbase/subnet_emissions.rs:332-336; v509 st/coinbase/subnet_emissions.rs:42-48,359-435]
+- The `BlockEmission` storage item is deprecated; now `calculate_block_emission()` derives each block's emission from total issuance. (stopped applying at spec 428, live from spec 432 (2026-07-16)) [v600 st/lib.rs:2127-2131; st/coinbase/block_emission.rs:21-35; st/coinbase/block_step.rs:7-25]
+- **UNVERIFIED (pending review)** (after one citation retry: critic: The cited code normalizes raw `get_moving_alpha_price` values only on the fast path (lambda == 0 and no flow gate); when `F...). last verified 2026-12-18: At spec 419 `get_shares` called `get_shares_flow`; now `get_shares_with_total_price` calls `evaluate_emission_gate`, which on its fast path normalizes `get_moving_alpha_price` EMA prices, gated when `PriceGateEnabled`. [spec-419 st/coinbase/subnet_emissions.rs:332-336; v509 st/coinbase/subnet_emissions.rs:42-48,359-435]
 
 ## 9. Changelog of live spec bumps
 

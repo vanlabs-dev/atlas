@@ -8,9 +8,9 @@ meta:
   subtensor_commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
   newest_tag: "v600"
   newest_tag_live: true
-  last_updated: "2026-12-18T21:54:09Z"
-  content_changed: "2026-12-18T21:54:09Z"
-  content_hash: "d16807456d51b5a9fc7c307a4b32d68e0f5c7948bd2b50c7ae82ca91cc0cfebd"
+  last_updated: "2026-12-18T22:50:37Z"
+  content_changed: "2026-12-18T22:50:37Z"
+  content_hash: "ee20ed02c5b7181b62bdb256c897b520153c5bb655df1306560a6af57bae0589"
   pending_on_main: []
   verified_through: null
   queued_items: {}
@@ -1879,35 +1879,34 @@ claims:
     review: null
   - id: "safety-007"
     section: "safety"
-    statement: "A single-subnet hotkey swap, when `LastHotkeySwapOnNetuid` holds a nonzero block for that subnet and coldkey, fails `HotKeySwapOnSubnetIntervalNotPassed` until over `HotkeySwapOnSubnetInterval` (`24 * 60 * 60 / 12` blocks in production) after that block."
+    statement: "Hotkey swaps (single-subnet, or all-subnets on each subnet where the old hotkey is a member or parent) fail `HotKeySwapOnSubnetIntervalNotPassed` unless `LastHotkeySwapOnNetuid` is 0 or over `HotkeySwapOnSubnetInterval` (`24 * 60 * 60 / 12` blocks in production builds) ago."
     evidence:
       - path: "pallets/subtensor/src/swap/swap_hotkey.rs"
-        lines: "778-803"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        lines: "478-528"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
+        changed_in: "c0f954e3ff82b0950d9e88f0a4a0f1d4f8dc249c"
+        pr: 2960
+      - path: "pallets/subtensor/src/swap/swap_hotkey.rs"
+        lines: "788-803"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "fbbbd6185f1d3836ab2dd9d2f66929e08807c072"
         pr: 3397
       - path: "runtime/src/lib.rs"
-        lines: "1194-1194"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
-        changed_in: "7c1b0e2697120cd8d3f4b5559d37dbb4ea35e569"
-        pr: 2527
-      - path: "runtime/src/lib.rs"
-        lines: "1275-1275"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
-        changed_in: "1b665ff430da0afc1c6aba07853ce41d93f81225"
-        pr: 1754
+        lines: "1194-1275"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
+        changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
+        pr: 3294
     live_since_spec: 500
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T18:53:12Z"
+    last_verified: "2026-12-18T22:48:33Z"
     watched_paths:
-      - "pallets/subtensor/src/swap/hotkey_lineage.rs"
       - "pallets/subtensor/src/swap/swap_hotkey.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "traps-002"
     section: "traps"
@@ -1915,31 +1914,31 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
         lines: "8-91"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "82e6d1d42a45f89ed953637aa4c5ddc8b1b882e8"
         pr: 3179
       - path: "runtime/src/lib.rs"
         lines: "2199-2207"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "2a0a9d5bcd92a5df8997bfb63a364df250c52e82"
         pr: 3155
       - path: "pallets/subtensor/src/macros/dispatches.rs"
         lines: "2394-2441"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
     live_since_spec: 488
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-12-18T18:55:09Z"
+    last_verified: "2026-12-18T22:50:26Z"
     watched_paths:
       - "pallets/subtensor/src/macros/dispatches.rs"
       - "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 461
     deprecated_since_floor: false
@@ -2048,31 +2047,31 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/lib.rs"
         lines: "2127-2131"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
       - path: "pallets/subtensor/src/coinbase/block_emission.rs"
         lines: "21-35"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "8dcb469101861d16f068f1cf74dcb08e55a6aa7d"
         pr: 2524
       - path: "pallets/subtensor/src/coinbase/block_step.rs"
         lines: "7-25"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "995121ac7997c1076713164b89560eed268a5545"
         pr: 3484
     live_since_spec: 508
     live_since_floor: false
     status: "deprecated"
-    last_verified: "2026-12-18T18:55:26Z"
+    last_verified: "2026-12-18T22:50:35Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/block_emission.rs"
       - "pallets/subtensor/src/coinbase/block_step.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     deprecated_since_spec: 428
     deprecated_since_floor: false
@@ -2102,8 +2101,24 @@ claims:
     last_verified: "2026-12-18T18:55:28Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-    stale: true
-    review: null
+    stale: false
+    review:
+      reason: "after one citation retry: critic: The cited code normalizes raw `get_moving_alpha_price` values only on the fast path (lambda == 0 and no flow gate); when `FlowPriceMaturityLambda` > 0 it normalizes maturity-discounted prices `p * (1 - lambda*ratio)`, so the claim leaves out a condition that changes"
+      proposed: "At spec 419 `get_shares` called `get_shares_flow`; now `get_shares_with_total_price` calls `evaluate_emission_gate`, which normalizes `get_moving_alpha_price` EMA prices, gated if `PriceGateEnabled`."
+      proposed_evidence:
+        - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
+          lines: "332-336"
+          ref: "spec-419"
+          commit: "fa83646297f45a1a8108f70ba2ebf32d4f35b5c2"
+        - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
+          lines: "421-427"
+          ref: "v600"
+          commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
+        - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
+          lines: "444-552"
+          ref: "v600"
+          commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
+      at: "2026-12-18T22:50:37Z"
     seed: "tao-flow"
     removed: "Self::get_shares_flow("
     live_since_floor: false
