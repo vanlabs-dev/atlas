@@ -4,9 +4,10 @@ subtensor_tag: "v508"
 subtensor_commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
 newest_tag: "v508"
 newest_tag_live: true
-last_updated: "2026-12-16T23:49:36Z"
-content_changed: "2026-12-16T23:49:36Z"
-pending_on_main: []
+last_updated: "2026-12-18T05:46:31Z"
+content_changed: "2026-12-18T05:46:31Z"
+pending_on_main:
+  - "#3505 RaoFoundation/docs-quantum-upgrade"
 ---
 
 # Bittensor chain grounding

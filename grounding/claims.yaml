@@ -8,10 +8,11 @@ meta:
   subtensor_commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
   newest_tag: "v508"
   newest_tag_live: true
-  last_updated: "2026-12-16T23:49:36Z"
-  content_changed: "2026-12-16T23:49:36Z"
-  content_hash: "6e5c0d5ac73cc706bc78d3d9766f3cee2cdf4ac2c248aecfeb9cc8b59127836e"
-  pending_on_main: []
+  last_updated: "2026-12-18T05:46:31Z"
+  content_changed: "2026-12-18T05:46:31Z"
+  content_hash: "37407ee836896d87770419837d8c1fb7832d999205baea3123946afdbe855216"
+  pending_on_main:
+    - "#3505 RaoFoundation/docs-quantum-upgrade"
   verified_through: null
   queued_items: {}
   changelog:
