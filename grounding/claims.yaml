@@ -8,9 +8,9 @@ meta:
   subtensor_commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
   newest_tag: "v600"
   newest_tag_live: true
-  last_updated: "2026-12-18T19:46:29Z"
-  content_changed: "2026-12-18T19:46:29Z"
-  content_hash: "151adf103428ba76cd77ad253fc2410f19c06b81b08c24f5f16cc7eb65bd5221"
+  last_updated: "2026-12-18T20:54:40Z"
+  content_changed: "2026-12-18T20:54:40Z"
+  content_hash: "8266b888112b7ff56e0ae58cc6b75546f4376af6e1272272c0d5946a12166203"
   pending_on_main: []
   verified_through: null
   queued_items: {}
@@ -191,32 +191,32 @@ meta:
 claims:
   - id: "emission-001"
     section: "emission"
-    statement: "Live shares come from `get_shares_with_total_price` via `evaluate_emission_gate`: `get_moving_alpha_price` over the sum, then price and flow gates; `get_shares` is `#[cfg(test)]`, `get_shares_flow` `#[allow(dead_code)]`."
+    statement: "Shares from `get_shares_with_total_price` come via `evaluate_emission_gate`: `get_moving_alpha_price` over the sum, then price and flow gates; `get_shares` is `#[cfg(test)]`, `get_shares_flow` `#[allow(dead_code)]`."
     evidence:
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "42-48"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
-        changed_in: "995121ac7997c1076713164b89560eed268a5545"
-        pr: 3484
+        lines: "307-426"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
+        changed_in: "b0cc1e7b8184c967263c648f485ec9f9ae3a234b"
+        pr: 3511
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "264-383"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
-        changed_in: "3124c80bae65bc8d17053ee5cb60396e05f9436e"
-        pr: 3501
+        lines: "427-546"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
+        changed_in: "b0cc1e7b8184c967263c648f485ec9f9ae3a234b"
+        pr: 3511
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "412-531"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
-        changed_in: "1e9d4490ea33dcfe15c06317d7af189e1781e3e7"
-        pr: 3501
-    live_since_spec: 509
+        lines: "547-613"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
+        changed_in: "b0cc1e7b8184c967263c648f485ec9f9ae3a234b"
+        pr: 3511
+    live_since_spec: 600
     status: "live"
-    last_verified: "2026-12-18T16:53:41Z"
+    last_verified: "2026-12-18T20:53:15Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "emission-002"
@@ -224,68 +224,68 @@ claims:
     statement: "The price gate (when `PriceGateEnabled`, default true) multiplies each positive share by 1 / (1 + (theta/s)^h), h = `EmissionGateExponent` (default 3), and renormalizes; a zero `EmissionGateBar` disables it; an all-zero result restores ungated shares."
     evidence:
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "752-805"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        lines: "794-847"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "1e9d4490ea33dcfe15c06317d7af189e1781e3e7"
         pr: 3501
       - path: "pallets/subtensor/src/lib.rs"
         lines: "2688-2748"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "718401013b015fba20ed8a2104507ac70eb83f63"
         pr: 3501
     live_since_spec: 509
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T16:53:35Z"
+    last_verified: "2026-12-18T20:53:11Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "emission-003"
     section: "emission"
     statement: "`EmissionGateBar` is recomputed only at blocks divisible by `EMISSION_BAR_UPDATE_INTERVAL` (360) or when zero; with `EmissionBarRank` 32 (default) it is the 32nd-largest positive share (smallest if fewer); rank 0 uses `EmissionBarQuantile`."
     evidence:
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "668-750"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        lines: "710-792"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "1e9d4490ea33dcfe15c06317d7af189e1781e3e7"
         pr: 3501
       - path: "pallets/subtensor/src/lib.rs"
         lines: "2660-2686"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "8b9d55c723e00d0d713eed799de627e94603dfd4"
         pr: 2968
     live_since_spec: 509
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T16:53:36Z"
+    last_verified: "2026-12-18T20:53:12Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "emission-004"
     section: "emission"
     statement: "`get_subnets_to_emit_to` admits only non-root subnets that have `FirstEmissionBlockNumber` set, have `SubtokenEnabled` true and pass `get_network_registration_allowed`."
     evidence:
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "8-32"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        lines: "51-75"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
     live_since_spec: 429
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T16:53:37Z"
+    last_verified: "2026-12-18T20:53:14Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-    stale: true
+    stale: false
     review: null
   - id: "emission-005"
     section: "emission"
@@ -316,24 +316,24 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: true
+    stale: false
     review:
-      reason: "after one citation retry: critic: The cited lines show `MinerBurned` being written, and its 'observational only' status rests on a comment; the cited part of `evaluate_emission_gate` stops at Stage 3, so the cited lines cannot show that no remaining step or other code reads `MinerBurned` into shares"
-      proposed: "`MinerBurned` is only recorded (observational) in coinbase; emission shares in `evaluate_emission_gate` come from EMA prices (`get_moving_alpha_price`), not from `MinerBurned`."
+      reason: "after one citation retry: critic: The `evaluate_emission_gate` excerpt stops partway through Stage 3, and the bodies of the gate helpers (`maybe_update_emission_gate_bar`, `apply_emission_gate_with_bar`, `flow_multiplier`, `credited_flow_at`) are not cited, so code cannot rule out a `MinerBurned` re"
+      proposed: "`MinerBurned` scaling a subnet's emission share no longer applies; now shares are built only from `get_moving_alpha_price`, `FlowPriceMaturityLambda` and the price and flow gates, and `MinerBurned` is observational only."
       proposed_evidence:
-        - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-          lines: "817-827"
-          ref: "v509"
-          commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
         - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-          lines: "393-512"
-          ref: "v509"
-          commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+          lines: "444-563"
+          ref: "v600"
+          commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         - path: "pallets/subtensor/src/staking/stake_utils.rs"
-          lines: "40-126"
-          ref: "v509"
-          commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
-      at: "2026-12-18T16:53:42Z"
+          lines: "40-51"
+          ref: "v600"
+          commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
+        - path: "pallets/subtensor/src/lib.rs"
+          lines: "3128-3138"
+          ref: "v600"
+          commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
+      at: "2026-12-18T20:53:16Z"
     deprecated_since_spec: 508
     deprecated_since_floor: false
   - id: "emission-006"
@@ -414,30 +414,30 @@ claims:
     statement: "`get_subnet_block_emissions_with_total_price` gives subnets with `SubnetEmissionEnabled` false zero TAO and renormalizes over enabled ones, but keeps them in the map so `emit_to_subnets` still mints their alpha_out."
     evidence:
       - path: "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-        lines: "42-85"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        lines: "85-128"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "995121ac7997c1076713164b89560eed268a5545"
         pr: 3484
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
         lines: "96-128"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "995121ac7997c1076713164b89560eed268a5545"
         pr: 3484
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
-        lines: "362-417"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        lines: "298-417"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "613184ce2dae436d379d7dafdf8ba6deb21076b4"
         pr: 3484
     live_since_spec: 508
     status: "live"
-    last_verified: "2026-12-18T16:53:39Z"
+    last_verified: "2026-12-18T20:53:16Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "emission-010"
@@ -471,31 +471,31 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/subnets/subnet.rs"
         lines: "542-558"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "eb37ece6807871753fc7d618626aaaf28d98548d"
         pr: 3501
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
         lines: "243-270"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "73d831ced14b716965f915d955c84c940c601ad5"
         pr: 3264
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
         lines: "436-444"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "bb845ca1b975065be587630f5d529440ba132703"
         pr: 3264
     live_since_spec: 509
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T16:53:40Z"
+    last_verified: "2026-12-18T20:53:15Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "yuma-001"
     section: "yuma"
@@ -533,30 +533,30 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/coinbase/block_step.rs"
         lines: "12-37"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "995121ac7997c1076713164b89560eed268a5545"
         pr: 3484
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
         lines: "96-138"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "995121ac7997c1076713164b89560eed268a5545"
         pr: 3484
       - path: "pallets/subtensor/src/coinbase/run_coinbase.rs"
         lines: "362-465"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "613184ce2dae436d379d7dafdf8ba6deb21076b4"
         pr: 3484
     live_since_spec: 508
     status: "live"
-    last_verified: "2026-12-18T16:55:57Z"
+    last_verified: "2026-12-18T20:54:16Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/block_step.rs"
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "yuma-003"
@@ -565,29 +565,29 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
         lines: "236-270"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "ea7f6d163117915ed8cb27d8866a93d8f6f9a34c"
         pr: 3264
       - path: "runtime/src/lib.rs"
         lines: "1178-1178"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "672d40a1851b1770dc864a0f045ff8ee2af4fd98"
         pr: 187
       - path: "runtime/src/lib.rs"
         lines: "1259-1259"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "672d40a1851b1770dc864a0f045ff8ee2af4fd98"
         pr: 187
     live_since_spec: 480
     status: "live"
-    last_verified: "2026-12-18T16:56:20Z"
+    last_verified: "2026-12-18T20:54:40Z"
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "yuma-004"
