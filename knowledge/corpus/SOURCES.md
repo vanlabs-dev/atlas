@@ -6,15 +6,133 @@ The three grounding files Atlas retrieves from. Machine-readable hashes in
 | field | value |
 |---|---|
 | Source of truth | this directory, `knowledge/corpus/` in `vanlabs-dev/atlas` (the IntoOps copy is closed and never synced from) |
-| Sync date | 2026-12-16 |
-| Coverage date | 2026-12-16 |
-| Grounded at | Finney `spec_version` **507** |
+| Sync date | 2026-12-19 |
+| Coverage date | 2026-12-19 |
+| Grounded at | Finney `spec_version` **600** |
 | Files | `ground-truth.md`, `fact-patterns.md`, `negative-claim-rules.md` |
 
 ## Live facts this snapshot states
 
+Verified 2026-12-19 against Finney RPC by the runtime upgrade job, at
+spec 600:
+
+- Spec **600** (transaction version **3**). Knobs and the emission-switch
+  map read together at finalized block 9752380
+  (`0x53164f0d992779097aaacc1daa9c766a1404e86b0a982325e25b24efb39061ec`).
+  Chain-read probe clean at finalized block 9752379
+  (`0x93e101c1c901b0c74cd9956ed2868545990cda613676574f91fa9287db297fe3`;
+  no failures: every item Atlas reads keeps its name, shape and default).
+  Source: the subtensor `v600` tag (`e51a5410a594`, `runtime/src/lib.rs`
+  `spec_version: 600`, `transaction_version: 3`); `spec-600.diff` runs
+  from the 507 release through the 508 and 509 releases to the 600
+  release. Finney moved from 507 to 600.
+- Knob values: none changed since the 2026-12-16 read. `EmissionBarRank`
+  **48** (explicit; code default 32), `EmissionBarQuantile` 0.75 explicit
+  and inert, `EmissionGateExponent` unset (default 3),
+  `BasketConcentrationCap` 7865, `BasketTradingEnabled` true,
+  `MaturityRate` 311622 (explicit), `UnlockRate` unset,
+  `PendingChildKeyCooldown` 7200, `StakeThreshold` 1000 TAO, `CKBurn` 0,
+  `NetworkImmunityPeriod` 432000, `NetworkLockReductionInterval` 28800,
+  `NetworkRateLimit` 10800, `SubnetLimit` **160** (all explicit; the
+  `SubnetLimit` code default is still 128 at spec 600); `MaxChildkeyTake`,
+  `MinChildkeyTake`, `TxChildkeyTakeRateLimit`,
+  `CommitRevealWeightsVersion` and the three claim dust floors unset.
+- `SubnetEmissionEnabled`: **140 keys for 140 subnets, netuids 35, 95 and
+  104 off** (one new subnet since the 2026-12-16 read; 20 of 160 slots
+  free). No mechanic in the 600 diff writes the switch. If root enables
+  the flow gate, a switched-off subnet is also left out of the flow
+  ranking.
+- Spec 600 shipped (from the 508, 509 and 600 releases):
+  - Emission pipeline (`coinbase/subnet_emissions.rs`
+    `evaluate_emission_gate`): a maturity discount on EMA prices
+    (`FlowPriceMaturityLambda`, default 0, skipped at 0), the Hill price
+    gate (`PriceGateEnabled`, default true) and a credited-flow rank gate
+    (`FlowGateEnabled`, written false by `start_flow` at the upgrade; root
+    `sudo_enable_flow_gate`, AdminUtils 143, turns it on, clears
+    `EmissionGateBar`, and has no inverse). The flow gate ranks subnets
+    with the switch on and a positive price-stage share by signed credited
+    flow over the square root of `SubnetTAO`, multiplies each share by
+    1 / (1 + exp((rank - K) / T)) with K = `EmissionBarRank` and T =
+    `FlowGateTemperature` (default 50), and renormalizes. At the defaults
+    the shares equal the 507 shares exactly. Root setters: AdminUtils 144
+    (`FlowDecayRate`, default 432,000 blocks), 145 (`FlowMaturityRate`,
+    default 216,000), 148 to 151 (cover and burn-bonus settings), 153
+    (temperature), 154 (lambda), 155 (price gate), 156
+    (`FlowLockBonusBps`, default 0). `SubnetInfoRuntimeApi` is version 5
+    (`get_flow_params`, `get_credited_flow`, `get_all_credited_flow`,
+    `get_emission_gate_info`, `get_all_emission_gate_info`).
+  - Credited flow is collected whatever the gate (`FlowStartBlock`,
+    `FlowNet`, `FlowNetLast`, `FlowUnmatured`, `SubnetInitialFunding`):
+    buys count as they mature, sells debit at once, burns, gamma and
+    registration burns credit at once.
+  - The setters for q (AdminUtils 100), h (101) and the legacy flow
+    normalization exponent (82) no longer check a range.
+  - TAO removal: every removal site (fees, balance dust, root
+    registration, key-swap costs, dissolution leftovers, lending, the pool
+    tax, unspent block emission) goes through `recycle_or_burn_tao` under
+    `RemovalMode` (root, AdminUtils 142). `migrate_tao_removal_accounting`
+    wrote `Burn` and froze `IssuanceAccountingGap`: Balances issuance falls,
+    Subtensor `TotalIssuance` does not. `Recycle` also lowers
+    `TotalIssuance`. Counters `TotalTaoBurned`, `TotalTaoRecycled` and the
+    per-block pairs, `TaoRemovalRuntimeApi`. Minting is capped against the
+    larger of the two issuance figures.
+  - Pool liquidity tax: `PoolLiquidityTaxBps` (default 0, AdminUtils 140,
+    at most 5,000 bps a year) takes a matched per-block fraction of every
+    non-root pool's TAO and alpha (price unchanged, reserve floor 1,000,000
+    rao), removing the TAO through the switch above and recycling the
+    alpha; `PoolLiquidityTaxed` summarizes it at each epoch.
+  - `add_stake_and_lock` (call 180): buy and lock all of it in one call;
+    flow bonus `FlowLockBonusBps` (default 0).
+  - Measured staker yield: `SubnetStakerYieldEma` (per-epoch EMA of
+    nominator dividends after take over the tempo's peak
+    `TotalAlphaStaked`), half-life `StakerYieldHalfLifeBlocks` (default
+    50,400, AdminUtils 141), seeded at 2 x root proportion.
+  - Lending: `open_short_with_root_stake` (Lending 20) locks root stake as
+    short collateral (`ShortRootCollateral`, `RootStakeLockedTotal`),
+    excluded from unstake, move, transfer and conviction lock, moved by a
+    hotkey swap, and a `keep_stake` hotkey swap of it is refused. A short
+    that cannot close in full at its end block is force-settled as a
+    default (`ShortOverdue` kept as a never-emitted index). A minted short's
+    default burns its unbought residual from `SubnetAlphaIn` down to the
+    swap floor. The short rate base is min(measured staker yield, rate cap),
+    scaled by utilisation. `ProxyType::Lending` (23) admits the seven
+    position calls only; `NonTransfer`, `NonCritical` and `NonFungible` do
+    not.
+  - Alpha accounting: block emission is split across the vector's slots to
+    the exact rao; `reconcile_alpha_accounting_v1` reset `SubnetAlphaOut`
+    to live alpha claims plus `AlphaBurned` once at the upgrade;
+    `resync_basket_sell_cap_v3` resynced basket live alpha.
+  - Limit orders accept the readable "Limit order" message and the legacy
+    "TAO.com order" one. The rest of the runtime change is performance
+    work with the same results.
+- Not live at 600: an 18%-a-year pool tax by default (`d90e5a61e`), set to
+  start at zero before release (`76143dc18`); the overdue-short state
+  (removed in `ca0d8413a`). The release page's 2026-12-17 replay is
+  illustrative and assumes both gates on; it is not a chain state.
+- Off chain in the diff: Python SDK 11.3.14 and 11.3.15, `bittensor-core`
+  0.1.21, the TypeScript SDK (#2853), the ML-DSA nonce and era pin
+  (#3487), docs, release pages and CI.
+- Not read, so not stated as live: `FlowGateEnabled`, `PriceGateEnabled`,
+  `FlowPriceMaturityLambda`, `FlowGateTemperature` and the other flow
+  settings, `FlowNet`, `PoolLiquidityTaxBps`, `RemovalMode`,
+  `TotalTaoBurned`, `SubnetStakerYieldEma`, every `Lending` item.
+- Items Atlas reads whose meaning changed in a way the probe cannot see:
+  `EmissionBarRank` also sets the flow gate's midpoint. If root enables
+  the flow gate or a maturity discount, or turns the price gate off, the
+  shares are no longer the gated moving-price shares that
+  `livedata/atlas_live_gate.py` recomputes from `SubnetMovingPrice` and
+  `EmissionGateBar`, and enabling the flow gate clears `EmissionGateBar`
+  once. If root sets a pool tax, `SubnetTAO` and `SubnetAlphaIn` fall
+  every block with no trade and the tax lowers `SubnetAlphaOut`; a minted
+  short's default lowers `SubnetAlphaIn`. `SubnetAlphaOut` took a one-time
+  step at the upgrade from the reconciliation, which also moves the
+  conviction takeover's eligible alpha. The 506, 501 and 495 notes below
+  still apply.
+
 Verified 2026-12-16 against Finney RPC by the runtime upgrade job, at
-spec 507:
+spec 507. The knob values above supersede this read (none changed; the
+switch map gained one subnet); its mechanics are still live at 600 except
+where the 600 section above replaces them:
 
 - Spec **507** (transaction version **3**). Knobs and the emission-switch
   map read together at finalized block 9731094
@@ -59,7 +177,9 @@ spec 507:
 
 Verified 2026-12-16 against Finney RPC by the runtime upgrade job, at
 spec 506. The knob values above supersede this read (none changed; the
-switch map gained 95 off); its mechanics are still live at 507:
+switch map gained 95 off); its mechanics are still live at 600 except
+where the 600 section above replaces them (lending proxies, overdue
+shorts):
 
 - Spec **506** (transaction version **3**). Knobs and the emission-switch
   map read together at finalized block 9729445
@@ -155,7 +275,7 @@ switch map gained 95 off); its mechanics are still live at 507:
 
 Verified 2026-12-11 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 507 except where the 506 section above replaces them:
+still live at 600 except where the 506 and 600 sections above replace them:
 
 - Spec **501** (transaction version **3**). Knobs and the emission-switch
   map read together at finalized block 9694053
@@ -237,7 +357,7 @@ still live at 507 except where the 506 section above replaces them:
 
 Verified 2026-12-09 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 507 except where the 501 and 506 sections above replace them:
+still live at 600 except where the 501, 506 and 600 sections above replace them:
 
 - Spec **499** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9680403
@@ -321,7 +441,7 @@ still live at 507 except where the 501 and 506 sections above replace them:
 
 Verified 2026-12-04 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 507 except where the 501 and 506 sections above replace them:
+still live at 600 except where the 501, 506 and 600 sections above replace them:
 
 - Spec **498** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9647494
@@ -402,7 +522,7 @@ still live at 507 except where the 501 and 506 sections above replace them:
 
 Verified 2026-11-26 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 507:
+still live at 600:
 
 - Spec **497** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9587117
@@ -459,7 +579,7 @@ still live at 507:
 
 Verified 2026-11-25 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read (none changed); its mechanics are
-still live at 507 except where the 498, 499, 501 and 506 sections above replace them:
+still live at 600 except where the 498, 499, 501, 506 and 600 sections above replace them:
 
 - Spec **495** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9578564
@@ -535,7 +655,7 @@ still live at 507 except where the 498, 499, 501 and 506 sections above replace 
 
 Verified 2026-11-24 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-507 except where the 495, 498, 499, 501 and 506 sections above replace them:
+600 except where the 495, 498, 499, 501, 506 and 600 sections above replace them:
 
 - Spec **494** (transaction version 2). Knobs and the emission-switch map
   read together at finalized block 9573918
@@ -648,7 +768,7 @@ knob values above supersede this read; its mechanics are still live at
 
 Verified 2026-11-11 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-507 except where the 494, 495, 498, 499, 501 and 506 sections above replace them:
+600 except where the 494, 495, 498, 499, 501, 506 and 600 sections above replace them:
 
 - Spec **490**. Knobs and the emission-switch map read together at
   finalized block 9478248
@@ -708,7 +828,7 @@ knob values above supersede this read; its mechanics are still live at
 
 Verified 2026-11-07 against Finney RPC by the runtime upgrade job. The
 knob values above supersede this read; its mechanics are still live at
-507 except where the 490, 494, 495, 498, 499, 501 and 506 sections above replace them:
+600 except where the 490, 494, 495, 498, 499, 501, 506 and 600 sections above replace them:
 
 - Spec **488**. Knobs and the emission-switch map read together at
   finalized block 9451247
@@ -801,7 +921,7 @@ Verified 2026-11-05 against Finney RPC, workstation reads (audit WP13):
 
 Verified 2026-10-27 against Finney RPC (`https://entrypoint-finney.opentensor.ai`).
 The knob values above supersede this read; the mechanics below are still
-live at 507 (the 488, 490, 494, 495, 497, 498, 499, 501, 506 and 507 diffs leave them as
+live at 600 (the 488, 490, 494, 495, 497, 498, 499, 501, 506, 507 and 600 diffs leave them as
 stated unless noted above):
 
 - Spec **486**. Knobs, emission-switch map, dust-floor storage and the
@@ -919,8 +1039,8 @@ stated unless noted above):
   - Resolved outside the corpus: `livedata/atlas_live.py`
     `SUBNET_PARAM_DEFAULTS` now records an absent `SubnetEmissionEnabled`
     key as `true`, matching the runtime's `DefaultTrue` (unchanged at
-    507). Every live subnet has an explicit key (139 of 139 at finalized
-    block 9731094).
+    600). Every live subnet has an explicit key (140 of 140 at finalized
+    block 9752380).
 - Carried from spec 482 and still live (not touched by the 483, 484 or
   486 diffs):
   - Yuma miner payouts apportion the accumulated miner budget in full by
@@ -1046,15 +1166,17 @@ stated unless noted above):
   the TAO paid; EIP-2537 BLS12-381 precompiles at `0x0b` to `0x11`;
   `StakingHotkeys` entries are kept until a pair's last alpha key and
   basket watermark are gone (`migrate_cleanup_staking_hotkeys_v3`).
-- `SubnetLimit` is **160** (explicit) at finalized block 9731094; root
+- `SubnetLimit` is **160** (explicit) at finalized block 9752380; root
   set it from 128 by sudo at block 9570424 (2026-11-23), and the code
   default is 128.
 - Emission bar is **rank-pinned**: `EmissionBarRank` explicit at **48**
   (code default 32), `EmissionBarQuantile` 0.75 explicit and inert,
-  `EmissionGateExponent` unset (default 3), at finalized block 9731094.
-  Shares are the gated EMA price alone since 506 (no miner-burn factor).
-- `SubnetEmissionEnabled` is live. 139 keys for 139 subnets at finalized
-  block 9731094; **35, 95 and 104 off** (82, 103 and 110 on).
+  `EmissionGateExponent` unset (default 3), at finalized block 9752380.
+  Shares are the gated EMA price alone since 506 (no miner-burn factor),
+  as long as the spec 600 flow gate and maturity discount stay off (their
+  code defaults; not read).
+- `SubnetEmissionEnabled` is live. 140 keys for 140 subnets at finalized
+  block 9752380; **35, 95 and 104 off** (82, 103 and 110 on).
 - `set_root_weights` is **retired** (`migrate_remove_root_weights`, spec
   469): `Weights[ROOT]` cleared, `RootWeightSettingEnabled` and
   `RootWeightsCap` removed. Dividends accumulate in place.
@@ -1078,7 +1200,7 @@ stated unless noted above):
   items are gone from metadata (`migrate_alpha_v2_and_unstake_dust_v1`);
   stake shares live in `AlphaV2` / `TotalHotkeySharesV2`, the only items
   the runtime reads since 490.
-- Subnet registration rules at finalized block 9731094:
+- Subnet registration rules at finalized block 9752380:
   `NetworkImmunityPeriod` **432,000** (60 days),
   `NetworkLockReductionInterval` **28,800** (4 days), `NetworkRateLimit`
   **10,800** (1.5 days), all explicit. Root set the first two on
@@ -1089,17 +1211,20 @@ stated unless noted above):
   2026-11-24 reads. `NetworkMinLockCost` (1 TAO) and
   `NetworkLastLockCost` (884.38 TAO) are not in the knob read; those values
   are from a one-off read at finalized block 9,278,789 on 2026-10-14.
-- Claim dust floors are unset on chain at finalized block 9731094. Code
+- Claim dust floors are unset on chain at finalized block 9752380. Code
   defaults apply: row floor min(1 TAO, 10 bps of anchored NAV); slice
   floor 0.0001 TAO. Cash-first claims are not live.
 
 [../supersession-markers.json](../supersession-markers.json) is empty,
-reviewed at the spec 507 re-sync. Spec 507 changes no chain mechanic, so
-no corpus mechanic went stale. The only stale claims were live readings:
-the emission-switch off set (now 35, 95 and 104) and the spec and block
-the live facts cite. This re-sync rewrote each in place, so no stale unit
-remains and no marker is needed. Add a marker if a corpus claim goes
-stale before the next re-sync.
+reviewed at the spec 600 re-sync. The claims spec 600 made stale were
+rewritten in place: root registration "recycles its burn out of total
+issuance" (now the `RemovalMode` switch, set to `Burn` at the upgrade);
+the bar setters' q and h ranges (no longer checked); the flow code path
+described as wholly dead (a credited-flow gate now exists, off by
+default); lending position calls as `Any`-only (the `Lending` proxy type
+also admits them); and the live readings (spec, block, 140 subnets in the
+switch map). No stale unit remains, so no marker is needed. Add a marker
+if a corpus claim goes stale before the next re-sync.
 
 ## Re-sync procedure
 

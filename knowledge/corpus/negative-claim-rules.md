@@ -140,7 +140,7 @@ question, then a bar question.
 
 New subnets register with the switch on. Only root turns it off on an
 existing subnet; the owner cannot. A subnet with the switch off (netuids
-35, 95 and 104 at finalized block 9,731,094) is therefore a root decision, not
+35, 95 and 104 at finalized block 9,752,380) is therefore a root decision, not
 evidence that the team neglected or abandoned the subnet. Do not write it
 as a negative claim about the team.
 
@@ -308,6 +308,27 @@ transfer alone: only the owning coldkey can send its gamma, and another
 coldkey can open a deposit for a receiver only while the receiver holds
 fewer than 32 deposits across all subnets, its own included. A gamma balance cannot be spent until its own coldkey
 deposits it.
+
+---
+
+## Chain-wide pool and lending mechanics are not team actions
+
+Since spec 600 root can set a pool liquidity tax (`PoolLiquidityTaxBps`,
+off by code default and not in the knob read) that takes the same
+fraction of every non-root pool's TAO and alpha each block and pays it to
+no one. If it is on, every pool shrinks at an unchanged price. Do not
+write that a team "drained" or "pulled liquidity from" its pool because
+the reserves fell, and do not say the tax is on without a chain read.
+
+A lending short that cannot close at its end block is force-settled by
+the chain as a default, and a short's root-stake collateral can be drawn
+for interest. Those are protocol settlements. Do not describe them as a
+team, a validator or the subnet owner seizing a holder's stake.
+
+If root turns on the spec 600 credited-flow gate, a subnet with net TAO
+outflow can rank low and lose emission share. That is a market signal
+under a root setting, not evidence that the team abandoned the subnet;
+the gate is off unless a chain read shows root enabled it.
 
 ---
 

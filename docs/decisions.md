@@ -48,18 +48,44 @@ during apply:
   ingestion are **removed**, not disabled. Their tables and rows stay. The
   `root-rotation` promotion item due 2026-11-04 is void.
 
-## Live chain (2026-12-16)
+## Live chain (2026-12-19)
 
-Finney `spec_version` **507**, transaction version **3** (knob and
-emission-switch read at finalized block 9731094; chain-read probe clean at
-finalized block 9731093). Spec 507 changes no chain mechanic: its only
-runtime change is the `spec_version` bump; the rest of the diff is CI,
-deploy tooling and test fixtures. No knob value changed since the
-2026-12-11 read: `EmissionBarRank` is explicit at **48** (code default 32),
+Finney `spec_version` **600**, transaction version **3** (knob and
+emission-switch read at finalized block 9752380; chain-read probe clean at
+finalized block 9752379). Finney moved from 507 to 600; the 600 release
+carries the 508 and 509 release changes. No knob value changed since the
+2026-12-16 read: `EmissionBarRank` is explicit at **48** (code default 32),
 `NetworkRateLimit` is **10,800** blocks (1.5 days), `SubnetLimit` is
 explicit at **160** (code default 128). `SubnetEmissionEnabled` holds
-139 keys for 139 subnets with **35, 95 and 104 off** (95 newly off; root,
-no upgrade mechanic). Spec 506 (the 502 to 505 changes; 506 itself adds none)
+140 keys for 140 subnets with **35, 95 and 104 off** (one new subnet;
+no upgrade mechanic touches the switch). Spec 600 adds a three-stage
+emission pipeline: a maturity discount on EMA prices
+(`FlowPriceMaturityLambda`, default 0, dormant), the existing Hill price gate
+(`PriceGateEnabled`, default true) and a credited-flow rank gate
+(`FlowGateEnabled`, written false at the upgrade, turned on only by the
+one-way root call `sudo_enable_flow_gate`, AdminUtils 143). At the
+defaults the shares are bit-for-bit the 507 shares. The chain now records
+credited TAO flow per subnet (`FlowNet`, `FlowUnmatured`) whatever the
+gate. The admin setters no longer bound q or h. Every TAO removal
+(fees, dust, root registration, swap costs, lending interest, leftover
+emission) goes through one root switch, `RemovalMode` (AdminUtils 142),
+which the upgrade set to `Burn`: Balances issuance falls but Subtensor
+`TotalIssuance` does not, so burned TAO is never re-minted. A pool
+liquidity tax (`PoolLiquidityTaxBps`, AdminUtils 140, default 0, at most
+5,000 bps a year) would shrink every pool's TAO and alpha at an unchanged
+price. `add_stake_and_lock` (call 180) buys and locks in one call. Lending
+adds `open_short_with_root_stake` (root stake locked as collateral), a
+`Lending` proxy type (23), force-settlement of a short that cannot close
+at its end block, and a short rate based on measured staker yield. A
+one-shot migration reconciled `SubnetAlphaOut` with live alpha claims
+plus `AlphaBurned`. None of the new switches (flow gate, price gate,
+maturity discount, pool tax, removal mode, lending switches) is in the
+knob read. The probe is clean, but `EmissionGateBar` stops being the
+whole story once root enables the flow gate or the maturity discount, and
+the pool tax and the alpha reconciliation change `SubnetTAO`,
+`SubnetAlphaIn` and `SubnetAlphaOut` in ways the probe cannot see; the
+readers need a `livedata/` change outside the upgrade job's scope.
+Spec 506 (the 502 to 505 changes; 506 itself adds none)
 makes emission shares the gated EMA price alone: `MinerBurned` no longer
 scales them and never rewrites the emission vector. The vector loses the
 33% burn-plus-recycle ceiling and the 33% miner floor (owner at most 33%,
@@ -230,7 +256,7 @@ no per-subnet TAO weight: the multiplier and spec 480's `SubnetTaoWeight`
 were dropped before 481 shipped. The legacy owner-cut setters return
 `Deprecated`; `SubnetOwnerCut` and `OwnerCutEnabled` stay in metadata but
 drive no emission. Atlas does not read the vectors.
-`SubnetEmissionEnabled` off for **netuids 35 and 104** (137 of 139 on). Emission bar
+`SubnetEmissionEnabled` off for **netuids 35, 95 and 104** (137 of 140 on). Emission bar
 is rank-pinned (N explicit at 48, code default 32; q 0.75 explicit and
 inert; h unset, default 3). `set_root_weights` is retired (`Weights[ROOT]` cleared, the
 curation switch removed). `BasketTradingEnabled` is **true** (explicit).
@@ -261,10 +287,10 @@ leaves a delegator's stake on the old hotkey when it cannot follow without
 growing that list (`HotkeySwapStakeRetained`, root credits in
 `HotkeySwapBasketCredits`). EIP-7702 authorization lists are capped at 255
 entries before signature recovery, and EVM nonces survive balance-account
-reaping (`EVM.AccountNonces`). Registration rules at block 9731094:
+reaping (`EVM.AccountNonces`). Registration rules at block 9752380:
 immunity 432,000, lock reduction 28,800, rate limit 10,800, all explicit.
 Still open: `livedata/config.json` describes `SubnetLimit` as "still 128
-at spec 494"; the default is unchanged at 507, but the text needs a
+at spec 494"; the default is unchanged at 600, but the text needs a
 `livedata/` edit. Also still open: the mining screen's miner share
 (`fleet/atlas_fleet_mining.py`) still comes from `SubnetOwnerCut` and
 `OwnerCutEnabled`. That is correct only for subnets still on their seeded
