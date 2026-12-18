@@ -4,9 +4,11 @@ subtensor_tag: "v509"
 subtensor_commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
 newest_tag: "v509"
 newest_tag_live: true
-last_updated: "2026-12-18T17:56:08Z"
-content_changed: "2026-12-18T17:56:08Z"
-pending_on_main: []
+last_updated: "2026-12-18T18:55:29Z"
+content_changed: "2026-12-18T18:55:29Z"
+pending_on_main:
+  - "main states spec 600 (live is 509)"
+  - "#3511 RaoFoundation/release-600-sqrt-pool-rank"
 ---
 
 # Bittensor chain grounding
@@ -96,37 +98,37 @@ with it, and code checked that every number in it appears in those lines.
 
 ## 6. Key hyperparameter defaults
 
-- **UNVERIFIED (pending review)** (after one citation retry: critic: The lines show `DefaultTempo` returning `T::InitialTempo`, which is bound through `SubtensorInitialTempo` to `INITIAL_SUBNE...). last verified 2026-12-16: `Tempo` defaults to `INITIAL_SUBNET_TEMPO` = `prod_or_fast!(360, 10)`. [v507 runtime/src/lib.rs:1117-1222; st/lib.rs:1331-1335,2757-2759]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `CommitRevealWeightsEnabled` defaults to true on every subnet. [v508 st/lib.rs:1604-1608,3190-3191]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `WeightsSetRateLimit` defaults to 100 blocks per subnet; the value is hardcoded in the pallet, not set in runtime config. [v508 st/lib.rs:1371-1375,3160-3161]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: The runtime's initial immunity period is 4096 blocks, but `init_new_network` sets 5000 on each new subnet. [v508 runtime/src/lib.rs:1141-1141; st/subnets/subnet.rs:542-573; st/utils/misc.rs:572-575]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `MaxAllowedUids` defaults to 256 per subnet. [v508 runtime/src/lib.rs:1129-1213; st/lib.rs:1413-1417,3099-3100]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: The runtime's initial maximum allowed validators is 128, but `init_new_network` requests 64 for each new subnet. [v508 runtime/src/lib.rs:1135-1135; st/subnets/subnet.rs:542-573; st/utils/misc.rs:734-745]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `MaxDelegateTake` defaults to 11_796 (18%) and `MinDelegateTake` defaults to 0. [v508 runtime/src/lib.rs:1148-1234; st/lib.rs:1078-1094,1889-1893]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `MinBurn` defaults to 500_000 RAO and `MaxBurn` defaults to 100_000_000_000. [v508 runtime/src/lib.rs:1157-1242; st/lib.rs:1197-1207,3203-3209]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `Kappa` defaults to 32_767 (0.5 of 65535) per subnet. [v508 runtime/src/lib.rs:1128-1211; st/lib.rs:1401-1405,3075-3075]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `LiquidAlphaOn` defaults to false; `AlphaValues` default to (45875, 58982). [v508 st/lib.rs:1616-1632,3267-3278]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `NetworkRateLimit` (blocks between subnet registrations) defaults to 7200, or 0 in `pow-faucet` builds. [v508 runtime/src/lib.rs:1180-1260; st/lib.rs:1305-1312,2806-2806]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: The runtime's initial minimum allowed weights is 1024, but `init_new_network` sets 1 on each new subnet. [v508 runtime/src/lib.rs:1131-1131; st/subnets/subnet.rs:542-573; st/utils/misc.rs:587-590]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `Yuma3On` defaults to false, but `init_new_network` calls `set_yuma3_enabled` with true on each new subnet. [v508 st/lib.rs:1622-1626,3272-3273; st/subnets/subnet.rs:542-573]
+- `Tempo` defaults to `DefaultTempo`, which returns `InitialTempo` = `SubtensorInitialTempo` = `INITIAL_SUBNET_TEMPO` = `prod_or_fast!(360, 10)`. (live at snapshot: 360 on 135 of 140 subnets) [v509 runtime/src/lib.rs:1117-1222; st/lib.rs:1365-1369,2970-2973]
+- `CommitRevealWeightsEnabled` defaults to true on every subnet. (live at snapshot: true on 100 of 140 subnets) [v509 st/lib.rs:1604-1608,3320-3322]
+- `WeightsSetRateLimit` defaults to 100 blocks per subnet; the value is hardcoded in the pallet, not set in runtime config. (live at snapshot: 100 on 134 of 140 subnets) [v509 st/lib.rs:1371-1375,3290-3292]
+- The runtime's initial immunity period is 4096 blocks, but `init_new_network` sets 5000 on each new subnet. (live at snapshot: 5000 on 78 of 140 subnets) [v509 runtime/src/lib.rs:1141-1141; st/subnets/subnet.rs:542-575; st/utils/misc.rs:572-575]
+- `MaxAllowedUids` defaults to 256 per subnet. (live at snapshot: 256 on 126 of 140 subnets) [v509 runtime/src/lib.rs:1129-1213; st/lib.rs:1413-1417,3229-3231]
+- The runtime's initial maximum allowed validators is 128, but `init_new_network` requests 64 for each new subnet. (live at snapshot: 64 on 129 of 140 subnets) [v509 runtime/src/lib.rs:1135-1135; st/subnets/subnet.rs:542-575; st/utils/misc.rs:734-745]
+- `MaxDelegateTake` defaults to 11_796 (18%) and `MinDelegateTake` defaults to 0. (live at snapshot: 11796 (unset, default)) [v509 runtime/src/lib.rs:1148-1234; st/lib.rs:1078-1094,1887-1893]
+- `MinBurn` defaults to 500_000 RAO and `MaxBurn` defaults to 100_000_000_000. (live at snapshot: 500000 on 67 of 140 subnets) [v509 runtime/src/lib.rs:1157-1242; st/lib.rs:1197-1207,3332-3340]
+- `Kappa` defaults to 32_767 (0.5 of 65535) per subnet. (live at snapshot: 32767 on all 140 subnets) [v509 runtime/src/lib.rs:1128-1211; st/lib.rs:1401-1405,3204-3206]
+- `LiquidAlphaOn` defaults to false; `AlphaValues` default to (45875, 58982). (live at snapshot: false on 132 of 140 subnets) [v509 st/lib.rs:1616-1632,3396-3409]
+- `NetworkRateLimit` (blocks between subnet registrations) defaults to 7200, or 0 in `pow-faucet` builds. (live at snapshot: 10800) [v509 runtime/src/lib.rs:1180-1260; st/lib.rs:1305-1312,2935-2937]
+- The runtime's initial minimum allowed weights is 1024, but `init_new_network` sets 1 on each new subnet. (live at snapshot: 1 on all 140 subnets) [v509 runtime/src/lib.rs:1131-1131; st/subnets/subnet.rs:542-575; st/utils/misc.rs:587-590]
+- `Yuma3On` defaults to false, but `init_new_network` calls `set_yuma3_enabled` with true on each new subnet. (live at snapshot: false on 90 of 140 subnets) [v509 st/lib.rs:1622-1626,3401-3404; st/subnets/subnet.rs:542-575]
 
 ## 7. Coldkey swap and other safety delays
 
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: New coldkey swap announcements no longer apply; now `announce_coldkey_swap` and `announce_coldkey_swap_v2` fail `Deprecated`, and an existing announcement runs via `swap_coldkey_announced` only once `now >= when`, else `ColdkeySwapTooEarly`. [v506 st/macros/dispatches.rs:2458-2539]
+- New coldkey swap announcements no longer apply; now `announce_coldkey_swap` and `announce_coldkey_swap_v2` fail `Deprecated`, and an existing announcement runs via `swap_coldkey_announced` only once `now >= when`, else `ColdkeySwapTooEarly`. [v509 st/macros/dispatches.rs:2472-2553]
 - **UNVERIFIED (pending review)** (after one citation retry: critic: The statement leaves out conditions that change the result: a coldkey whose dispute block is nonzero fails with `ColdkeySwa...). never verified, proposed: `CheckColdkeySwap` fails an announced coldkey's calls with `ColdkeySwapAnnounced` except `swap_coldkey_announced`, `dispute_coldkey_swap`, `submit_encrypted`, `remove_announcement`, `clear_coldkey_swap_announcement`, announce and reservation release. [v497 st/guards/check_coldkey_swap.rs:41-82]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `clear_coldkey_swap_announcement` fails `ColdkeySwapClearTooEarly` before `when` plus `ColdkeySwapReannouncementDelay`, and `CheckColdkeySwap` blocks it once the swap is disputed or root-locked. [v506 st/macros/dispatches.rs:2751-2768; st/guards/check_coldkey_swap.rs:12-82]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: A single-subnet hotkey swap, when `LastHotkeySwapOnNetuid` holds a nonzero block for that subnet and coldkey, fails `HotKeySwapOnSubnetIntervalNotPassed` until over `HotkeySwapOnSubnetInterval` (`24 * 60 * 60 / 12` blocks in production) after that block. [v508 st/swap/swap_hotkey.rs:778-803; runtime/src/lib.rs:1194-1194,1275-1275]
+- `clear_coldkey_swap_announcement` fails `ColdkeySwapClearTooEarly` before `when` plus `ColdkeySwapReannouncementDelay`, and `CheckColdkeySwap` blocks it once the swap is disputed or root-locked. [v509 st/macros/dispatches.rs:2778-2805; st/guards/check_coldkey_swap.rs:12-82]
+- A single-subnet hotkey swap, when `LastHotkeySwapOnNetuid` holds a nonzero block for that subnet and coldkey, fails `HotKeySwapOnSubnetIntervalNotPassed` until over `HotkeySwapOnSubnetInterval` (`24 * 60 * 60 / 12` blocks in production) after that block. [v509 st/swap/swap_hotkey.rs:778-803; runtime/src/lib.rs:1194-1194,1275-1275]
 
 ## 8. Deprecated / common traps
 
 - **UNVERIFIED (pending review)** (after one citation retry: critic: The cited lines show `MinerBurned` being written, and its 'observational only' status rests on a comment; the cited part of...). last verified 2026-12-16: `get_shares_with_total_price` gates the raw EMA-price shares and `MinerBurned` does not scale a subnet's share of chain emission. [v508 st/coinbase/subnet_emissions.rs:42-85,359-442,443-532]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `set_root_weights` no longer applies: `migrate_remove_root_weights` clears `Weights[ROOT]` and kills `RootWeightSettingEnabled`; now validators rebalance funds with `swap_basket` (call 150) or `swap_basket_many` (call 151). [v508 st/migrations/migrate_remove_root_weights.rs:8-91; runtime/src/lib.rs:2199-2207; st/macros/dispatches.rs:2380-2427]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: `SubnetOwnerCut` and `OwnerCutEnabled` no longer set the owner's emission, and their setters return `Error::Deprecated`; now the owner share is slot 2 of the per-subnet `SubnetEmissionWeights` vector, and zero disables it. [v508 st/lib.rs:2758-2796; au/lib.rs:1755-1765,3180-3192]
+- `set_root_weights` no longer applies: `migrate_remove_root_weights` clears `Weights[ROOT]` and kills `RootWeightSettingEnabled`; now validators rebalance funds with `swap_basket` (call 150) or `swap_basket_many` (call 151). (stopped applying at spec 461, live from spec 464 (2026-09-17)) [v509 st/migrations/migrate_remove_root_weights.rs:8-91; runtime/src/lib.rs:2199-2207; st/macros/dispatches.rs:2394-2441]
+- `SubnetOwnerCut` and `OwnerCutEnabled` no longer set the owner's emission, and their setters return `Error::Deprecated`; now the owner share is slot 2 of the per-subnet `SubnetEmissionWeights` vector, and zero disables it. (stopped applying at spec 480, live from spec 481 (2026-10-19)) [v509 st/lib.rs:2889-2927; au/lib.rs:1805-1815,3328-3340]
 - User liquidity positions no longer apply: `add_liquidity`, `remove_liquidity`, `modify_position`, `toggle_user_liquidity` and `disable_lp` always return `Deprecated`, and user liquidity is permanently disabled. (stopped applying at spec 423) [v497 sw/pallet/mod.rs:213-270]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: SubtensorModule `set_tempo` (call 139) no longer changes tempo: it charges a fee and returns success without changing state; now use `AdminUtils::sudo_set_tempo`. [v506 st/macros/dispatches.rs:2891-2903]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-15: `swap_hotkey` (call 70) is deprecated; now use `swap_hotkey_v2` (call 72), whose `keep_stake` flag can leave the stake on the old hotkey. [v506 st/macros/dispatches.rs:885-929]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: The `BlockEmission` storage item is deprecated; now `calculate_block_emission()` derives each block's emission from total issuance. [v508 st/lib.rs:2127-2131; st/coinbase/block_emission.rs:21-35; st/coinbase/block_step.rs:7-24]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-16: TAO-flow emission shares no longer apply: at spec 419 `get_shares` called `get_shares_flow`; now `get_shares_with_total_price` passes `get_shares_price_ema_with_total` shares through the emission gate, and `MinerBurned` does not lower a share. [spec-419 st/coinbase/subnet_emissions.rs:332-336; v508 st/coinbase/subnet_emissions.rs:359-379,42-49]
+- SubtensorModule `set_tempo` (call 139) no longer changes tempo: it charges a fee and returns success without changing state; now use `AdminUtils::sudo_set_tempo`. (stopped applying at spec 431, live from spec 432 (2026-07-16)) [v509 st/macros/dispatches.rs:2928-2940]
+- `swap_hotkey` (call 70) is deprecated; now use `swap_hotkey_v2` (call 72), whose `keep_stake` flag can leave the stake on the old hotkey. (stopped applying at spec 391) [v509 st/macros/dispatches.rs:887-931]
+- The `BlockEmission` storage item is deprecated; now `calculate_block_emission()` derives each block's emission from total issuance. (stopped applying at spec 428, live from spec 432 (2026-07-16)) [v509 st/lib.rs:2127-2131; st/coinbase/block_emission.rs:21-35; st/coinbase/block_step.rs:7-25]
+- At spec 419 `get_shares` called `get_shares_flow`; now `get_shares_with_total_price` calls `evaluate_emission_gate`, which on its fast path normalizes `get_moving_alpha_price` EMA prices, gated when `PriceGateEnabled`. (stopped applying at spec 421) [spec-419 st/coinbase/subnet_emissions.rs:332-336; v509 st/coinbase/subnet_emissions.rs:42-48,359-435]
 
 ## 9. Changelog of live spec bumps
 
