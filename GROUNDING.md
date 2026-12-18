@@ -4,9 +4,11 @@ subtensor_tag: "v508"
 subtensor_commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
 newest_tag: "v508"
 newest_tag_live: true
-last_updated: "2026-12-18T05:46:31Z"
-content_changed: "2026-12-18T05:46:31Z"
+last_updated: "2026-12-18T15:46:29Z"
+content_changed: "2026-12-18T15:46:29Z"
 pending_on_main:
+  - "main states spec 509 (live is 508)"
+  - "#3501 RaoFoundation/release-509-gated-flow"
   - "#3505 RaoFoundation/docs-quantum-upgrade"
 ---
 

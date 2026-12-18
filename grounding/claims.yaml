@@ -8,10 +8,12 @@ meta:
   subtensor_commit: "2ef149c0960e9e5495af2833b35574cb4e69ee8a"
   newest_tag: "v508"
   newest_tag_live: true
-  last_updated: "2026-12-18T05:46:31Z"
-  content_changed: "2026-12-18T05:46:31Z"
-  content_hash: "37407ee836896d87770419837d8c1fb7832d999205baea3123946afdbe855216"
+  last_updated: "2026-12-18T15:46:29Z"
+  content_changed: "2026-12-18T15:46:29Z"
+  content_hash: "286047aa41ceb2a68bd5392057d9add4dec70f399e9301aed444825b3e13378c"
   pending_on_main:
+    - "main states spec 509 (live is 508)"
+    - "#3501 RaoFoundation/release-509-gated-flow"
     - "#3505 RaoFoundation/docs-quantum-upgrade"
   verified_through: null
   queued_items: {}
