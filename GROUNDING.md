@@ -2,10 +2,10 @@
 spec_version: 509
 subtensor_tag: "v509"
 subtensor_commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
-newest_tag: "v509"
-newest_tag_live: true
-last_updated: "2026-12-18T18:55:29Z"
-content_changed: "2026-12-18T18:55:29Z"
+newest_tag: "v600"
+newest_tag_live: false
+last_updated: "2026-12-18T19:46:29Z"
+content_changed: "2026-12-18T19:46:29Z"
 pending_on_main:
   - "main states spec 600 (live is 509)"
   - "#3511 RaoFoundation/release-600-sqrt-pool-rank"

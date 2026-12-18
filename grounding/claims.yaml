@@ -6,11 +6,11 @@ meta:
   spec_version: 509
   subtensor_tag: "v509"
   subtensor_commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
-  newest_tag: "v509"
-  newest_tag_live: true
-  last_updated: "2026-12-18T18:55:29Z"
-  content_changed: "2026-12-18T18:55:29Z"
-  content_hash: "ce77da4ba4d1396d3805ec30941154102a2adef8007ce506842970adf4c7421a"
+  newest_tag: "v600"
+  newest_tag_live: false
+  last_updated: "2026-12-18T19:46:29Z"
+  content_changed: "2026-12-18T19:46:29Z"
+  content_hash: "151adf103428ba76cd77ad253fc2410f19c06b81b08c24f5f16cc7eb65bd5221"
   pending_on_main:
     - "main states spec 600 (live is 509)"
     - "#3511 RaoFoundation/release-600-sqrt-pool-rank"
