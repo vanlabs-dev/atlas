@@ -8,13 +8,14 @@ meta:
   subtensor_commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
   newest_tag: "v600"
   newest_tag_live: true
-  last_updated: "2026-12-18T20:54:40Z"
-  content_changed: "2026-12-18T20:54:40Z"
-  content_hash: "8266b888112b7ff56e0ae58cc6b75546f4376af6e1272272c0d5946a12166203"
+  last_updated: "2026-12-18T21:54:09Z"
+  content_changed: "2026-12-18T21:54:09Z"
+  content_hash: "d16807456d51b5a9fc7c307a4b32d68e0f5c7948bd2b50c7ae82ca91cc0cfebd"
   pending_on_main: []
   verified_through: null
   queued_items: {}
   changelog:
+    - "spec 600 live 2026-12-18 (from 509): 1 PR: #3511"
     - "spec 509 live 2026-12-18 (from 508): 2 PRs: #3501 #3505"
     - "spec 508 live 2026-12-16 (from 507): 6 PRs: #3484 #3490 #2853 #3491 #3487 #3492"
     - "spec 507 live 2026-12-15 (from 506): 1 PR: #3489"
@@ -24,7 +25,6 @@ meta:
     - "spec 499 live 2026-12-08 (from 498): 11 PRs: #3381 #3395 #3383 #3393 #3392 #3388 (+5 more)"
     - "spec 498 live 2026-12-03 (from 497): 9 PRs: #3369 #3380 #3364 #3370 #3366 #3363 (+3 more)"
     - "spec 497 live 2026-11-26 (from 495): 3 PRs: #3367 #3362 #3361"
-    - "spec 495 live 2026-11-24 (from 494): 2 PRs: #3358 #3359"
   spec_dates:
     - spec: 432
       prev: 424
@@ -187,6 +187,9 @@ meta:
       date: "2026-12-16"
     - spec: 509
       prev: 508
+      date: "2026-12-18"
+    - spec: 600
+      prev: 509
       date: "2026-12-18"
 claims:
   - id: "emission-001"
@@ -820,31 +823,31 @@ claims:
     evidence:
       - path: "pallets/swap/src/pallet/swap_step.rs"
         lines: "11-11"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "d005de37e16fda9d4f2dac6d55604511ad4820de"
         pr: 2803
       - path: "pallets/swap/src/pallet/impls.rs"
         lines: "289-303"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "ed4388a5eb48583823a1b0c05c9ddc59d4c5645c"
         pr: 3484
       - path: "runtime/src/lib.rs"
         lines: "1292-1307"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "5fe6d60dd97e9b3184cd57a04dec2433535abbd5"
         pr: 2505
     live_since_spec: 508
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T17:49:22Z"
+    last_verified: "2026-12-18T21:49:21Z"
     watched_paths:
       - "pallets/swap/src/pallet/impls.rs"
       - "pallets/swap/src/pallet/swap_step.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "dtao-009"
     section: "dtao"
@@ -902,24 +905,24 @@ claims:
     evidence:
       - path: "pallets/swap/src/pallet/mod.rs"
         lines: "189-211"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "32fde3ce309d277f6cb630d362b280d1fbf17eb2"
         pr: 2370
       - path: "runtime/src/lib.rs"
         lines: "1292-1307"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "5fe6d60dd97e9b3184cd57a04dec2433535abbd5"
         pr: 2505
     live_since_spec: 423
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T17:49:43Z"
+    last_verified: "2026-12-18T21:49:35Z"
     watched_paths:
       - "pallets/swap/src/pallet/mod.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
   - id: "dtao-013"
     section: "dtao"
@@ -927,31 +930,31 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/staking/stake_utils.rs"
         lines: "100-165"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "995121ac7997c1076713164b89560eed268a5545"
         pr: 3484
       - path: "pallets/subtensor/src/coinbase/block_step.rs"
         lines: "7-126"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
-        changed_in: "718401013b015fba20ed8a2104507ac70eb83f63"
-        pr: 3501
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
+        changed_in: "b0cc1e7b8184c967263c648f485ec9f9ae3a234b"
+        pr: 3511
       - path: "pallets/subtensor/src/lib.rs"
         lines: "289-294"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "173f72b09a8f67df0d6a26191e572e320bd12080"
         pr: 3155
-    live_since_spec: 509
+    live_since_spec: 600
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T17:49:51Z"
+    last_verified: "2026-12-18T21:49:36Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/block_step.rs"
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/staking/stake_utils.rs"
-    stale: true
+    stale: false
     review: null
   - id: "staking-001"
     section: "staking"
@@ -1068,30 +1071,30 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/staking/stake_utils.rs"
         lines: "270-331"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "bb845ca1b975065be587630f5d529440ba132703"
         pr: 3264
       - path: "pallets/subtensor/src/subnets/emission_weights.rs"
-        lines: "99-101"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
-        changed_in: "0f38dfa2065ea09128d5a0755d13959978d8ccb3"
+        lines: "98-101"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
+        changed_in: "05973d27206f689e88c5ab1001549cfff3ecb479"
         pr: 3264
       - path: "runtime/src/lib.rs"
         lines: "1189-1189"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "a4f3d8d88f5901a49d326cafa983c4c1616646fe"
         pr: 2906
     live_since_spec: 481
     status: "live"
-    last_verified: "2026-12-18T17:53:12Z"
+    last_verified: "2026-12-18T21:51:02Z"
     watched_paths:
       - "pallets/subtensor/src/staking/stake_utils.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
   - id: "staking-008"
@@ -1418,29 +1421,29 @@ claims:
     evidence:
       - path: "runtime/src/lib.rs"
         lines: "1117-1222"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
         lines: "1365-1369"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
         pr: 2144
       - path: "pallets/subtensor/src/lib.rs"
         lines: "2970-2973"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
     live_since_spec: 488
     status: "live"
-    last_verified: "2026-12-18T18:49:28Z"
+    last_verified: "2026-12-18T21:52:23Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     live_since_floor: false
     item: "Tempo"
@@ -1479,24 +1482,24 @@ claims:
     evidence:
       - path: "pallets/subtensor/src/lib.rs"
         lines: "1371-1375"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
         pr: 2144
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "3290-3292"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
-        changed_in: "c19138464045b321881d576eca6f5205fe8d52a8"
-        pr: 1740
-    live_since_spec: 361
+        lines: "3289-3292"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
+        changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
+        pr: 2867
+    live_since_spec: 429
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T18:49:58Z"
+    last_verified: "2026-12-18T21:52:32Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "WeightsSetRateLimit"
     default: "100"
@@ -1507,32 +1510,32 @@ claims:
     evidence:
       - path: "runtime/src/lib.rs"
         lines: "1141-1141"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "3ff2d5a761f04489da298eb4114f63a91f01da0d"
         pr: 44
       - path: "pallets/subtensor/src/subnets/subnet.rs"
         lines: "542-575"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "eb37ece6807871753fc7d618626aaaf28d98548d"
         pr: 3501
       - path: "pallets/subtensor/src/utils/misc.rs"
         lines: "572-575"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "c19138464045b321881d576eca6f5205fe8d52a8"
         pr: 1740
     live_since_spec: 509
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T18:50:17Z"
+    last_verified: "2026-12-18T21:52:52Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "pallets/subtensor/src/utils/misc.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "ImmunityPeriod"
     default: "4096"
@@ -1543,30 +1546,30 @@ claims:
     evidence:
       - path: "runtime/src/lib.rs"
         lines: "1129-1213"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
         lines: "1413-1417"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
         pr: 2144
       - path: "pallets/subtensor/src/lib.rs"
-        lines: "3229-3231"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
-        changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
-        pr: 2144
+        lines: "3228-3231"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
+        changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
+        pr: 2867
     live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T18:50:32Z"
+    last_verified: "2026-12-18T21:53:01Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "MaxAllowedUids"
     default: "256"
@@ -1577,32 +1580,32 @@ claims:
     evidence:
       - path: "runtime/src/lib.rs"
         lines: "1135-1135"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "45df60f5d5915e245d814301ebb48e83cfab1d96"
         pr: 58
       - path: "pallets/subtensor/src/subnets/subnet.rs"
         lines: "542-575"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "eb37ece6807871753fc7d618626aaaf28d98548d"
         pr: 3501
       - path: "pallets/subtensor/src/utils/misc.rs"
         lines: "734-745"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "b9f08080e1f3814a9d75817979d525f4e7f825ca"
         pr: 3206
     live_since_spec: 509
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T18:50:45Z"
+    last_verified: "2026-12-18T21:53:14Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "pallets/subtensor/src/utils/misc.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "MaxAllowedValidators"
     default: "128"
@@ -1613,30 +1616,30 @@ claims:
     evidence:
       - path: "runtime/src/lib.rs"
         lines: "1148-1234"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
         lines: "1078-1094"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
       - path: "pallets/subtensor/src/lib.rs"
         lines: "1887-1893"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
     live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T18:50:48Z"
+    last_verified: "2026-12-18T21:53:17Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "MaxDelegateTake"
     default: "11796"
@@ -1647,30 +1650,30 @@ claims:
     evidence:
       - path: "runtime/src/lib.rs"
         lines: "1157-1242"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
         lines: "1197-1207"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "8f6eb19b16cf6e2da6c5ce2f680371933b0ff3d4"
         pr: 2417
       - path: "pallets/subtensor/src/lib.rs"
         lines: "3332-3340"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
     live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T18:50:56Z"
+    last_verified: "2026-12-18T21:53:25Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "MinBurn"
     default: "500000"
@@ -1681,30 +1684,30 @@ claims:
     evidence:
       - path: "runtime/src/lib.rs"
         lines: "1128-1211"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
         lines: "1401-1405"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
         pr: 2144
       - path: "pallets/subtensor/src/lib.rs"
         lines: "3204-3206"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "e50454a01ff491d1cd5ce6312902a5d0383fb67a"
         pr: 2867
     live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T18:51:05Z"
+    last_verified: "2026-12-18T21:53:34Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "Kappa"
     default: "32767"
@@ -1742,30 +1745,30 @@ claims:
     evidence:
       - path: "runtime/src/lib.rs"
         lines: "1180-1260"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "8b2a978a98c0d94300dd7c68b190b24b974b7d02"
         pr: 3294
       - path: "pallets/subtensor/src/lib.rs"
         lines: "1305-1312"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
         pr: 2144
       - path: "pallets/subtensor/src/lib.rs"
         lines: "2935-2937"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "78359ccebab02edf76505f25e73e6c49e580d867"
         pr: 2144
     live_since_spec: 488
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T18:51:22Z"
+    last_verified: "2026-12-18T21:53:49Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "NetworkRateLimit"
     default: "7200"
@@ -1776,32 +1779,32 @@ claims:
     evidence:
       - path: "runtime/src/lib.rs"
         lines: "1131-1131"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "3ff2d5a761f04489da298eb4114f63a91f01da0d"
         pr: 44
       - path: "pallets/subtensor/src/subnets/subnet.rs"
         lines: "542-575"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "eb37ece6807871753fc7d618626aaaf28d98548d"
         pr: 3501
       - path: "pallets/subtensor/src/utils/misc.rs"
         lines: "587-590"
-        ref: "v509"
-        commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+        ref: "v600"
+        commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
         changed_in: "c19138464045b321881d576eca6f5205fe8d52a8"
         pr: 1740
     live_since_spec: 509
     live_since_floor: false
     status: "live"
-    last_verified: "2026-12-18T18:51:42Z"
+    last_verified: "2026-12-18T21:54:09Z"
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "pallets/subtensor/src/utils/misc.rs"
       - "runtime/src/lib.rs"
-    stale: true
+    stale: false
     review: null
     item: "MinAllowedWeights"
     default: "1024"

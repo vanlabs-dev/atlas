@@ -4,8 +4,8 @@ subtensor_tag: "v600"
 subtensor_commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
 newest_tag: "v600"
 newest_tag_live: true
-last_updated: "2026-12-18T20:54:40Z"
-content_changed: "2026-12-18T20:54:40Z"
+last_updated: "2026-12-18T21:54:09Z"
+content_changed: "2026-12-18T21:54:09Z"
 pending_on_main: []
 ---
 
@@ -63,18 +63,18 @@ with it, and code checked that every number in it appears in those lines.
 - Swap `price_limit` is RAO per alpha, divided by 1_000_000_000 into a price; a buy needs current price below the limit and a sell above it, otherwise the swap fails `PriceLimitExceeded`. [v508 sw/pallet/impls.rs:426-445,300-313; primitives/swap-interface/src/order.rs:44-87]
 - `FeeRate` defaults to 33 parts of `u16::MAX`; `do_swap` takes amount × rate / `u16::MAX` off the input before swapping, and `drop_fees` or a mechanism other than 1 makes the rate 0. [v508 sw/pallet/mod.rs:89-97; sw/pallet/impls.rs:254-343]
 - **UNVERIFIED (pending review)** (critic: When `delta_in` is zero, `execute` sets `fee_to_block_author` to `PaidIn::ZERO` while `fee_paid` stays `fee`, so it is not always the whole fee.). last verified 2026-12-16: A swap step's `fee_to_block_author` is its whole fee; `settle_tao_fee_to_author` pays TAO fees to the block author or, with no author, destroys them via `recycle_or_burn_tao`; `settle_alpha_fee_to_author` sells alpha fees fee-free for TAO or burns them. [v508 sw/pallet/swap_step.rs:96-119; st/staking/stake_utils.rs:1130-1178]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: Net input above `MAX_SWAP_INPUT_RESERVE_MULTIPLIER` (1_000) times the input reserve fails `SwapInputTooLarge`; an output reserve below `MinimumReserve` (`SwapMinimumReserve` 1_000_000) fails `ReservesTooLow`. [v509 sw/pallet/swap_step.rs:11-11; sw/pallet/impls.rs:289-303; runtime/src/lib.rs:1292-1307]
+- Net input above `MAX_SWAP_INPUT_RESERVE_MULTIPLIER` (1_000) times the input reserve fails `SwapInputTooLarge`; an output reserve below `MinimumReserve` (`SwapMinimumReserve` 1_000_000) fails `ReservesTooLow`. [v600 sw/pallet/swap_step.rs:11-11; sw/pallet/impls.rs:289-303; runtime/src/lib.rs:1292-1307]
 - User liquidity is permanently disabled: `add_liquidity`, `remove_liquidity`, `modify_position`, `toggle_user_liquidity` and `disable_lp` all return `Deprecated`. [v497 sw/pallet/mod.rs:213-270]
 - On a buy `amount_paid_in` comes from the swap of the input net of fee (`requested_delta_in`), and only `amount_paid_in` is added to `SubnetTAO` and `TotalStake`; the fee is not counted as stake. [v509 sw/pallet/impls.rs:289-330; primitives/swap-interface/src/lib.rs:241-264; st/staking/stake_utils.rs:1016-1026]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: `set_fee_rate` is root-only and capped by `MaxFeeRate`, which the runtime sets to `SwapMaxFeeRate` 10000. [v509 sw/pallet/mod.rs:189-211; runtime/src/lib.rs:1292-1307]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: `SubnetFastMovingPrice` is an unclamped spot EMA, half-life `BASKET_FAST_EMA_HALF_LIFE_BLOCKS` 600, that `update_moving_prices_for` advances each block for every mechanism 1 subnet, even before start_call. [v509 st/staking/stake_utils.rs:100-165; st/coinbase/block_step.rs:7-126; st/lib.rs:289-294]
+- `set_fee_rate` is root-only and capped by `MaxFeeRate`, which the runtime sets to `SwapMaxFeeRate` 10000. [v600 sw/pallet/mod.rs:189-211; runtime/src/lib.rs:1292-1307]
+- `SubnetFastMovingPrice` is an unclamped spot EMA, half-life `BASKET_FAST_EMA_HALF_LIFE_BLOCKS` 600, that `update_moving_prices_for` advances each block for every mechanism 1 subnet, even before start_call. [v600 st/staking/stake_utils.rs:100-165; st/coinbase/block_step.rs:7-126; st/lib.rs:289-294]
 
 ## 4. Staking
 
 - **UNVERIFIED (pending review)** (after one citation retry: critic: The cited lines show that `DecayingLock` = false is stored and read by `is_perpetual_lock`, and how the perpetual and owner...). last verified 2026-12-16: `do_set_perpetual_lock` stores `DecayingLock` = false, which `is_perpetual_lock` reads, so that lock's mass stops decaying while conviction still matures; a lock on the `SubnetOwnerHotkey` has conviction equal to its locked mass. [v508 st/staking/lock.rs:152-270,271-386,477-596]
 - `lock_stake` locks alpha per coldkey per subnet to one hotkey; the lock is subnet-wide, so `validate_remove_stake` rejects unstaking beyond total minus locked, miner collateral and (on root) lending-locked stake with `StakeUnavailable`. [v509 st/macros/dispatches.rs:2866-2887; st/staking/lock.rs:644-705; st/staking/stake_utils.rs:1936-1992]
 - Non-perpetual locked mass decays by `exp_decay` of dt and `UnlockRate`; when `owner_lock` is false, conviction matures from it with timescale `MaturityRate`; both default to 934_866 blocks (the `MaturityRate` default's code comment: 50% in ~90 days). [v509 st/lib.rs:2583-2601; st/staking/lock.rs:266-385,882-911]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: Stake weight per hotkey is inherited alpha plus inherited TAO times `get_tao_weight` (`TaoWeight` / u64::MAX); the runtime constant `SubtensorInitialTaoWeight` is 971_718_665_099_567_868 (~5.27%). [v509 st/staking/stake_utils.rs:270-331; st/subnets/emission_weights.rs:99-101; runtime/src/lib.rs:1189-1189]
+- Stake weight per hotkey is inherited alpha plus inherited TAO times `get_tao_weight` (`TaoWeight` / u64::MAX); the runtime constant `SubtensorInitialTaoWeight` is 971_718_665_099_567_868 (~5.27%). [v600 st/staking/stake_utils.rs:270-331; st/subnets/emission_weights.rs:98-101; runtime/src/lib.rs:1189-1189]
 - In `split_parent_child_dividends` (behind `get_parent_child_dividends_distribution`), the childkey take and the recycled `get_ck_burn` share come only from parents whose owning coldkey differs from the child's. [v509 st/coinbase/run_coinbase.rs:1096-1215,1216-1252]
 - `validate_remove_stake` on root needs `RootStakeUnlockInterval` blocks since the pair's `LastColdkeyHotkeyStakeBlock` (reset via `touch_root_stake_age`, which root add calls), else `RootStakeLocked`; `0` disables. [v509 st/staking/stake_utils.rs:1090-1111,1936-2005,1421-1428]
 - Lock top-ups must target the existing hotkey (`LockHotkeyMismatch`) and stay within alpha minus miner collateral and lending root lock (`InsufficientStakeForLock`); `do_move_lock` zeroes conviction unless hotkeys share an owning coldkey. [v509 st/staking/lock.rs:707-758,1599-1640]
@@ -96,18 +96,18 @@ with it, and code checked that every number in it appears in those lines.
 
 ## 6. Key hyperparameter defaults
 
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: `Tempo` defaults to `DefaultTempo`, which returns `InitialTempo` = `SubtensorInitialTempo` = `INITIAL_SUBNET_TEMPO` = `prod_or_fast!(360, 10)`. [v509 runtime/src/lib.rs:1117-1222; st/lib.rs:1365-1369,2970-2973]
+- `Tempo` defaults to `DefaultTempo`, which returns `InitialTempo` = `SubtensorInitialTempo` = `INITIAL_SUBNET_TEMPO` = `prod_or_fast!(360, 10)`. (live at snapshot: 360 on 135 of 140 subnets) [v600 runtime/src/lib.rs:1117-1222; st/lib.rs:1365-1369,2970-2973]
 - `CommitRevealWeightsEnabled` defaults to true on every subnet. (live at snapshot: true on 100 of 140 subnets) [v509 st/lib.rs:1604-1608,3320-3322]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: `WeightsSetRateLimit` defaults to 100 blocks per subnet; the value is hardcoded in the pallet, not set in runtime config. [v509 st/lib.rs:1371-1375,3290-3292]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: The runtime's initial immunity period is 4096 blocks, but `init_new_network` sets 5000 on each new subnet. [v509 runtime/src/lib.rs:1141-1141; st/subnets/subnet.rs:542-575; st/utils/misc.rs:572-575]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: `MaxAllowedUids` defaults to 256 per subnet. [v509 runtime/src/lib.rs:1129-1213; st/lib.rs:1413-1417,3229-3231]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: The runtime's initial maximum allowed validators is 128, but `init_new_network` requests 64 for each new subnet. [v509 runtime/src/lib.rs:1135-1135; st/subnets/subnet.rs:542-575; st/utils/misc.rs:734-745]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: `MaxDelegateTake` defaults to 11_796 (18%) and `MinDelegateTake` defaults to 0. [v509 runtime/src/lib.rs:1148-1234; st/lib.rs:1078-1094,1887-1893]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: `MinBurn` defaults to 500_000 RAO and `MaxBurn` defaults to 100_000_000_000. [v509 runtime/src/lib.rs:1157-1242; st/lib.rs:1197-1207,3332-3340]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: `Kappa` defaults to 32_767 (0.5 of 65535) per subnet. [v509 runtime/src/lib.rs:1128-1211; st/lib.rs:1401-1405,3204-3206]
+- `WeightsSetRateLimit` defaults to 100 blocks per subnet; the value is hardcoded in the pallet, not set in runtime config. (live at snapshot: 100 on 134 of 140 subnets) [v600 st/lib.rs:1371-1375,3289-3292]
+- The runtime's initial immunity period is 4096 blocks, but `init_new_network` sets 5000 on each new subnet. (live at snapshot: 5000 on 78 of 140 subnets) [v600 runtime/src/lib.rs:1141-1141; st/subnets/subnet.rs:542-575; st/utils/misc.rs:572-575]
+- `MaxAllowedUids` defaults to 256 per subnet. (live at snapshot: 256 on 126 of 140 subnets) [v600 runtime/src/lib.rs:1129-1213; st/lib.rs:1413-1417,3228-3231]
+- The runtime's initial maximum allowed validators is 128, but `init_new_network` requests 64 for each new subnet. (live at snapshot: 64 on 129 of 140 subnets) [v600 runtime/src/lib.rs:1135-1135; st/subnets/subnet.rs:542-575; st/utils/misc.rs:734-745]
+- `MaxDelegateTake` defaults to 11_796 (18%) and `MinDelegateTake` defaults to 0. (live at snapshot: 11796 (unset, default)) [v600 runtime/src/lib.rs:1148-1234; st/lib.rs:1078-1094,1887-1893]
+- `MinBurn` defaults to 500_000 RAO and `MaxBurn` defaults to 100_000_000_000. (live at snapshot: 500000 on 66 of 140 subnets) [v600 runtime/src/lib.rs:1157-1242; st/lib.rs:1197-1207,3332-3340]
+- `Kappa` defaults to 32_767 (0.5 of 65535) per subnet. (live at snapshot: 32767 on all 140 subnets) [v600 runtime/src/lib.rs:1128-1211; st/lib.rs:1401-1405,3204-3206]
 - `LiquidAlphaOn` defaults to false; `AlphaValues` default to (45875, 58982). (live at snapshot: false on 132 of 140 subnets) [v509 st/lib.rs:1616-1632,3396-3409]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: `NetworkRateLimit` (blocks between subnet registrations) defaults to 7200, or 0 in `pow-faucet` builds. [v509 runtime/src/lib.rs:1180-1260; st/lib.rs:1305-1312,2935-2937]
-- **UNVERIFIED (pending review)** (re-check queued). last verified 2026-12-18: The runtime's initial minimum allowed weights is 1024, but `init_new_network` sets 1 on each new subnet. [v509 runtime/src/lib.rs:1131-1131; st/subnets/subnet.rs:542-575; st/utils/misc.rs:587-590]
+- `NetworkRateLimit` (blocks between subnet registrations) defaults to 7200, or 0 in `pow-faucet` builds. (live at snapshot: 10800) [v600 runtime/src/lib.rs:1180-1260; st/lib.rs:1305-1312,2935-2937]
+- The runtime's initial minimum allowed weights is 1024, but `init_new_network` sets 1 on each new subnet. (live at snapshot: 1 on all 140 subnets) [v600 runtime/src/lib.rs:1131-1131; st/subnets/subnet.rs:542-575; st/utils/misc.rs:587-590]
 - `Yuma3On` defaults to false, but `init_new_network` calls `set_yuma3_enabled` with true on each new subnet. (live at snapshot: false on 90 of 140 subnets) [v509 st/lib.rs:1622-1626,3401-3404; st/subnets/subnet.rs:542-575]
 
 ## 7. Coldkey swap and other safety delays
@@ -130,6 +130,7 @@ with it, and code checked that every number in it appears in those lines.
 
 ## 9. Changelog of live spec bumps
 
+- spec 600 live 2026-12-18 (from 509): 1 PR: #3511
 - spec 509 live 2026-12-18 (from 508): 2 PRs: #3501 #3505
 - spec 508 live 2026-12-16 (from 507): 6 PRs: #3484 #3490 #2853 #3491 #3487 #3492
 - spec 507 live 2026-12-15 (from 506): 1 PR: #3489
@@ -139,4 +140,3 @@ with it, and code checked that every number in it appears in those lines.
 - spec 499 live 2026-12-08 (from 498): 11 PRs: #3381 #3395 #3383 #3393 #3392 #3388 (+5 more)
 - spec 498 live 2026-12-03 (from 497): 9 PRs: #3369 #3380 #3364 #3370 #3366 #3363 (+3 more)
 - spec 497 live 2026-11-26 (from 495): 3 PRs: #3367 #3362 #3361
-- spec 495 live 2026-11-24 (from 494): 2 PRs: #3358 #3359
