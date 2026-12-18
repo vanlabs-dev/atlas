@@ -3,17 +3,15 @@
 # GROUNDING.md is rendered from this file.
 version: 1
 meta:
-  spec_version: 509
-  subtensor_tag: "v509"
-  subtensor_commit: "30a3d5cd5ab804e570d2e0c22b278cb426687f67"
+  spec_version: 600
+  subtensor_tag: "v600"
+  subtensor_commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
   newest_tag: "v600"
-  newest_tag_live: false
+  newest_tag_live: true
   last_updated: "2026-12-18T19:46:29Z"
   content_changed: "2026-12-18T19:46:29Z"
   content_hash: "151adf103428ba76cd77ad253fc2410f19c06b81b08c24f5f16cc7eb65bd5221"
-  pending_on_main:
-    - "main states spec 600 (live is 509)"
-    - "#3511 RaoFoundation/release-600-sqrt-pool-rank"
+  pending_on_main: []
   verified_through: null
   queued_items: {}
   changelog:
@@ -218,7 +216,7 @@ claims:
     last_verified: "2026-12-18T16:53:41Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "emission-002"
@@ -244,7 +242,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "emission-003"
     section: "emission"
@@ -269,7 +267,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "emission-004"
     section: "emission"
@@ -287,7 +285,7 @@ claims:
     last_verified: "2026-12-18T16:53:37Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-    stale: false
+    stale: true
     review: null
   - id: "emission-005"
     section: "emission"
@@ -318,7 +316,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: false
+    stale: true
     review:
       reason: "after one citation retry: critic: The cited lines show `MinerBurned` being written, and its 'observational only' status rests on a comment; the cited part of `evaluate_emission_gate` stops at Stage 3, so the cited lines cannot show that no remaining step or other code reads `MinerBurned` into shares"
       proposed: "`MinerBurned` is only recorded (observational) in coinbase; emission shares in `evaluate_emission_gate` come from EMA prices (`get_moving_alpha_price`), not from `MinerBurned`."
@@ -439,7 +437,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "emission-010"
@@ -497,7 +495,7 @@ claims:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "yuma-001"
     section: "yuma"
@@ -558,7 +556,7 @@ claims:
       - "pallets/subtensor/src/coinbase/block_step.rs"
       - "pallets/subtensor/src/coinbase/run_coinbase.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "yuma-003"
@@ -589,7 +587,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "yuma-004"
@@ -846,7 +844,7 @@ claims:
       - "pallets/swap/src/pallet/impls.rs"
       - "pallets/swap/src/pallet/swap_step.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "dtao-009"
     section: "dtao"
@@ -921,7 +919,7 @@ claims:
     watched_paths:
       - "pallets/swap/src/pallet/mod.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "dtao-013"
     section: "dtao"
@@ -953,7 +951,7 @@ claims:
       - "pallets/subtensor/src/coinbase/block_step.rs"
       - "pallets/subtensor/src/lib.rs"
       - "pallets/subtensor/src/staking/stake_utils.rs"
-    stale: false
+    stale: true
     review: null
   - id: "staking-001"
     section: "staking"
@@ -1093,7 +1091,7 @@ claims:
       - "pallets/subtensor/src/staking/stake_utils.rs"
       - "pallets/subtensor/src/subnets/emission_weights.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
   - id: "staking-008"
@@ -1442,7 +1440,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     live_since_floor: false
     item: "Tempo"
@@ -1498,7 +1496,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "WeightsSetRateLimit"
     default: "100"
@@ -1534,7 +1532,7 @@ claims:
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "pallets/subtensor/src/utils/misc.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "ImmunityPeriod"
     default: "4096"
@@ -1568,7 +1566,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MaxAllowedUids"
     default: "256"
@@ -1604,7 +1602,7 @@ claims:
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "pallets/subtensor/src/utils/misc.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MaxAllowedValidators"
     default: "128"
@@ -1638,7 +1636,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MaxDelegateTake"
     default: "11796"
@@ -1672,11 +1670,11 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MinBurn"
     default: "500000"
-    live_value: "500000 on 67 of 140 subnets"
+    live_value: "500000 on 66 of 140 subnets"
   - id: "hyperparameters-011"
     section: "hyperparameters"
     statement: "`Kappa` defaults to 32_767 (0.5 of 65535) per subnet."
@@ -1706,7 +1704,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "Kappa"
     default: "32767"
@@ -1767,7 +1765,7 @@ claims:
     watched_paths:
       - "pallets/subtensor/src/lib.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "NetworkRateLimit"
     default: "7200"
@@ -1803,7 +1801,7 @@ claims:
       - "pallets/subtensor/src/subnets/subnet.rs"
       - "pallets/subtensor/src/utils/misc.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     item: "MinAllowedWeights"
     default: "1024"
@@ -1906,7 +1904,7 @@ claims:
       - "pallets/subtensor/src/swap/hotkey_lineage.rs"
       - "pallets/subtensor/src/swap/swap_hotkey.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
   - id: "traps-002"
     section: "traps"
@@ -1938,7 +1936,7 @@ claims:
       - "pallets/subtensor/src/macros/dispatches.rs"
       - "pallets/subtensor/src/migrations/migrate_remove_root_weights.rs"
       - "runtime/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     deprecated_since_spec: 461
     deprecated_since_floor: false
@@ -2071,7 +2069,7 @@ claims:
       - "pallets/subtensor/src/coinbase/block_emission.rs"
       - "pallets/subtensor/src/coinbase/block_step.rs"
       - "pallets/subtensor/src/lib.rs"
-    stale: false
+    stale: true
     review: null
     deprecated_since_spec: 428
     deprecated_since_floor: false
@@ -2101,7 +2099,7 @@ claims:
     last_verified: "2026-12-18T18:55:28Z"
     watched_paths:
       - "pallets/subtensor/src/coinbase/subnet_emissions.rs"
-    stale: false
+    stale: true
     review: null
     seed: "tao-flow"
     removed: "Self::get_shares_flow("
