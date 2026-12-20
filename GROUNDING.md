@@ -4,9 +4,10 @@ subtensor_tag: "v600"
 subtensor_commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
 newest_tag: "v600"
 newest_tag_live: true
-last_updated: "2026-12-18T22:50:37Z"
-content_changed: "2026-12-18T22:50:37Z"
-pending_on_main: []
+last_updated: "2026-12-20T22:46:31Z"
+content_changed: "2026-12-20T22:46:31Z"
+pending_on_main:
+  - "main states spec 601 (live is 600)"
 ---
 
 # Bittensor chain grounding

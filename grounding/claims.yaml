@@ -8,10 +8,11 @@ meta:
   subtensor_commit: "e51a5410a594c9e9db91ea3cac66c093e0c832ce"
   newest_tag: "v600"
   newest_tag_live: true
-  last_updated: "2026-12-18T22:50:37Z"
-  content_changed: "2026-12-18T22:50:37Z"
-  content_hash: "ee20ed02c5b7181b62bdb256c897b520153c5bb655df1306560a6af57bae0589"
-  pending_on_main: []
+  last_updated: "2026-12-20T22:46:31Z"
+  content_changed: "2026-12-20T22:46:31Z"
+  content_hash: "c087abc0b95e3d88b72c0dba3e214e97f9d5f91ae810e08d6b9fe0fa5f7c0b9a"
+  pending_on_main:
+    - "main states spec 601 (live is 600)"
   verified_through: null
   queued_items: {}
   changelog:
